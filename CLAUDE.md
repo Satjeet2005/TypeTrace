@@ -1,0 +1,226 @@
+# CLAUDE.md
+
+## Project Safety Rules
+
+- Git: you have full authority to run git commands **without asking first**: init, status, add, commit, amend, branch, switch/checkout, merge, rebase, cherry-pick, stash, tag, reset, revert, fetch, pull and push. Follow the Git workflow section below.
+- Never read the `.env` file. Instead, use `.env.example` as the reference for any environment-related activities.
+- You may edit this CLAUDE.md file. See "Editing CLAUDE.md" below.
+
+## Git workflow
+
+- **Repo:** if no repository exists, run `git init -b main`. Keep `.gitignore` covering `.env`, `data/`, `out/`, caches and virtual environments.
+- **Branches:** one branch per milestone, named like `m2-preprocess-ocr`, created from an up-to-date `main`. Small side fixes can use `fix/<topic>`.
+- **Commits:** commit early and often, whenever a step is complete and `ruff`, `mypy --strict typetrace` and the fast pytest suite pass. Use Conventional Commits with the module as scope, for example `feat(render): add integer advance mode` or `docs(claude): record M1 reference profile`.
+- **Never commit:** `.env` or any secret, anything under `data/` or `out/`, downloaded fonts (only the OFL fixtures in `tests/fonts/` with their licence files), or binaries over 5 MB.
+- **Keeping history clean:** rebase the milestone branch onto `main` before merging. Squash fixup commits with `git commit --fixup` + `git rebase -i --autosquash`, made non-interactive with `GIT_SEQUENCE_EDITOR=true`. Interactive prompts (`rebase -i` without that, `add -p`) hang in an agent shell, so always use non-interactive forms.
+- **At each gate:** merge the milestone branch into `main` with `--no-ff`, tag it (`m2-done`), and delete the merged branch.
+- **History rewriting:** amend, rebase and `reset --hard` are fine on milestone branches. When pushing rewritten history, use `--force-with-lease`, never plain `--force`. Avoid rewriting `main` after it has been pushed; if you must, log it in `docs/DECISIONS.md`.
+- **Remote:** if a remote is configured, push the milestone branch as you work and push `main` plus tags after each gate. If there is no remote, work locally; the owner will add one.
+- **Conflicts:** resolve them yourself, re-run the full test suite, and mention any non-trivial resolution in the gate report.
+
+## Editing CLAUDE.md
+
+- Keep this file accurate as the project evolves: mark milestones done, record settings decided by experiments, and fix the repository layout and commands when they change.
+- Commit CLAUDE.md edits separately (`docs(claude): ...`) and add a one-line reason in `docs/DECISIONS.md`.
+- Invariant 8 still applies: lowering a gate or target, or widening scope into a non-goal, is proposed in the gate report first, never applied silently.
+
+## What this project is
+
+**TypeTrace** reverse-engineers typography from UI screenshots. Given an image of rendered text, it returns the font family, weight, size, letter spacing and line height, plus the CSS to reproduce it. Every answer is **verified by re-rendering the text with the real font file** and measuring the pixel difference against the source. It does not rely on visual similarity alone.
+
+Existing font finders (WhatFontIs, WhatTheFont, Monotype) only return font *names*. TypeTrace's value is the **render → optimise → verify** loop, which recovers the parameters needed to reproduce the text exactly, with evidence (an overlay, a residual heatmap and per-glyph error).
+
+Full PRD: https://claude.ai/artifact/Q5FoeyNbogQsUnnUzCwpRm (the owner can share it with you as needed). This file carries everything you need to build the engine.
+
+## Current phase: engine logic only
+
+**Build now:**
+- The `typetrace` Python package: the engine and all core logic.
+- A CLI (`typetrace ...`), used as the development and benchmark harness.
+- Benchmark tooling under `bench/`.
+
+**Do NOT build now:**
+- Any frontend or web UI. No `web/` folder, React, Vite, HTML pages or demo app. The owner will provide UI documents later, and the UI phase starts then.
+- The REST API and MCP server come only at milestone M6, as thin wrappers over the engine. Until then, `typetrace/` must not import FastAPI or MCP.
+
+## Non-goals (do not drift into these)
+
+- Video input or multi-frame evidence.
+- Non-Latin scripts or complex shaping beyond what HarfBuzz gives for Latin.
+- Photographs of physical text, logos or custom lettering.
+- Commercial or platform fonts (SF Pro, Segoe, Helvetica, etc.). If one appears, the correct output is `unknown` plus the closest open alternative.
+- Training large models from scratch. Retrieval uses frozen DINOv2, with optional LoRA only if the Recall@10 gate fails.
+- A hosted, multi-tenant service.
+
+## MVP input scope
+
+- Static PNG, JPEG or WebP screenshots of UI text.
+- Single-line Latin text first. Multi-line (for line height) is a P1 item after M4.
+- Optional inputs: bounding box, known text (overrides OCR), device pixel ratio (DPR).
+
+## Tech stack (decided; record any change in `docs/DECISIONS.md`)
+
+| Layer | Choice |
+|---|---|
+| Language / env | Python 3.12, `uv`, `pyproject.toml` |
+| Image processing | OpenCV (`opencv-python-headless`), NumPy, scikit-image |
+| OCR | PaddleOCR behind an adapter interface; Tesseract (`pytesseract`) fallback; user text overrides both |
+| Font parsing | `fontTools` |
+| Shaping | `uharfbuzz` |
+| Rasterisation | `freetype-py` (no-hinting and light-hinting modes) |
+| Ground-truth renders | Playwright + headless Chromium |
+| Embeddings | DINOv2 ViT-S/14 (frozen) via PyTorch / `transformers` |
+| Vector search | FAISS (`faiss-cpu`, HNSW) |
+| Optimisation | SciPy (`scipy.optimize`: Powell, Nelder–Mead) after a coarse grid |
+| Models / schemas | Pydantic v2 |
+| CLI | Typer |
+| Metadata store | SQLite (stdlib `sqlite3`) |
+| Results | Parquet via pandas + pyarrow |
+| Tests | pytest, hypothesis; golden-image tests |
+| Lint / types | ruff (lint + format), mypy (strict on `typetrace/`) |
+| Dev / bench only | `tabulate` (report tables); never imported by `typetrace/` |
+| M6 only | FastAPI, MCP Python SDK (FastMCP) |
+
+**Never** use `PIL.ImageFont` for any measurement or rendering in the engine. All rendering goes through HarfBuzz + FreeType.
+
+## Repository layout
+
+```
+typetrace/                 # engine package (pure logic)
+  __init__.py
+  models.py                # Pydantic result/request models shared by every surface
+  errors.py                # custom exceptions
+  config.py                # bounds, budgets, thresholds (loaded from configs/*.toml)
+  ingest/                  # image loading, colour clustering, coverage maps
+  text/                    # text detection, OCR adapters, line metrics
+  fonts/                   # corpus loader, fontTools metadata, licence checks
+  index/                   # sample rendering, DINOv2 embeddings, FAISS build/query
+  render/                  # HarfBuzz shaping, FreeType rasteriser, glyph cache
+  fit/                     # objective, grid search, Powell refinement, trace logging
+  verdict/                 # scoring, thresholds, disambiguating characters
+  output/                  # CSS writer, JSON serialisation, overlay + heatmap images
+  pipeline.py              # analyze() orchestration: stages 1-8
+  cli.py                   # Typer app (dev + bench harness)
+bench/
+  generators/              # chromium_render.py (hinting flag required), parity.py, Synth / Unknown generators
+  capture/                 # TypeTrace-Web capture via Playwright
+  baselines/               # retrieval-only, frontier VLMs, WhatFontIs API
+  run.py, report.py
+configs/                   # default.toml, bench suites
+scripts/
+  fetch_fonts.py           # downloads the Google Fonts subset into data/fonts/
+  experiments/             # measurement scripts (parity.py wraps `typetrace dev parity`)
+data/                      # gitignored: fonts, indexes, datasets, results
+tests/
+  fonts/                   # small bundled OFL fonts + their licence files
+  golden/                  # golden images
+docs/
+  DECISIONS.md             # dated decision log
+  plans/                   # one short plan per milestone
+  reports/                 # gate reports with numbers
+.env.example               # variable names only (bench baselines)
+```
+
+## Commands
+
+```bash
+uv sync                                   # install
+uv run playwright install chromium        # once, for ground truth
+uv run python scripts/fetch_fonts.py      # fonts into data/fonts/
+uv run ruff check . && uv run ruff format --check .
+uv run mypy typetrace
+uv run typetrace dev parity [--experiments] [--worst-dir docs/reports/img]   # M1 Chromium parity
+uv run pytest -m "not slow"               # fast suite, run after every change
+uv run pytest                             # full suite
+uv run typetrace analyze <image> [--bbox x0,y0,x1,y1] [--text "..."] [--dpr 2] [--out out/]
+uv run typetrace index build --fonts data/fonts
+uv run typetrace bench run --suite synth-tune
+uv run typetrace bench report
+```
+
+## Rendering reference profile (decided after M1)
+
+- **Primary reference:** Chromium launched with `--font-render-hinting=none`. This gives unhinted glyphs with sub-pixel positioning, which matches how macOS, Windows and design-tool exports render text. Our renderer pairs with it in hinting `none`. M1 parity: mean IoU 0.9765.
+- **Secondary reference:** Chromium `--font-render-hinting=slight`, paired with our `light` hinting. M1 parity: mean IoU 0.9791. Hinting stays a fit parameter, so the engine picks whichever reproduces the input better.
+- **Out of the gated scope:** Chromium `medium` and `full` hinting. Full hinting is Playwright's default on Linux, and it rounds glyph advances to whole pixels. These inputs are supported as **low-confidence input**:
+  - The fit also tries `advance_mode = integer`, which rounds each glyph advance to whole **CSS** pixels, i.e. multiples of `dpr` device pixels (identical to device pixels at DPR 1). M1 experiments: IoU 0.85–0.91 with CSS-px rounding, but only 0.76–0.81 with device-px rounding at DPR 2, so CSS px is the correct unit.
+  - If `integer` wins, the result sets `rendering_profile = "hinted_integer_advances"`, the verdict is capped at `approximate`, and a warning explains why.
+  - Do not build a full-hinting emulator unless the owner asks.
+- **Every Chromium ground-truth render** (Synth, Unknown, Web capture, parity) launches with an explicit `--font-render-hinting` flag and records it in the labels. Never rely on Playwright's default.
+- Renderer defaults from M1: hinting `none`, gamma 1.0 (linear coverage), 4 sub-pixel buckets (¼ px, matching Skia).
+
+## Pipeline (stages and contracts)
+
+1. **Preprocess** (`ingest/`): 2-cluster k-means for foreground/background colour in the box; coverage = (pixel − bg) / (fg − bg), clipped to [0, 1], `float32`. Deskew only if the angle is over 0.5°. **No upscaling, sharpening or denoising that invents detail.**
+2. **Text + OCR** (`text/`): line boxes and text with per-character confidence. User-supplied text overrides OCR. Keep the top 3 OCR hypotheses for strings of 3 characters or fewer.
+3. **Line metrics** (`text/metrics.py`): baseline, x-height, cap height, ascender/descender, mean stroke width, ink width.
+4. **Retrieval** (`index/`): normalise the line to 64 px height, embed with DINOv2, query FAISS, return the top 10 families. Add every weight/instance of each returned family to the shortlist.
+5. **Render** (`render/`): `R(font, text, θ)` → coverage map. HarfBuzz shaping with kerning and standard ligatures on; FreeType raster; tracking added between clusters. θ = size_px, weight (variable-axis value or static instance), tracking_px, x/y sub-pixel offset, hinting ∈ {none, light}, advance_mode ∈ {linear, integer} and `dpr` (`RenderParams.dpr`: sets `opsz = size_px / dpr` and the integer-advance unit; `integer` only for detecting hinted Linux input; see Rendering reference profile).
+6. **Fit** (`fit/`): seed, coarse grid, refine, align (see formulas). Log every evaluation to an optimiser trace (JSON lines) for later UI playback.
+7. **Verdict** (`verdict/`): score = best D per candidate. Labels: `match`, `equivalent_set`, `approximate`, `unknown`. Return the 5 most telling characters that would separate the top two candidates.
+8. **Output** (`output/`): Pydantic result, CSS string, overlay PNG, residual heatmap PNG, per-glyph error.
+
+## Key formulas
+
+- Size seed: `size0_px = xheight_px * unitsPerEm / OS2.sxHeight` (fall back to measuring "x" from the font if `sxHeight` is 0).
+- Tracking seed: `tracking0_px = (observed_ink_width − rendered_ink_width_at_zero_tracking) / (n_chars − 1)`.
+- Objective: `D = λ1·L1(A_obs − A_ren) + λ2·Chamfer(edges_obs, edges_ren) + λ3·(1 − SSIM(A_obs, A_ren))`, with λ tuned on the tuning split only.
+- Bounds (hard): size within ±15% of size0; tracking in [−0.08, +0.20] em; weight within the font's axis range; **no horizontal or vertical scaling, no rotation in the fit**.
+- Search: grid over weight (every 50 on variable axes, or each static instance) × size (1% steps, ±6%) → Powell on the best 3 → phase correlation for sub-pixel alignment.
+- Optical size: for fonts with an `opsz` axis, set `opsz = size_px / dpr` (CSS px, as browsers do with `font-optical-sizing: auto`), clamped to the axis range. When DPR is unknown, fit each DPR hypothesis with its own opsz. Never leave opsz to the font default.
+- Budget: at most 400 renders per candidate. Cache glyph bitmaps by (font file, size, variable-axis coords incl. weight and opsz, hinting, glyph id, sub-pixel bucket x/y).
+- CSS: `font-size = size_px / DPR`; `letter-spacing = tracking_px / size_px` in em (3 decimals); `line-height = baseline-to-baseline / DPR` for multi-line only; weight snaps to the nearest 100 for static families and stays exact for variable fonts. If DPR is unknown, return values for DPR 1 and 2 and set `assumed_dpr`.
+
+## Invariants (never break these)
+
+1. **Determinism:** same input + same config → byte-identical JSON. Seed everything, sort before iterating dicts/sets of fonts, pin FreeType/HarfBuzz versions.
+2. **Units in names:** `size_px`, `tracking_em`, `tracking_px`, `line_height_px`, `bbox_px`. Coordinates are image pixels, origin top-left.
+3. **Pure core:** only `ingest/` and `output/` write to the filesystem. `fonts/`, `render/` and `index/` may **read** font files and index files (read-only, cached). No other module does file I/O, and nothing in `typetrace/` uses the network. Everything else takes and returns arrays or Pydantic models.
+4. **One result model** in `typetrace/models.py`, shared by the CLI now and the API/MCP later.
+5. **Licensing:** the index builder accepts only OFL-1.1, Apache-2.0 and UFL-1.0 fonts, reads the licence from the font's name table or the accompanying licence file, and stores it per font. Fonts are never committed (except the small OFL fixtures in `tests/fonts/` with their licence files).
+6. **Honest evaluation:** ground truth comes from Chromium renders (with an explicit `--font-render-hinting` flag, recorded in the labels) or captured DOM styles, never from TypeTrace's own renderer. Thresholds and λ are tuned only on `synth-tune`. The test split is read only by `bench run --suite synth-test --frozen`, which logs every run to `docs/reports/test_runs.md`.
+7. **No LLM/VLM calls inside `typetrace/`.** Frontier models appear only in `bench/baselines/`, with keys from the environment as listed in `.env.example`.
+8. **Never silently lower a target.** If a gate cannot be met, stop and report with data and options.
+
+## Coding conventions
+
+- Type hints everywhere; `mypy --strict` must pass on `typetrace/`.
+- Docstrings state units and array shapes/dtypes (for example `(H, W) float32 in [0, 1]`).
+- Small, pure functions; no module-level mutable state except explicit, size-bounded caches.
+- Errors: raise subclasses of `TypeTraceError` from `errors.py`; never return `None` to mean failure.
+- Logging: stdlib `logging`, no prints in the package.
+- Config values (bounds, budgets, thresholds, λ) live in `configs/default.toml`, never as magic numbers in code.
+- Add a dependency only if the stack above lacks it, and log it in `docs/DECISIONS.md`.
+
+## Testing
+
+- Every module has unit tests. Mark anything over ~2 s as `@pytest.mark.slow`.
+- Bundle 4–5 small OFL fonts in `tests/fonts/` (for example Inter, Roboto, Lora, JetBrains Mono, Manrope) with their licence files.
+- Golden-image tests for the renderer, with an explicit tolerance.
+- Round-trip tests: render with known θ → run fit → recover θ within tolerance.
+- Hypothesis tests for CSS conversion and unit handling.
+- Every bug fix adds a regression test.
+
+## Milestones and gates (logic phase)
+
+Stop at each gate. Write `docs/reports/Mx.md` (what was built, numbers, failures, next steps) and wait for the owner before the next milestone.
+
+| Milestone | Delivers | Gate |
+|---|---|---|
+| M0 | Scaffold, tooling, models, config, fixtures, CI-ready test run | `ruff`, `mypy`, `pytest` all pass |
+| M1 ✅ | Font loader + licence checks, HarfBuzz/FreeType renderer, glyph cache, Chromium parity harness | Met against the reference profiles: mean IoU 0.9765 (none ↔ none), 0.9791 (light ↔ slight) |
+| M2 | Preprocess, OCR adapter, line metrics, Synth generator using the reference profiles, plus a 200-sample `synth-hinted` set (full hinting) for reporting only | x-height within ±0.5 px on 95% of `synth-tune` lines; OCR char accuracy ≥ 98% |
+| M3 | Google Fonts subset (300 families), index builder, DINOv2 + FAISS retrieval | Recall@10 ≥ 97% on `synth-tune` |
+| M4 | Objective, fit (including `advance_mode` and opsz handling), verdicts with the hinted-input cap, CSS writer, evidence images, `typetrace analyze` end to end | On `synth-tune`: weight exact ≥ 90%, size ±1 px ≥ 90%, tracking ±0.01 em ≥ 80%. `synth-hinted` reported separately, not gated |
+| M5 | Benchmark suites (Synth, Web, Unknown), baselines, ablations, frozen test run, report | Results reproducible from one command |
+| M6 | REST API (FastAPI) + MCP server (`analyze_typography`, `compare_typography`, `explain_ambiguity`) as thin wrappers | Both return the same `models.py` result as the CLI |
+
+The UI phase starts only after M6 and after the owner provides UI documents.
+
+## How to work
+
+- Start each milestone with a short plan in `docs/plans/Mx.md`: steps, files and how you'll test it. Then build in small steps and run the fast test suite after each one.
+- Log non-obvious choices in `docs/DECISIONS.md`: date, decision, reason, alternatives.
+- Prefer measuring over guessing: when unsure about a rendering detail (gamma, hinting, sub-pixel positioning), write a small experiment script under `scripts/experiments/` and record the result.
+- Commit as you go and merge at each gate (see Git workflow); no need to ask first.
+- If something in this file conflicts with what you find in practice, stop and explain. Do not quietly work around it.
