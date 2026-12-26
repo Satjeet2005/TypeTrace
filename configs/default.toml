@@ -1,0 +1,37 @@
+# Bounds, budgets, thresholds. Values marked PLACEHOLDER are tuned in later milestones.
+
+[render]
+hinting = "none"             # "none" | "light"; M1 parity experiment picks the default
+gamma = 1.0                  # coverage -> output mapping exponent (A = cov ** gamma)
+subpixel_buckets = 4         # x/y sub-pixel positions per pixel used in the glyph cache key
+glyph_cache_size = 4096      # max cached glyph bitmaps
+padding_px = 4               # blank border around the rendered line
+use_kerning = true
+use_ligatures = true
+
+[fit]
+size_bound_rel = 0.15
+size_grid_rel = 0.06
+size_grid_step_rel = 0.01
+tracking_min_em = -0.08
+tracking_max_em = 0.20
+weight_grid_step = 50
+max_renders_per_candidate = 400
+powell_top_k = 3
+lambda_l1 = 1.0              # PLACEHOLDER (tuned on synth-tune only)
+lambda_chamfer = 1.0         # PLACEHOLDER
+lambda_ssim = 1.0            # PLACEHOLDER
+
+[verdict]
+match_max_d = 0.05           # PLACEHOLDER
+equivalent_delta = 0.01      # PLACEHOLDER
+approximate_max_d = 0.15     # PLACEHOLDER
+n_disambiguating_chars = 5
+
+[licenses]
+accepted = ["OFL-1.1", "Apache-2.0", "UFL-1.0"]
+
+[parity]
+gate_mean_iou = 0.97
+n_samples = 200
+seed = 1234
