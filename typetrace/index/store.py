@@ -56,6 +56,7 @@ class FontIndex:
                 "FROM instances ORDER BY id"
             ).fetchall()
             vec = con.execute("SELECT instance_id FROM vectors ORDER BY vec_id").fetchall()
+            self.meta = dict(con.execute("SELECT key, value FROM meta").fetchall())
         finally:
             con.close()
         self.instances = [
@@ -67,6 +68,11 @@ class FontIndex:
         for i, inst in enumerate(self.instances):
             self._by_group.setdefault(inst.group, []).append(i)
             self.group_of[inst.slug] = inst.group
+
+    def check_embedder(self, adapter_sha256: str) -> None:
+        """Raise unless the index was built with the embedder that now queries it."""
+        if self.meta.get("adapter_sha256", "") != adapter_sha256:
+            raise IndexError_("index was built with a different retrieval adapter; rebuild it")
 
     @property
     def n_vectors(self) -> int:

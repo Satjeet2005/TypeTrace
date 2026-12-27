@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import numpy as np
 from numpy.typing import NDArray
@@ -30,6 +30,7 @@ class IndexData:
     embeddings: NDArray[np.float32]
     vec_instance: NDArray[np.int32]
     vec_string: NDArray[np.int16]
+    meta: dict[str, str] = field(default_factory=dict)
 
 
 def build_index_data(
@@ -64,4 +65,12 @@ def build_index_data(
     if pending:
         chunks.append(embedder.embed(pending))
     emb = np.concatenate(chunks) if chunks else np.zeros((0, 768), np.float32)
-    return IndexData(instances, emb, np.array(vi, np.int32), np.array(vs, np.int16))
+    from typetrace.index.provenance import corpus_sha256
+
+    meta = {
+        "adapter_sha256": embedder.adapter_sha256,
+        "corpus_sha256": corpus_sha256(),
+        "n_strings": str(cfg.index.n_strings),
+        "dim": str(emb.shape[1]),
+    }
+    return IndexData(instances, emb, np.array(vi, np.int32), np.array(vs, np.int16), meta)

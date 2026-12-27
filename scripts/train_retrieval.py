@@ -11,9 +11,12 @@ family labels. Run with the CUDA torch on the path:
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import math
 import random
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -29,6 +32,7 @@ from typetrace.errors import TypeTraceError
 from typetrace.fonts import FontInfo
 from typetrace.index.corpus import enumerate_instances, load_corpus_config
 from typetrace.index.lora import add_lora, lora_state
+from typetrace.index.provenance import corpus_sha256, sha256_file
 from typetrace.index.samples import PATCH, normalise_line
 from typetrace.models import RenderParams
 from typetrace.render import render
@@ -120,6 +124,24 @@ def pseudo_text(rng: random.Random) -> str:
     return text[:40] or "a"
 
 
+def blocklist(suites: tuple[str, ...] = ("synth-tune",)) -> frozenset[str]:
+    """Lower-cased strings the training text must never equal: every Synth vocabulary item
+    (both splits) and every text of the listed generated suites."""
+    sys.path.insert(0, str(ROOT))
+    import pandas as pd
+
+    from bench.generators import vocab
+
+    items: set[str] = set()
+    for name in ("BUTTONS", "HEADINGS", "NAV", "WORDS", "SHORT"):
+        items.update(str(x).lower() for x in getattr(vocab, name))
+    for suite in suites:
+        p = ROOT / "data" / "datasets" / suite / "labels.parquet"
+        if p.exists():
+            items.update(str(t).lower() for t in pd.read_parquet(p).text)
+    return frozenset(items)
+
+
 class RenderSet(Dataset[tuple[torch.Tensor, int, int]]):
     """Deterministic ``(image, valid_cols, family_label)`` triples, sample ``i`` from (seed, i)."""
 
@@ -127,6 +149,7 @@ class RenderSet(Dataset[tuple[torch.Tensor, int, int]]):
         indexed, _ = load_corpus_config()
         items = enumerate_instances(ROOT / "data" / "fonts", indexed)
         self.length, self.seed = length, seed
+        self.block = blocklist()
         self.cfg = default_config()
         fam_files: dict[str, dict[Path, FontInfo]] = {}
         for inst, info in items:  # one class per equivalence group (identical Latin outlines)
@@ -143,7 +166,7 @@ class RenderSet(Dataset[tuple[torch.Tensor, int, int]]):
             label = rng.randrange(len(self.slugs))
             info = rng.choice(self.fonts[label])
             text = pseudo_text(rng)
-            if not info.covers(text):
+            if text.lower() in self.block or not info.covers(text):
                 continue
             wa = info.axis("wght")
             weight = rng.uniform(max(wa.min, 100), min(wa.max, 900)) if wa else None
@@ -239,6 +262,8 @@ def main() -> None:
     dl = DataLoader(ds, batch_size=a.bs, num_workers=a.workers, shuffle=False, drop_last=True)
     scale, margin = 30.0, 0.2
     t0, accs, losses = time.time(), [], []
+    csv = open(a.out.with_suffix(".loss.csv"), "w")  # noqa: SIM115
+    csv.write("step,loss,acc\n")
     net.train()
     for step, (img, valid, label) in enumerate(dl):
         img, valid, label = img.to(dev), valid.to(dev), label.to(dev)
@@ -256,20 +281,56 @@ def main() -> None:
         if (step + 1) % 50 == 0:
             log.info("step %d/%d loss %.3f acc %.3f  %.1f img/s", step + 1, a.steps,
                      np.mean(losses[-50:]), np.mean(accs[-50:]), (step + 1) * a.bs / (time.time() - t0))  # fmt: skip
-        if (step + 1) % 500 == 0 or step + 1 == a.steps:
-            torch.save(
-                {
-                    "r": a.r,
-                    "alpha": float(a.r),
-                    "dim": a.dim,
-                    "mlp": a.mlp,
-                    "classes": net.classes.detach().cpu(),
-                    "lora": lora_state(net.backbone, a.mlp),
-                    "head": {k: v.cpu() for k, v in net.head.state_dict().items()},
-                },
-                a.out,
-            )
-    log.info("saved %s", a.out)
+        if (step + 1) % 50 == 0:
+            csv.write(f"{step + 1},{np.mean(losses[-50:]):.4f},{np.mean(accs[-50:]):.4f}\n")
+            csv.flush()
+        if (step + 1) % 2000 == 0 and step + 1 < a.steps:
+            save(a, net, a.out.with_name(f"{a.out.stem}-step{step + 1}.pt"))
+        if step + 1 == a.steps:
+            save(a, net, a.out)
+    meta = {
+        "adapter_file": a.out.name,
+        "adapter_sha256": sha256_file(a.out),
+        "training_config": {k: str(v) if isinstance(v, Path) else v for k, v in vars(a).items()},
+        "seed": a.seed,
+        "n_classes": len(ds.slugs),
+        "git_commit": _git("rev-parse", "HEAD"),
+        "git_dirty": bool(_git("status", "--porcelain")),
+        "corpus_sha256": corpus_sha256(),
+        "corpus_source_commit": _corpus_commit(),
+        "blocklist_strings": len(ds.block),
+        "wall_seconds": round(time.time() - t0),
+        "gpu": torch.cuda.get_device_name(0) if dev.type == "cuda" else "cpu",
+        "torch": torch.__version__,
+        "loss_csv": a.out.with_suffix(".loss.csv").name,
+    }
+    a.out.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
+    log.info("saved %s and %s", a.out, a.out.with_suffix(".json"))
+
+
+def _git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def _corpus_commit() -> str:
+    import tomllib
+
+    return str(tomllib.loads((ROOT / "configs" / "corpus.toml").read_text())["source_commit"])
+
+
+def save(a: argparse.Namespace, net: Net, path: Path) -> None:
+    torch.save(
+        {
+            "r": a.r,
+            "alpha": float(a.r),
+            "dim": a.dim,
+            "mlp": a.mlp,
+            "classes": net.classes.detach().cpu(),
+            "lora": lora_state(net.backbone, a.mlp),
+            "head": {k: v.cpu() for k, v in net.head.state_dict().items()},
+        },
+        path,
+    )
 
 
 if __name__ == "__main__":
