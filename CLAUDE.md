@@ -69,7 +69,7 @@ Full PRD: https://claude.ai/artifact/Q5FoeyNbogQsUnnUzCwpRm (the owner can share
 | Shaping | `uharfbuzz` |
 | Rasterisation | `freetype-py` (no-hinting and light-hinting modes) |
 | Ground-truth renders | Playwright + headless Chromium |
-| Embeddings | DINOv2 ViT-S/14 (frozen) via PyTorch / `transformers` |
+| Embeddings | DINOv2 ViT-S/14 via PyTorch (CPU build) / `transformers`; frozen base + **LoRA adapter and projection head** (M3: the frozen model reached only 37.8% Recall@10), weights loaded locally (`scripts/fetch_models.py`, `local_files_only`) |
 | Vector search | FAISS (`faiss-cpu`, HNSW) |
 | Optimisation | SciPy (`scipy.optimize`: Powell, Nelder–Mead) after a coarse grid |
 | Models / schemas | Pydantic v2 |
@@ -126,14 +126,18 @@ docs/
 ```bash
 uv sync                                   # install
 uv run playwright install chromium        # once, for ground truth
-uv run python scripts/fetch_fonts.py      # fonts into data/fonts/
+uv run python scripts/fetch_fonts.py      # fonts into data/fonts/ (corpus lists: configs/corpus.toml)
+uv run python scripts/fetch_models.py     # DINOv2 weights into data/models/
+# on this machine torch is installed by hand, so use `uv run --no-sync ...` (see README)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy typetrace
 uv run typetrace dev parity [--experiments] [--worst-dir docs/reports/img]   # M1 Chromium parity
 uv run pytest -m "not slow"               # fast suite, run after every change
 uv run pytest                             # full suite
 uv run typetrace analyze <image> [--bbox x0,y0,x1,y1] [--text "..."] [--dpr 2] [--out out/]
-uv run typetrace index build --fonts data/fonts
+uv run typetrace index build --fonts data/fonts   # writes data/index
+uv run typetrace bench m3                  # M3 retrieval gate on synth-tune
+PYTHONPATH=data/cache/cuda-torch uv run --no-sync python scripts/train_retrieval.py --steps 16000 --r 32 --mlp --seed 7003 --out data/models/retrieval-lora-v3.pt   # GPU training of the adapter
 uv run typetrace bench run --suite synth-tune
 uv run typetrace bench report
 ```
@@ -154,7 +158,7 @@ uv run typetrace bench report
 1. **Preprocess** (`ingest/`): 2-cluster k-means for foreground/background colour in the box; coverage = (pixel − bg) / (fg − bg), clipped to [0, 1], `float32`. Deskew only if the angle is over 0.5°. **No upscaling, sharpening or denoising that invents detail.**
 2. **Text + OCR** (`text/`): line boxes and text with per-character confidence. User-supplied text overrides OCR. Keep the top 3 OCR hypotheses for strings of 3 characters or fewer. **Case ambiguity (M4):** for strings of 6 characters or fewer whose OCR text contains case-twins (`c o s v w x z`, either case) or confusable digits/letters (`0/O`, `1/l/I`), add case/character variants to the hypotheses and let the fit choose by residual D. (M2 evidence: `zz` read as `ZZ`.)
 3. **Line metrics** (`text/metrics.py`): baseline, x-height, cap height, ascender/descender, mean stroke width, ink width.
-4. **Retrieval** (`index/`): normalise the line to 64 px height, embed with DINOv2, query FAISS, return the top 10 families. Add every weight/instance of each returned family to the shortlist.
+4. **Retrieval** (`index/`): normalise the line (ink box + margin, 64 px tall, padded to 560 px wide), embed with DINOv2 + the LoRA adapter (256-d), query FAISS, return the top 10 **designs**. Families whose Latin outlines are identical (e.g. the Noto Sans script variants) form one equivalence group and count as one design (`FontInstance.group`); a hit expands to every weight/instance of every member family.
 5. **Render** (`render/`): `R(font, text, θ)` → coverage map. HarfBuzz shaping with kerning and standard ligatures on; FreeType raster; tracking added between clusters. θ = size_px, weight (variable-axis value or static instance), tracking_px, x/y sub-pixel offset, hinting ∈ {none, light}, advance_mode ∈ {linear, integer} and `dpr` (`RenderParams.dpr`: sets `opsz = size_px / dpr` and the integer-advance unit; `integer` only for detecting hinted Linux input; see Rendering reference profile).
 6. **Fit** (`fit/`): seed, coarse grid, refine, align (see formulas). Log every evaluation to an optimiser trace (JSON lines) for later UI playback.
 7. **Verdict** (`verdict/`): score = best D per candidate. Labels: `match`, `equivalent_set`, `approximate`, `unknown`. Return the 5 most telling characters that would separate the top two candidates.
@@ -210,7 +214,7 @@ Stop at each gate. Write `docs/reports/Mx.md` (what was built, numbers, failures
 | M0 | Scaffold, tooling, models, config, fixtures, CI-ready test run | `ruff`, `mypy`, `pytest` all pass |
 | M1 ✅ | Font loader + licence checks, HarfBuzz/FreeType renderer, glyph cache, Chromium parity harness | Met against the reference profiles: mean IoU 0.9765 (none ↔ none), 0.9791 (light ↔ slight) |
 | M2 ✅ (gate redefined by owner, invariant 8) | Preprocess, OCR adapter, line metrics, Synth generator (hinting 70% `none` / 30% `slight`). Sets: `synth-tune` 1,000 samples (seed 1001), `synth-hinted` 200 (seed 3001, Chromium `full`, reporting only), 5 fixture fonts. `synth-test` is NOT created in M2: M5 generates it (4,000 samples, seed 2001, full corpus, separate string pool from the held-out 20% of the vocabulary) and it stays unread until the frozen run. x-height ground truth = height of a Chromium probe render of "x" with identical font/size/weight/opsz/DPR/hinting flag (design metric kept as `xheight_design_px`) | On `synth-tune`: (1) Chromium `none`, x-height within ±0.5 px on ≥ 95% of measurable lines: 96.69%, met; (2) pooled `none` + `slight`, within ±1 px on ≥ 95%: 98.49%, met; (3) OCR char accuracy ≥ 98%: 99.50%, met. `slight`-only (85.71% at ±0.5 px) and `synth-hinted` are reported, not gated. Redefined because x-height is now only a secondary seed; the remaining misses are pixel-step quantisation. See `docs/reports/M2.md` |
-| M3 | Google Fonts subset (300 families), index builder, DINOv2 + FAISS retrieval | Recall@10 ≥ 97% on `synth-tune` |
+| M3 ✅ (see `docs/reports/M3.md`) | Google Fonts subset (300 families selected, 298 indexed after licence screening; 30 held out), index builder (30 index strings per instance, 1,484 instances), DINOv2 + LoRA + FAISS HNSW retrieval, `scripts/train_retrieval.py` | Recall@10 ≥ 97% on `synth-tune` (regenerated over the corpus); family = equivalence group of identical Latin outlines. Result: R@10 97.20%, R@1 87.40%, R@5 94.60% |
 | M4 | Objective, fit (including `advance_mode` and opsz handling), verdicts with the hinted-input cap, CSS writer, evidence images, `typetrace analyze` end to end | On `synth-tune`: weight exact ≥ 90%, size ±1 px ≥ 90%, tracking ±0.01 em ≥ 80%. `synth-hinted` reported separately, not gated. **Seed-coverage check:** on `synth-tune` the true size must fall inside the fit's size bounds (±15% of size0) for ≥ 99.5% of lines using the ink-height-ratio seed; if it fails, widen bounds only for lines flagged low-confidence and report it. **Known weak spot for the worst-case review:** Lora at DPR 3 and sizes ≤ 16 px |
 | M5 | Benchmark suites (Synth, Web, Unknown), baselines, ablations, frozen test run, report | Results reproducible from one command |
 | M6 | REST API (FastAPI) + MCP server (`analyze_typography`, `compare_typography`, `explain_ambiguity`) as thin wrappers | Both return the same `models.py` result as the CLI |
