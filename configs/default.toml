@@ -66,7 +66,7 @@ round_overshoot_rel = 0.0                 # tuned on synth-tune
 # Retrieval (M3). Query/index lines are normalised to ``line_height_px`` tall, padded to the
 # 14 px patch grid, and cropped/padded to ``max_width_px``.
 model_dir = "data/models/dinov2-small"
-adapter = "data/models/retrieval-lora-v3.pt"  # LoRA + head (M3); empty string: frozen DINOv2 only
+adapter = "data/models/retrieval-lora-v4.pt"  # LoRA + head (M3); empty string: frozen DINOv2 only
 line_height_px = 64
 pad_rows_px = 3              # white rows above/below so height = 70 = 5 patches
 max_width_px = 560           # 40 patches
