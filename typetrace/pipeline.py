@@ -57,7 +57,7 @@ from typetrace.output.evidence import (
     write_trace,
 )
 from typetrace.text import TesseractOcr, measure_line, read_line
-from typetrace.verdict import Ranked, decide, disambiguating_chars
+from typetrace.verdict import FusionInput, Ranked, decide, disambiguating_chars, fused_scores
 
 log = logging.getLogger(__name__)
 
@@ -121,6 +121,8 @@ class Fitted:
     trace: list[dict[str, Any]] = field(default_factory=list)
     from_outside_top10: bool = False
     k: int = 10
+    cand_info: list[dict[str, Any]] = field(default_factory=list)
+    meta_info: dict[str, float] = field(default_factory=dict)
 
 
 class Engine:
@@ -157,10 +159,17 @@ class Engine:
         return list(self._pool.map(fn, jobs, chunksize=max(1, len(jobs) // (self.workers * 3))))
 
     # ------------------------------------------------------------------ analyze
-    def analyze(self, req: AnalyzeRequest, force_slugs: Sequence[str] = ()) -> Fitted:
+    def analyze(
+        self,
+        req: AnalyzeRequest,
+        force_slugs: Sequence[str] = (),
+        only_slugs: Sequence[str] | None = None,
+        only_files: Sequence[str] | None = None,
+    ) -> Fitted:
         """Analyse one text region of an image (stages 1-8).
 
-        ``force_slugs`` (benchmarks only) adds those families to the shortlist.
+        ``force_slugs`` (benchmarks only) adds those families to the shortlist; ``only_slugs`` /
+        ``only_files`` (benchmarks only) restrict it to those families / file names.
         """
         cfg = self.cfg
         timing: dict[str, float] = {}
@@ -197,6 +206,10 @@ class Engine:
         vec = self.embedder.embed([normalise_line(cov, cfg)])[0]
         hits = self.index.search_families(vec, k)
         entries = build_shortlist(hits, self.index, cfg, force_slugs)
+        if only_slugs is not None:
+            entries = [e for e in entries if e.slug in set(only_slugs)]
+        if only_files is not None:
+            entries = [e for e in entries if Path(e.path).name in set(only_files)]
         t = lap("retrieval", t)
 
         paths = [e.path for e in entries]
@@ -251,6 +264,13 @@ class Engine:
                 picks.append(f)
             if len(picks) >= cfg.search.refine_top_k:
                 break
+        picked = {f.path for f in picks}
+        for hit in hits[: cfg.fusion.refine_retrieval_top]:  # retrieval's own picks are refined too
+            grp = hit.instances[0].group
+            best_f = next((f for f in ranked if by_path[f.path].group == grp), None)
+            if best_f is not None and best_f.path not in picked:
+                picks.append(best_f)
+                picked.add(best_f.path)
         refined = self._map(
             _refine_job,
             [(f.path, f.points[0], text, obs, facts, cfg, 0.25, ex) for f in picks],
@@ -265,7 +285,31 @@ class Engine:
             t = lap("full_line", t)
 
         fitted = [r for r in refined if r.points]
-        fitted.sort(key=lambda r: r.points[0].d)
+        group_sim = {h.instances[0].group: h.score for h in hits}
+        top_sim = hits[0].score if hits else 0.0
+        floor_sim = hits[-1].score if hits else 0.0
+        items = [
+            FusionInput(by_path[r.path].group, r.points[0].d, group_sim.get(by_path[r.path].group))
+            for r in fitted
+        ]
+        fscore = fused_scores(items, top_sim, floor_sim, len(text.replace(" ", "")), cfg)
+        order = sorted(range(len(fitted)), key=lambda i: (fscore[i], fitted[i].path))
+        cand_info = [
+            {
+                "file": Path(fitted[i].path).name,
+                "group": items[i].group,
+                "d": items[i].d,
+                "sim": items[i].sim,
+                "fused": fscore[i],
+            }
+            for i in order
+        ]
+        meta_info = {
+            "top_sim": top_sim,
+            "floor_sim": floor_sim,
+            "n_chars": len(text.replace(" ", "")),
+        }
+        fitted = [fitted[i] for i in order]
         trace = [row for f in screen + refined for row in f.trace]
         if not fitted:
             return Fitted(
@@ -316,6 +360,8 @@ class Engine:
             trace,
             from_outside_top10=best_group not in top10,
             k=k,
+            cand_info=cand_info,
+            meta_info=meta_info,
         )
 
     # ----------------------------------------------------------------- helpers

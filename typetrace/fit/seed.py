@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+import cv2
 import numpy as np
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
@@ -16,7 +17,7 @@ from typetrace.config import Config, default_config
 from typetrace.fonts import FontInfo
 from typetrace.models import LineMetrics, RenderParams
 from typetrace.render import RenderResult, render
-from typetrace.text.metrics import _edge, glyph_components
+from typetrace.text.metrics import _edge, glyph_components, stroke_width
 
 log = logging.getLogger(__name__)
 
@@ -32,6 +33,40 @@ class ObsFacts:
     glyphs: tuple[tuple[int, str, float], ...]  # (text index, char, observed ink height)
     x_height: float | None
     n_clusters: int
+    stroke_ratio: float | None = None  # mean stroke width / ink height (scale free)
+    slant_deg: float | None = None  # dominant stroke angle from vertical (degrees)
+
+
+def slant_deg(cov: Cov) -> float | None:
+    """Dominant near-vertical stroke angle of ``cov`` in degrees (positive = leaning right).
+
+    Gradient-weighted median of the stroke direction over pixels whose gradient is within 35° of
+    horizontal (i.e. near-vertical strokes). ``None`` when there is too little edge evidence.
+    """
+    if cov.shape[0] < 8 or cov.shape[1] < 8:
+        return None
+    g = cv2.GaussianBlur(cov.astype(np.float32), (0, 0), 0.8)
+    gx = cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3)
+    gy = cv2.Sobel(g, cv2.CV_32F, 0, 1, ksize=3)
+    mag = np.hypot(gx, gy)
+    ang = np.degrees(np.arctan2(gy, np.where(gx == 0, 1e-9, gx)))  # gradient angle from x axis
+    # fold to (-90, 90]: a right-leaning stroke has its gradient pointing down-right (ang > 0)
+    ang = np.where(ang > 90, ang - 180, np.where(ang <= -90, ang + 180, ang))
+    sel = (np.abs(ang) < 35.0) & (mag > 0.25 * float(mag.max()))
+    if int(sel.sum()) < 12:
+        return None
+    a, w = ang[sel], mag[sel] ** 2
+    order = np.argsort(a)
+    cw = np.cumsum(w[order])
+    return float(a[order][int(np.searchsorted(cw, 0.5 * cw[-1]))])
+
+
+def stroke_ratio_of(cov: Cov, ink_h: float) -> float | None:
+    """Mean stroke width over ink height, or ``None`` when it cannot be measured."""
+    if ink_h <= 0:
+        return None
+    sw = stroke_width(cov)
+    return sw / ink_h if sw > 0 else None
 
 
 def observed_facts(
@@ -47,6 +82,8 @@ def observed_facts(
         glyphs=glyphs,
         x_height=metrics.x_height_px,
         n_clusters=max(len(text.replace(" ", "")), 1),
+        stroke_ratio=stroke_ratio_of(cov, metrics.ink_y1_px - metrics.ink_y0_px),
+        slant_deg=slant_deg(cov),
     )
 
 
@@ -82,6 +119,10 @@ class SizeSeed:
     ref_ink_w: float  # rendered ink width at the reference size, zero tracking
     x_seed_px: float | None
     warning: str | None
+    spread: float | None = None  # MAD/median of the per-glyph size ratios (glyph_median only)
+    n_glyphs: int = 0
+    stroke_ratio: float | None = None  # of the reference render
+    slant_deg: float | None = None  # of the reference render
 
 
 @lru_cache(maxsize=512)
@@ -129,6 +170,8 @@ def size_seed(
     renders = 1
     ren = render(text, font, RenderParams(size_px=ref, weight=weight, dpr=dpr), cfg)
 
+    stats: dict[str, float] = {}
+
     def ratio(r: RenderResult, at: float) -> tuple[float, str, float]:
         _, _, ry0, ry1 = ink_extent(r.coverage)
         rx0, rx1, _, _ = ink_extent(r.coverage)
@@ -139,7 +182,12 @@ def size_seed(
             if rh is not None and rh >= 0.3 * line_h and oh > 0:
                 vals.append(oh / rh)
         if len(vals) >= 3:
-            return at * float(np.median(vals)), "glyph_median", rx1 - rx0
+            med = float(np.median(vals))
+            stats["spread"] = float(np.median(np.abs(np.array(vals) - med)) / med)
+            stats["n"] = float(len(vals))
+            return at * med, "glyph_median", rx1 - rx0
+        stats.pop("spread", None)
+        stats["n"] = 0.0
         return at * facts.ink_h / max(line_h, 1e-6), "line", rx1 - rx0
 
     size0, method, ref_w = ratio(ren, ref)
@@ -164,7 +212,23 @@ def size_seed(
             x_seed = facts.x_height / xe
             if abs(x_seed - size0) / size0 > sc.seed_warn_rel:
                 warn = f"size seeds disagree: ink-height {size0:.1f} px vs x-height {x_seed:.1f} px"
-    return SizeSeed(size0, tracking, method, ink_w_at_size0, x_seed, warn), renders
+    rc = ren.coverage
+    _, _, ry0, ry1 = ink_extent(rc)
+    return (
+        SizeSeed(
+            size0,
+            tracking,
+            method,
+            ink_w_at_size0,
+            x_seed,
+            warn,
+            stats.get("spread"),
+            int(stats.get("n", 0)),
+            stroke_ratio_of(rc, ry1 - ry0) if sc.staged or sc.stroke_filter else None,
+            slant_deg(rc) if sc.slant_filter else None,
+        ),
+        renders,
+    )
 
 
 def clamp_tracking_px(tracking_px: float, size_px: float, config: Config | None = None) -> float:

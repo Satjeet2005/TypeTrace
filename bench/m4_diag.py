@@ -13,11 +13,22 @@ from tabulate import tabulate
 
 from bench.generators.synth import load_labels
 from bench.m4_eval import run_rows, score
+from typetrace.config import Config, default_config
 from typetrace.pipeline import Engine
 
 log = logging.getLogger(__name__)
 OUT = Path("data/results/m4-diag")
-MODES = {"a_ocr": (True, False), "b_oracle_text": (False, False), "c_oracle_family": (False, True)}
+BASE = OUT  # run directories live under ``OUT / tag`` for tagged runs
+
+# name -> (text from OCR, force truth family into shortlist, restrict shortlist to: "" | family | file)
+MODES: dict[str, tuple[bool, bool, str]] = {
+    "a_ocr": (True, False, ""),
+    "b_oracle_text": (False, False, ""),
+    "c_oracle_family": (False, True, ""),
+    "d_family_only": (False, True, "family"),
+    "d_file_only": (False, True, "file"),
+}
+DEFAULT_MODES = "a_ocr,b_oracle_text,c_oracle_family,d_family_only,d_file_only"
 
 
 def stratified_ids(labels: pd.DataFrame, n: int, seed: int = 4242) -> list[int]:
@@ -75,6 +86,13 @@ def metrics_row(d: pd.DataFrame) -> dict[str, float]:
         "tracking": float(d.track_ok.fillna(False).mean()),
         "seed_cov": float(((seed > 0.85) & (seed < 1.15)).mean()) if len(seed) else float("nan"),
         "fam_top1": float(d.fam_top1.mean()),
+        "w|fam": float(d[d.fam_top1].weight_ok.mean()) if d.fam_top1.any() else float("nan"),
+        "s|fam": float(d[d.fam_top1].size_ok.fillna(False).mean())
+        if d.fam_top1.any()
+        else float("nan"),
+        "t|fam": float(d[d.fam_top1].track_ok.fillna(False).mean())
+        if d.fam_top1.any()
+        else float("nan"),
         "p50_s": float(d.latency_s.median()),
         "p95_s": float(d.latency_s.quantile(0.95)),
     }
@@ -98,6 +116,9 @@ def abc_table(frames: dict[str, pd.DataFrame]) -> str:
             "tracking",
             "seed cov",
             "fam top-1",
+            "w|fam",
+            "s|fam",
+            "t|fam",
             "p50 s",
             "p95 s",
         ],
@@ -114,17 +135,37 @@ def weight_confusion(d: pd.DataFrame) -> tuple[str, int, int]:
     return tabulate(cm, headers="keys", tablefmt="github"), ital, n
 
 
-def run_modes(n: int, workers: int, device: str = "cpu", modes: list[str] | None = None) -> None:
+def apply_overrides(cfg: Config, sets: list[str]) -> Config:
+    """``section.key=json`` overrides applied to a config copy (benchmarks only)."""
+    for item in sets:
+        key, _, val = item.partition("=")
+        sec, _, name = key.partition(".")
+        section = getattr(cfg, sec)
+        cfg = cfg.model_copy(update={sec: section.model_copy(update={name: json.loads(val)})})
+    return cfg
+
+
+def run_modes(
+    n: int,
+    workers: int,
+    device: str = "cpu",
+    modes: list[str] | None = None,
+    sets: list[str] | None = None,
+) -> None:
     labels, root = load_labels("synth-tune")
     OUT.mkdir(parents=True, exist_ok=True)
     ids = stratified_ids(labels, n)
     (OUT / "ids.json").write_text(json.dumps(ids))
     sub = labels[labels.id.isin(ids)].reset_index(drop=True)
-    engine = Engine(workers=workers, device=device)
+    engine = Engine(
+        config=apply_overrides(default_config(), sets or []), workers=workers, device=device
+    )
     for name in modes or list(MODES):
-        ocr, force = MODES[name]
+        ocr, force, only = MODES[name]
         t0 = time.time()
-        rows = run_rows(engine, sub, root, OUT, text_from_ocr=ocr, force_truth_family=force)
+        rows = run_rows(
+            engine, sub, root, OUT, text_from_ocr=ocr, force_truth_family=force, only=only
+        )
         d = score(sub, rows, engine)
         d.to_parquet(OUT / f"{name}.parquet")
         log.info("%s done in %.0fs", name, time.time() - t0)
@@ -207,6 +248,9 @@ def run_latency(workers: int, step: int = 3, device: str = "cpu") -> str:
             "tracking",
             "seed cov",
             "top-1",
+            "w|fam",
+            "s|fam",
+            "t|fam",
             "p50 s",
             "p95 s",
         ],
@@ -215,3 +259,69 @@ def run_latency(workers: int, step: int = 3, device: str = "cpu") -> str:
     )
     (OUT / "latency.md").write_text(text)
     return text
+
+
+def run_tune(n: int, workers: int, name: str = "tune_a", device: str = "cpu") -> None:
+    """Calibration run (OCR text) on stratified lines that are NOT in the diagnostic sample."""
+    labels, root = load_labels("synth-tune")
+    diag = set(json.loads((OUT / "ids.json").read_text()))
+    rest = labels[~labels.id.isin(diag)]
+    ids = stratified_ids(rest, n, seed=9191)
+    (OUT / "tune_ids.json").write_text(json.dumps(ids))
+    sub = labels[labels.id.isin(ids)].reset_index(drop=True)
+    engine = Engine(workers=workers, device=device)
+    rows = run_rows(engine, sub, root, OUT, text_from_ocr=True)
+    score(sub, rows, engine).to_parquet(OUT / f"{name}.parquet")
+
+
+def tune_fusion(name: str = "tune_a") -> dict[str, list[float]]:
+    """Per-bucket alpha maximising grouped top-1 on the calibration run (ties -> larger alpha)."""
+    d = pd.read_parquet(OUT / f"{name}.parquet")
+    d = d[d.ok.fillna(False).astype(bool)].copy()
+    d["n_chars"] = d.text.map(lambda t: len(str(t).replace(" ", "")))
+    edges = [3, 6, 15]
+    grid = [0.0, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0, 5.0, 10.0, 100.0]
+    best_alpha: list[float] = []
+    table = []
+    for bi in range(len(edges) + 1):
+        lo = 0 if bi == 0 else edges[bi - 1]
+        hi = edges[bi] if bi < len(edges) else 10_000
+        sub = d[(d.n_chars > lo) & (d.n_chars <= hi)]
+        res = []
+        for a in grid:
+            hit = 0
+            for _, r in sub.iterrows():
+                cands = json.loads(r.cand_json)
+                meta = json.loads(r.meta_json)
+                if not cands:
+                    continue
+                sc = [
+                    c["d"]
+                    + a * (meta["top_sim"] - (meta["floor_sim"] if c["sim"] is None else c["sim"]))
+                    for c in cands
+                ]
+                k = int(np.argmin(sc))
+                hit += int(cands[k]["group"] == r.true_group)
+            res.append((a, hit / max(len(sub), 1)))
+        top = max(v for _, v in res)
+        a_best = max(a for a, v in res if v >= top - 1e-9)
+        best_alpha.append(a_best)
+        table.append(
+            [
+                f"{lo + 1}-{hi if hi < 10_000 else '+'}",
+                len(sub),
+                float(sub.ret_top1.mean()),
+                res[0][1],
+                top,
+                a_best,
+            ]
+        )
+    print(
+        tabulate(
+            table,
+            headers=["chars", "n", "retrieval top-1", "fit-only (alpha 0)", "best fused", "alpha"],
+            floatfmt=".3f",
+            tablefmt="github",
+        )
+    )
+    return {"alpha": best_alpha}

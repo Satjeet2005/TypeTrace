@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from pathlib import Path
@@ -34,6 +35,7 @@ def run_rows(
     tmp: Path,
     text_from_ocr: bool = True,
     force_truth_family: bool = False,
+    only: str = "",
 ) -> pd.DataFrame:
     paths = _font_paths()
     out: list[dict[str, object]] = []
@@ -54,7 +56,12 @@ def run_rows(
                 dpr=dpr,
                 text=None if text_from_ocr else str(r["text"]),
             )
-            f = engine.analyze(req, (str(r.family_slug),) if force_truth_family else ())
+            f = engine.analyze(
+                req,
+                (str(r.family_slug),) if force_truth_family else (),
+                only_slugs=[str(r.family_slug)] if only == "family" else None,
+                only_files=[str(r.font_file)] if only == "file" else None,
+            )
             res = f.result
             rec["latency_s"] = time.perf_counter() - t0
             rec.update({f"t_{k}": v for k, v in res.timing_ms.items()})
@@ -75,6 +82,8 @@ def run_rows(
                     k=f.k,
                     outside_top10=f.from_outside_top10,
                     n_cand=len(f.shortlist),
+                    cand_json=json.dumps(f.cand_info),
+                    meta_json=json.dumps(f.meta_info),
                     retrieval_top1=f.retrieval_designs[0] if f.retrieval_designs else "",
                     retrieval_top10=";".join(f.retrieval_designs[:10]),
                 )

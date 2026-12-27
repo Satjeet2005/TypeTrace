@@ -130,6 +130,10 @@ class ObjectiveConfig(_Section):
     chamfer_clip_px: float
     edge_threshold: float
     ssim_sigma: float
+    glyph_mode: bool
+    glyph_shift_px: int
+    glyph_median_weight: float
+    glyph_line_weight: float
 
 
 class SearchConfig(_Section):
@@ -144,6 +148,16 @@ class SearchConfig(_Section):
     workers: int
     seed_warn_rel: float
     ref_size_px: float
+    staged: bool
+    stroke_filter: bool
+    stroke_min_ink_px: float
+    stroke_tol_ln: float
+    stroke_keep: int
+    size_tol_confident: float
+    seed_conf_spread: float
+    seed_conf_min_glyphs: int
+    slant_filter: bool
+    slant_tol_deg: float
     halving: bool
     halving_min_ink_px: int
     piecewise: bool
@@ -165,6 +179,15 @@ class ShortlistConfig(_Section):
     variants_max: int
 
 
+class FusionConfig(_Section):
+    """Fusion of the fit objective with the retrieval similarity (family ranking)."""
+
+    enabled: bool
+    len_edges: tuple[int, ...]  # character-count bucket edges, e.g. (3, 6, 15)
+    alpha: tuple[float, ...]  # one weight per bucket (len(len_edges) + 1 values)
+    refine_retrieval_top: int  # retrieval designs that are always refined, whatever their D
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -180,6 +203,7 @@ class Config(_Section):
     objective: ObjectiveConfig
     search: SearchConfig
     shortlist: ShortlistConfig
+    fusion: FusionConfig
 
 
 def load_config(path: Path | None = None) -> Config:

@@ -28,7 +28,7 @@ from scipy.optimize import minimize
 from typetrace.config import Config, default_config
 from typetrace.errors import FitError, RenderError
 from typetrace.fit.objective import Evaluation, Observation, evaluate
-from typetrace.fit.seed import ObsFacts, clamp_tracking_px, ink_extent, size_seed
+from typetrace.fit.seed import ObsFacts, SizeSeed, clamp_tracking_px, ink_extent, size_seed
 from typetrace.fonts import FontInfo, load_font_info
 from typetrace.index.corpus import weight_values
 from typetrace.models import AdvanceMode, Hinting, RenderParams
@@ -63,6 +63,10 @@ class Point:
     x_seed_px: float | None = None
     offset_x_px: float = 0.0
     offset_y_px: float = 0.0
+    size_tol: float = 0.0  # relative size bound around size0; 0 = ``fit.size_bound_rel``
+    w_lo: float | None = None  # narrowed weight range for the refinement
+    w_hi: float | None = None
+    stroke_err: float | None = None
 
     def params(self) -> RenderParams:
         return RenderParams(
@@ -240,20 +244,66 @@ def screen_font(
     t0 = time.perf_counter()
     font = get_font(path)
     ev = Evaluator(font, text, obs, cfg, facts=facts, extra=extra)
+    sc = cfg.search
     pts: list[Point] = []
+    wts = list(coarse_weights(font, cfg))
     for dp in dpr_hypotheses(font, dpr):
-        for w in coarse_weights(font, cfg):
+        seeds: list[tuple[float | None, SizeSeed]] = []
+        for w in wts:
             try:
                 seed, n = size_seed(font, text, facts, w, dp, cfg)
             except (RenderError, FitError):
                 continue
             ev.n_renders += n
+            seeds.append((w, seed))
+        if (
+            sc.slant_filter
+            and facts.slant_deg is not None
+            and seeds
+            and seeds[0][1].slant_deg is not None
+            and abs(seeds[0][1].slant_deg - facts.slant_deg) > sc.slant_tol_deg
+        ):
+            continue  # upright vs italic: this instance cannot be the observed one
+        errs: dict[int, float] = {}
+        if (
+            (sc.staged or sc.stroke_filter)
+            and facts.stroke_ratio
+            and facts.ink_h >= sc.stroke_min_ink_px
+        ):
+            for i, (_, sd) in enumerate(seeds):
+                if sd.stroke_ratio:
+                    errs[i] = abs(float(np.log(sd.stroke_ratio / facts.stroke_ratio)))
+        keep = list(range(len(seeds)))
+        if errs and sc.stroke_filter:
+            if len(seeds) > 1:  # variable font: the closest weights only
+                keep = sorted(errs, key=lambda i: errs[i])[: sc.stroke_keep]
+            elif errs[0] > sc.stroke_tol_ln:  # static file whose strokes are clearly off
+                keep = []
+        w_lo: float | None = None
+        w_hi: float | None = None
+        ws: list[float] = []
+        if errs and sc.staged and len(seeds) > 1 and keep:
+            ws = [float(x) for i in keep if (x := seeds[i][0]) is not None]
+            if ws:
+                w_lo, w_hi = min(ws) - sc.weight_fine_step, max(ws) + sc.weight_fine_step
+        for i in keep:
+            w, seed = seeds[i]
             size = seed.size_px
             tr = clamp_tracking_px(seed.tracking_px, size, cfg)
+            confident = (
+                sc.staged
+                and seed.method == "glyph_median"
+                and seed.n_glyphs >= sc.seed_conf_min_glyphs
+                and seed.spread is not None
+                and seed.spread <= sc.seed_conf_spread
+                and seed.warning is None
+            )
             p = Point(
                 path, size, tr, w, "none", "linear", dp, BAD_D, size0=size, tracking0=tr,
                 ink_w0=seed.ref_ink_w, n_gaps=max(facts.n_clusters - 1, 1),
                 seed_method=seed.method, seed_warning=seed.warning, x_seed_px=seed.x_seed_px,
+                size_tol=sc.size_tol_confident if confident else 0.0,
+                w_lo=w_lo, w_hi=w_hi, stroke_err=errs.get(i),
             )  # fmt: skip
             pts.append(ev(p, "screen", subpixel=False))
     pts.sort(key=lambda q: q.d)
@@ -290,9 +340,12 @@ def _powell(
     ax = ev.font.axis("wght") if with_weight else None
     w0 = start.weight if start.weight is not None else 0.0
     x0 = [(start.size_px / start.size0 - 1.0) * 100.0, 0.0]
+    tol = start.size_tol or fc.size_bound_rel
+    wlo = max(ax.min, 100.0, start.w_lo if start.w_lo is not None else 0.0) if ax else 0.0
+    whi = min(ax.max, 900.0, start.w_hi if start.w_hi is not None else 1e9) if ax else 0.0
     bounds = [
-        (-fc.size_bound_rel * 100.0, fc.size_bound_rel * 100.0),
-        ((max(ax.min, 100.0) - w0) / 50.0, (min(ax.max, 900.0) - w0) / 50.0) if ax else (0.0, 1e-9),
+        (-tol * 100.0, tol * 100.0),
+        ((wlo - w0) / 50.0, (whi - w0) / 50.0) if ax else (0.0, 1e-9),
     ]
     best = [start]
 
@@ -363,7 +416,7 @@ def refine(
         if k == 0:
             continue
         size = start.size_px * (1 + k * step)
-        if abs(size / start.size0 - 1) > cfg.fit.size_bound_rel:
+        if abs(size / start.size0 - 1) > (start.size_tol or cfg.fit.size_bound_rel):
             continue
         q = ev(replace(start, size_px=size), "grid", subpixel=False, solve_tracking=True)
         if q.d < best.d:
