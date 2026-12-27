@@ -43,7 +43,7 @@ VOWELS = ["a", "e", "i", "o", "u", "ai", "ea", "ee", "io", "oo", "ou", "ie", "y"
 CODAS = ["", "", "", "n", "r", "s", "t", "l", "m", "d", "ng", "st", "nd", "ck", "rt", "x", "z", "p"]
 PUNCT = list(".,:;!?-&@#%()/+'\"")
 LEN_BUCKETS = [(1, 3), (4, 6), (7, 15), (16, 40)]
-LEN_P = [0.22, 0.25, 0.30, 0.23]
+LEN_P = [0.0, 0.25, 0.40, 0.35]
 
 
 def pseudo_word(rng: random.Random) -> str:
@@ -53,26 +53,70 @@ def pseudo_word(rng: random.Random) -> str:
     )
 
 
+def short_token(rng: random.Random) -> str:
+    """1-3 character tokens: initialisms, case pairs, digit/letter mixes, symbols."""
+    up, lo, dg = "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789"
+    sym = "+-=#@&%$*/<>()[]|~^!?:;,._"
+    kind = rng.randrange(10)
+    if kind == 0:
+        return "".join(rng.choice(up) for _ in range(rng.randint(1, 3)))
+    if kind == 1:
+        return "".join(rng.choice(lo) for _ in range(rng.randint(1, 3)))
+    if kind == 2:
+        return rng.choice(up) + "".join(rng.choice(lo) for _ in range(rng.randint(0, 2)))
+    if kind == 3:
+        return rng.choice(lo) + rng.choice(dg)
+    if kind == 4:
+        return rng.choice(dg) + rng.choice(up + lo + sym)
+    if kind == 5:
+        return rng.choice(sym)
+    if kind == 6:
+        return rng.choice(sym) + "".join(rng.choice(dg + lo) for _ in range(rng.randint(1, 2)))
+    if kind == 7:
+        c = rng.choice("cosvwxzCOSVWXZ")  # case twins
+        return c * rng.randint(1, 3)
+    if kind == 8:
+        return "".join(rng.choice(dg) for _ in range(rng.randint(1, 3))) + rng.choice("%+$")
+    return rng.choice(up + lo + dg) + rng.choice(up + lo + dg)
+
+
+def number_text(rng: random.Random) -> str:
+    kind = rng.randrange(6)
+    if kind == 0:
+        return f"{rng.randint(0, 23):02d}:{rng.randint(0, 59):02d}"
+    if kind == 1:
+        return f"${rng.randint(0, 9999)}.{rng.randint(0, 99):02d}"
+    if kind == 2:
+        return f"{rng.randint(0, 100)}%"
+    if kind == 3:
+        return f"#{rng.randint(0, 999999)}"
+    if kind == 4:
+        return f"{rng.randint(1, 31)}/{rng.randint(1, 12)}/{rng.randint(2000, 2030)}"
+    return "".join(rng.choice("0123456789,.$%") for _ in range(rng.randint(1, 12)))
+
+
 def pseudo_text(rng: random.Random) -> str:
+    r0 = rng.random()
+    if r0 < 0.26:
+        return short_token(rng)
+    if r0 < 0.40:
+        return number_text(rng)
     lo, hi = LEN_BUCKETS[rng.choices(range(4), LEN_P)[0]]
-    target = rng.randint(lo, hi)
-    kind = rng.random()
-    if kind < 0.12:
-        text = "".join(rng.choice("0123456789,.$%") for _ in range(target))
-    else:
-        words: list[str] = []
-        while len(" ".join(words)) < target:
-            words.append(pseudo_word(rng))
-        text = " ".join(words)[:target].strip() or pseudo_word(rng)
-        r = rng.random()
-        if r < 0.3:
-            text = text.title()
-        elif r < 0.45:
-            text = text.upper()
-        elif r < 0.6:
-            text = text[:1].upper() + text[1:]
-        if rng.random() < 0.15:
-            text += rng.choice(PUNCT)
+    target = max(lo, 4) if lo == 1 else lo
+    target = rng.randint(target, hi)
+    words: list[str] = []
+    while len(" ".join(words)) < target:
+        words.append(pseudo_word(rng))
+    text = " ".join(words)[:target].strip() or pseudo_word(rng)
+    r = rng.random()
+    if r < 0.3:
+        text = text.title()
+    elif r < 0.45:
+        text = text.upper()
+    elif r < 0.6:
+        text = text[:1].upper() + text[1:]
+    if rng.random() < 0.15:
+        text += rng.choice(PUNCT)
     return text[:40] or "a"
 
 
@@ -219,6 +263,7 @@ def main() -> None:
                     "alpha": float(a.r),
                     "dim": a.dim,
                     "mlp": a.mlp,
+                    "classes": net.classes.detach().cpu(),
                     "lora": lora_state(net.backbone, a.mlp),
                     "head": {k: v.cpu() for k, v in net.head.state_dict().items()},
                 },

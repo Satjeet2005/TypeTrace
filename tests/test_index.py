@@ -153,3 +153,38 @@ def test_identical_latin_outlines_share_a_group(tmp_path: Path) -> None:
         fams.append(FamilyEntry(slug.title(), slug, "OFL", "SANS_SERIF"))
     groups = {inst.slug: inst.group for inst, _ in enumerate_instances(tmp_path, fams)}
     assert groups == {"alpha": "alpha", "beta": "alpha", "gamma": "gamma"}
+
+
+ADAPTER = Path(__file__).resolve().parents[1] / default_config().index.adapter
+
+
+@pytest.mark.slow
+@pytest.mark.skipif(
+    not (MODEL / "config.json").exists() or not ADAPTER.is_file(),
+    reason="DINOv2 weights or retrieval adapter not present",
+)
+def test_adapter_embeds_unit_vectors_of_head_dimension() -> None:
+    from typetrace.index.embed import DinoEmbedder
+
+    emb = DinoEmbedder()  # adapter from config
+    f = load_font_info(FONTS / "Inter-Variable.ttf")
+    ln = normalise_line(render("Sample", f, RenderParams(size_px=40, weight=400)).coverage)
+    v = emb.embed([ln])
+    assert v.shape == (1, emb.dim) and emb.dim == 256
+    assert abs(float(np.linalg.norm(v[0])) - 1.0) < 1e-4
+    assert np.array_equal(v, emb.embed([ln]))
+
+
+@pytest.mark.skipif(not (Path("data/index/meta.sqlite")).exists(), reason="index not built")
+def test_built_index_never_contains_holdout_families() -> None:
+    import sqlite3
+
+    _, holdout = load_corpus_config()
+    con = sqlite3.connect("data/index/meta.sqlite")
+    slugs = {s for (s,) in con.execute("SELECT DISTINCT slug FROM instances")}
+    assert not slugs & {h.slug for h in holdout}
+    assert {lic for (lic,) in con.execute("SELECT DISTINCT license FROM instances")} <= {
+        "OFL-1.1",
+        "Apache-2.0",
+        "UFL-1.0",
+    }

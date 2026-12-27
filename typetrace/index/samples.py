@@ -32,6 +32,28 @@ INDEX_STRINGS: tuple[str, ...] = (
     "Gravity & Wonder",
     "Judge my vow, zealous",
     "Typography breathes quietly",
+    # second set (index 10-19): more short strings, digits, punctuation
+    "Qx",
+    "fi",
+    "Zk&",
+    "a1",
+    "Ixia 25",
+    "Bright Jazz",
+    "Kyle's 90% off",
+    "Vexed fjords quickly",
+    "Pack my box with five dozen jugs",
+    "Zebra Yacht, Queen: 7.5",
+    # third set (index 20-29): digits, symbols and very short strings
+    "0123456789",
+    "$8,420.15",
+    "3:47 PM",
+    "+ - = %",
+    "#27",
+    "oc ss",
+    "Il1|",
+    "Ae",
+    "ky",
+    "UI-Kit",
 )
 
 PATCH = 14
@@ -86,7 +108,7 @@ def render_index_lines(
     cfg = config or default_config()
     out: list[tuple[int, NormalisedLine]] = []
     params = RenderParams(size_px=cfg.index.index_font_size_px, weight=inst.weight)
-    for i, text in enumerate(INDEX_STRINGS):
+    for i, text in enumerate(INDEX_STRINGS[: cfg.index.n_strings]):
         if not info.covers(text):
             continue
         try:

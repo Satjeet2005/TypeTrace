@@ -114,6 +114,7 @@ class IndexConfig(_Section):
     max_width_px: int
     margin_rel: float
     index_font_size_px: float
+    n_strings: int
     weight_step: int
     hnsw_m: int
     hnsw_ef_construction: int
