@@ -69,6 +69,41 @@ class ParityConfig(_Section):
     seed: int
 
 
+class IngestConfig(_Section):
+    """Preprocessing thresholds."""
+
+    deskew_threshold_deg: float
+    skew_max_deg: float
+    skew_step_deg: float
+    min_color_distance: float
+
+
+class OcrConfig(_Section):
+    """OCR input preparation and hypotheses (OCR-only copy may be rescaled; measurement never)."""
+
+    target_line_height_px: float
+    max_upscale: float
+    pad_px: int
+    psm_line: int
+    psm_page: int
+    max_hypothesis_chars: int
+    n_hypotheses: int
+
+
+class MetricsConfig(_Section):
+    """Line-metric estimator settings."""
+
+    component_thresholds: tuple[float, ...]
+    flat_x_letters: str
+    flat_both_letters: str
+    round_x_letters: str
+    cap_letters: str
+    ascender_letters: str
+    descender_letters: str
+    flat_bottom_letters: str
+    round_overshoot_rel: float
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -77,6 +112,9 @@ class Config(_Section):
     verdict: VerdictConfig
     licenses: LicenseConfig
     parity: ParityConfig
+    ingest: IngestConfig
+    ocr: OcrConfig
+    metrics: MetricsConfig
 
 
 def load_config(path: Path | None = None) -> Config:

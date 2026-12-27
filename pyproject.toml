@@ -16,10 +16,16 @@ dependencies = [
   "pandas",
   "pyarrow",
   "playwright",
+  "pytesseract>=0.3.13",
 ]
 
 [project.scripts]
 typetrace = "typetrace.cli:app"
+
+[project.optional-dependencies]
+ocr-paddle = [
+    "paddleocr>=3.4.1",
+]
 
 [dependency-groups]
 dev = [
@@ -57,7 +63,7 @@ strict = true
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["uharfbuzz.*", "freetype.*", "skimage.*", "scipy.*", "cv2.*", "fontTools.*"]
+module = ["uharfbuzz.*", "freetype.*", "pytesseract.*", "skimage.*", "scipy.*", "cv2.*", "fontTools.*"]
 ignore_missing_imports = true
 follow_untyped_imports = true
 
