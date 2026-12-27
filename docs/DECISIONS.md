@@ -51,3 +51,8 @@ Measured with `typetrace dev parity --experiments` (200 samples, seed 1234, 5 fi
 - **Case ambiguity (M4):** strings of <= 6 chars with case-twins (`c o s v w x z`) or `0/O`, `1/l/I` get case/character variants added to the OCR hypotheses; the fit chooses by residual D.
 - **Tesseract setup documented** in `README.md`; `TESSERACT_CMD` added to `.env.example` as optional.
 - **CLAUDE.md edits (reason):** size-seed formula, case-ambiguity note, M2 row with the re-run numbers.
+
+## 2026-12-27 — M2 gate redefined (owner-approved change under invariant 8)
+- Decision: M2 x-height gate becomes (1) `none` ±0.5 px ≥ 95% (96.69%), (2) pooled ±1 px ≥ 95% (98.49%), (3) OCR ≥ 98% (99.50%). `slight`-only and `synth-hinted` reported, not gated. Option (a) (estimator rework) declined.
+- Reason: x-height is only a secondary seed/sanity check now (primary seed: ink-height ratio); 14 of 27 misses are within 0.03 px of the tolerance.
+- M4 carry-forward: seed-coverage check (true size within ±15% of size0 on ≥ 99.5% of synth-tune lines; widen bounds only for low-confidence lines if it fails); Lora at DPR 3 and ≤ 16 px logged as known weak spot.
