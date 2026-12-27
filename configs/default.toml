@@ -100,12 +100,16 @@ weight_fine_step = 50
 workers = 8                  # process pool size (candidate files are fitted concurrently)
 seed_warn_rel = 0.08         # warn when ink-height and x-height seeds disagree by more than this
 ref_size_px = 100.0          # reference render size for the ink-height seed
+glyph_tracking = false       # tracking from per-glyph centroid spacings instead of the ink width
+glyph_tracking_min_pairs = 3
 staged = false               # staged fit: tight size bounds, weight from stroke width (step 3)
 stroke_filter = false        # keep only weights/files whose stroke/ink-height ratio is close
 stroke_min_ink_px = 20.0     # no stroke test on lines with a smaller ink height (device px)
-stroke_tol_ln = 0.5          # max |ln(rendered / observed stroke ratio)| to evaluate a file
+stroke_tol_ln = 0.5          # (unused by the pruning since step 3b; see stroke_tol_static_ln)
+stroke_tol_static_ln = 0.8   # a static file is skipped only when |ln(stroke ratio)| exceeds this
+stroke_never_prune_class = 200  # Thin / ExtraLight (OS/2 weight class <=) are never pruned
 stroke_keep = 3              # weights per variable file that get evaluated
-size_tol_confident = 0.05    # size bound around a confident seed (otherwise fit.size_bound_rel)
+size_tol_confident = 0.0     # 0 = keep fit.size_bound_rel (the +-5% bound hurt, step 3)
 seed_conf_spread = 0.03      # a seed is confident when per-glyph ratios spread less than this
 seed_conf_min_glyphs = 4
 slant_filter = false         # drop instances whose stroke slant disagrees with the observation

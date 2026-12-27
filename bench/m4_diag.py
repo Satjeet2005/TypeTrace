@@ -375,3 +375,33 @@ def tune_fusion(name: str = "tune_a") -> dict[str, list[float]]:
         )
     )
     return {"alpha": best_alpha}
+
+
+def run_tune_fit(sets: list[str], name: str, workers: int = 4) -> dict[str, float]:
+    """Truth-file-only parameter recovery on the calibration lines (never the diagnostic 300)."""
+    labels, root = load_labels("synth-tune")
+    ids = json.loads((BASE / "tune_ids.json").read_text())
+    sub = labels[labels.id.isin(ids)].reset_index(drop=True)
+    engine = Engine(config=apply_overrides(default_config(), sets), workers=workers, device="cpu")
+    rows = run_rows(
+        engine, sub, root, BASE, text_from_ocr=False, force_truth_family=True, only="file"
+    )
+    d = add_ident(score(sub, rows, engine))
+    (BASE / "tune_fit").mkdir(exist_ok=True)
+    d.to_parquet(BASE / "tune_fit" / f"{name}.parquet")
+    ok = d.ok.fillna(False).astype(bool)
+    res = {
+        "answered": float(ok.mean()),
+        "weight": float(d.weight_ok.mean()),
+        "size_id": _acc(d[d.size_ident], "size_ok"),
+        "track_id": _acc(d[d.track_ident], "track_ok"),
+        "all3": float(
+            (
+                d.weight_ok & d.size_ok.fillna(False) & (d.track_ok.fillna(False) | ~d.track_ident)
+            ).mean()
+        ),
+        "median_d": float(d.d.median()),
+        "p50_s": float(d.latency_s.median()),
+    }
+    print(name, json.dumps({k: round(v, 3) for k, v in res.items()}))
+    return res

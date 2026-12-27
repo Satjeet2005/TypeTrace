@@ -28,7 +28,15 @@ from scipy.optimize import minimize
 from typetrace.config import Config, default_config
 from typetrace.errors import FitError, RenderError
 from typetrace.fit.objective import Evaluation, Observation, evaluate
-from typetrace.fit.seed import ObsFacts, SizeSeed, clamp_tracking_px, ink_extent, size_seed
+from typetrace.fit.seed import (
+    ObsFacts,
+    SizeSeed,
+    clamp_tracking_px,
+    ink_extent,
+    render_centroids,
+    size_seed,
+    tracking_correction,
+)
 from typetrace.fonts import FontInfo, load_font_info
 from typetrace.index.corpus import weight_values
 from typetrace.models import AdvanceMode, Hinting, RenderParams
@@ -88,6 +96,7 @@ class FileFit:
     n_renders: int = 0
     trace: list[dict[str, Any]] = field(default_factory=list)
     seconds: float = 0.0
+    pruned_err: float | None = None  # stroke error of a static file skipped by the stroke filter
 
 
 _FONTS: dict[str, FontInfo] = {}
@@ -150,7 +159,13 @@ class Evaluator:
             self.n_renders += 1
             rx0, rx1, _, _ = ink_extent(r1.coverage)
             gaps = max(w.facts.n_clusters - 1, 1)
-            trs.append(p.tracking_px + (w.facts.ink_w - (rx1 - rx0)) / gaps)
+            t_w = p.tracking_px + (w.facts.ink_w - (rx1 - rx0)) / gaps
+            if self.cfg.search.glyph_tracking:
+                corr, npairs = tracking_correction(w.facts.centroids, render_centroids(r1))
+                if npairs >= self.cfg.search.glyph_tracking_min_pairs:
+                    trs.append(p.tracking_px + corr)
+                    continue
+            trs.append(t_w)
         if not trs:
             return p
         return replace(p, tracking_px=clamp_tracking_px(float(np.mean(trs)), p.size_px, self.cfg))
@@ -238,6 +253,7 @@ def screen_font(
     dpr: float | None,
     cfg: Config | None = None,
     extra: Sequence[Window] = (),
+    force: bool = False,
 ) -> FileFit:
     """Stage 1+2 for one file: seed and evaluate every coarse weight, line-search the best two."""
     cfg = cfg or default_config()
@@ -246,6 +262,7 @@ def screen_font(
     ev = Evaluator(font, text, obs, cfg, facts=facts, extra=extra)
     sc = cfg.search
     pts: list[Point] = []
+    pruned_err: float | None = None
     wts = list(coarse_weights(font, cfg))
     for dp in dpr_hypotheses(font, dpr):
         seeds: list[tuple[float | None, SizeSeed]] = []
@@ -275,10 +292,16 @@ def screen_font(
                     errs[i] = abs(float(np.log(sd.stroke_ratio / facts.stroke_ratio)))
         keep = list(range(len(seeds)))
         if errs and sc.stroke_filter:
-            if len(seeds) > 1:  # variable font: the closest weights only
+            thin = font.os2_weight_class <= sc.stroke_never_prune_class
+            if len(seeds) > 1:  # variable font: the closest weights (and always Thin/ExtraLight)
                 keep = sorted(errs, key=lambda i: errs[i])[: sc.stroke_keep]
-            elif errs[0] > sc.stroke_tol_ln:  # static file whose strokes are clearly off
-                keep = []
+                keep += [
+                    i for i, (w, _) in enumerate(seeds)
+                    if w is not None and w <= sc.stroke_never_prune_class and i not in keep
+                ]  # fmt: skip
+            elif errs[0] > sc.stroke_tol_static_ln and not thin and not force:
+                keep = []  # static file whose strokes are clearly off
+                pruned_err = errs[0]
         w_lo: float | None = None
         w_hi: float | None = None
         ws: list[float] = []
@@ -320,7 +343,8 @@ def screen_font(
                 best = q
         out.append(best)
     out.sort(key=lambda q: q.d)
-    return FileFit(path, out + pts[2:4], ev.n_renders, ev.trace, time.perf_counter() - t0)
+    pruned = pruned_err if not pts else None
+    return FileFit(path, out + pts[2:4], ev.n_renders, ev.trace, time.perf_counter() - t0, pruned)
 
 
 def _powell(

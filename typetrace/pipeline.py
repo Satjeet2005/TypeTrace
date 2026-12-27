@@ -245,6 +245,7 @@ class Engine:
             screen = self._screen_half(paths, text, obs, facts, dpr, cfg, ex, win, cov)
         else:
             screen = self._map(_screen_job, [(p, text, obs, facts, dpr, cfg, ex) for p in paths])
+        screen = self._rescue_families(screen, entries, text, obs, facts, dpr, cfg, ex)
         t = lap("screen", t)
         variants = text_variants(text, hyps, cfg) if (req.text is None) else [text]
         if len(variants) > 1:
@@ -365,6 +366,37 @@ class Engine:
         )
 
     # ----------------------------------------------------------------- helpers
+    def _rescue_families(
+        self,
+        screen: list[FileFit],
+        entries: list[ShortlistEntry],
+        text: str,
+        obs: Observation,
+        facts: ObsFacts,
+        dpr: float | None,
+        cfg: Config,
+        ex: tuple[Window, ...],
+    ) -> list[FileFit]:
+        """Stroke pruning never removes a whole family: its closest file is screened anyway."""
+        if not cfg.search.stroke_filter:
+            return screen
+        slug_of = {e.path: e.slug for e in entries}
+        alive = {slug_of[f.path] for f in screen if f.points}
+        best: dict[str, FileFit] = {}
+        for f in screen:
+            sl = slug_of[f.path]
+            rescue = not f.points and sl not in alive and f.pruned_err is not None
+            if rescue and (sl not in best or (f.pruned_err or 0.0) < (best[sl].pruned_err or 9.0)):
+                best[sl] = f
+        if not best:
+            return screen
+        redo = {f.path for f in best.values()}
+        res = self._map(
+            _screen_job, [(p, text, obs, facts, dpr, cfg, ex, True) for p in sorted(redo)]
+        )
+        by = {r.path: r for r in res}
+        return [by.get(f.path, f) for f in screen]
+
     def _screen_half(
         self,
         paths: list[str],

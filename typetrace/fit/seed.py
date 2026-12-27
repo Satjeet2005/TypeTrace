@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import itertools
 import logging
 from dataclasses import dataclass
 from functools import lru_cache
@@ -35,6 +36,44 @@ class ObsFacts:
     n_clusters: int
     stroke_ratio: float | None = None  # mean stroke width / ink height (scale free)
     slant_deg: float | None = None  # dominant stroke angle from vertical (degrees)
+    centroids: tuple[tuple[int, float], ...] = ()  # (text index, sub-pixel x centroid) per glyph
+
+
+def _x_centroid(cov: Cov, x0: float, x1: float) -> float:
+    """Intensity centroid (column coordinate, sub-pixel) of columns ``[x0, x1)`` of ``cov``."""
+    a, b = max(int(x0), 0), min(int(x1) + 1, cov.shape[1])
+    col = cov[:, a:b].sum(axis=0)
+    tot = float(col.sum())
+    return a + float((col * np.arange(b - a)).sum() / tot) if tot > 0 else float(x0)
+
+
+def render_centroids(ren: RenderResult) -> dict[int, float]:
+    """Sub-pixel x centroid per single-box glyph cluster of a render (device px)."""
+    out: dict[int, float] = {}
+    seen: dict[int, int] = {}
+    for b in ren.glyphs:
+        seen[b.cluster] = seen.get(b.cluster, 0) + 1
+    for b in ren.glyphs:
+        if seen[b.cluster] == 1 and b.char.strip():
+            out[b.cluster] = _x_centroid(ren.coverage, b.x0, b.x1)
+    return out
+
+
+def tracking_correction(
+    obs_c: tuple[tuple[int, float], ...], ren_c: dict[int, float]
+) -> tuple[float, int]:
+    """Median per-gap tracking correction (px) from glyph centroid spacings, and the pair count.
+
+    For consecutive matched glyphs ``i < j`` (``j - i <= 3`` clusters) the observed centroid
+    spacing minus the rendered one is ``(j - i)`` times the missing tracking.
+    """
+    pts = [(i, x) for i, x in obs_c if i in ren_c]
+    res = [
+        ((xb - xa) - (ren_c[b] - ren_c[a])) / (b - a)
+        for (a, xa), (b, xb) in itertools.pairwise(pts)
+        if 0 < b - a <= 3
+    ]
+    return (float(np.median(res)), len(res)) if res else (0.0, 0)
 
 
 def slant_deg(cov: Cov) -> float | None:
@@ -73,8 +112,10 @@ def observed_facts(
     cov: Cov, text: str, metrics: LineMetrics, config: Config | None = None
 ) -> ObsFacts:
     """Whole-line ink size and per-glyph heights of the matched glyphs of ``cov``."""
-    glyphs = tuple(
-        (i, ch, float(c.bottom - c.top)) for i, ch, c in glyph_components(cov, text, config)
+    comps = glyph_components(cov, text, config)
+    glyphs = tuple((i, ch, float(c.bottom - c.top)) for i, ch, c in comps)
+    centroids = tuple(
+        (i, _x_centroid(cov, c.x0, c.x1)) for i, _, c in comps if cov[:, c.x0 : c.x1].sum() > 0
     )
     return ObsFacts(
         ink_h=metrics.ink_y1_px - metrics.ink_y0_px,
@@ -84,6 +125,7 @@ def observed_facts(
         n_clusters=max(len(text.replace(" ", "")), 1),
         stroke_ratio=stroke_ratio_of(cov, metrics.ink_y1_px - metrics.ink_y0_px),
         slant_deg=slant_deg(cov),
+        centroids=centroids,
     )
 
 

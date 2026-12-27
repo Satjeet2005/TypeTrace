@@ -148,10 +148,14 @@ class SearchConfig(_Section):
     workers: int
     seed_warn_rel: float
     ref_size_px: float
+    glyph_tracking: bool
+    glyph_tracking_min_pairs: int
     staged: bool
     stroke_filter: bool
     stroke_min_ink_px: float
     stroke_tol_ln: float
+    stroke_tol_static_ln: float
+    stroke_never_prune_class: int
     stroke_keep: int
     size_tol_confident: float
     seed_conf_spread: float

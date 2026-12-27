@@ -212,6 +212,20 @@ def bench_m4_tune_fusion(n: int = 400, workers: int = 8, run: bool = True) -> No
     print(m4_diag.tune_fusion())
 
 
+@bench_app.command("m4-tune-fit")
+def bench_m4_tune_fit(
+    name: str,
+    workers: int = 4,
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
+) -> None:
+    """Truth-file parameter recovery on the calibration lines for one config (lambda tuning)."""
+    from bench import m4_diag
+
+    m4_diag.run_tune_fit(set_ or [], name, workers)
+
+
 @bench_app.command("m3")
 def bench_m3(
     suite: Annotated[str, typer.Option(help="Suite to query.")] = "synth-tune",
