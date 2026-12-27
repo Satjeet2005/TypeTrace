@@ -17,7 +17,6 @@ dependencies = [
   "pyarrow",
   "playwright",
   "pytesseract>=0.3.13",
-  "torch>=2.16.0",
   "transformers>=5.27.1",
   "faiss-cpu>=1.16.1",
 ]
@@ -31,6 +30,8 @@ ocr-paddle = [
 ]
 
 [dependency-groups]
+cpu = ["torch>=2.16.0"]
+gpu = ["torch"]
 dev = [
     "tabulate",
     "pytest",
@@ -84,5 +85,19 @@ name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
 
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+# Plain `uv sync` installs the default groups (dev + cpu): the CPU torch build.
+# GPU training: `uv sync --no-group cpu --group gpu` (CUDA 13 build). The engine runs on CPU either way.
+[tool.uv]
+default-groups = ["dev", "cpu"]
+conflicts = [[{ group = "cpu" }, { group = "gpu" }]]
+
 [tool.uv.sources]
-torch = { index = "pytorch-cpu" }
+torch = [
+  { index = "pytorch-cpu", group = "cpu" },
+  { index = "pytorch-cu130", group = "gpu" },
+]

@@ -188,3 +188,24 @@ def test_built_index_never_contains_holdout_families() -> None:
         "Apache-2.0",
         "UFL-1.0",
     }
+
+
+def test_adapter_provenance_is_enforced(tmp_path: Path) -> None:
+    import json
+
+    from typetrace.index.provenance import corpus_sha256, sha256_file, verify_adapter
+
+    a = tmp_path / "ad.pt"
+    a.write_bytes(b"weights")
+    with pytest.raises(IndexError_, match="no provenance"):
+        verify_adapter(a)
+    meta = {"adapter_sha256": sha256_file(a), "corpus_sha256": corpus_sha256()}
+    a.with_suffix(".json").write_text(json.dumps(meta))
+    assert verify_adapter(a)["adapter_sha256"] == meta["adapter_sha256"]
+    a.write_bytes(b"tampered")
+    with pytest.raises(IndexError_, match="SHA-256"):
+        verify_adapter(a)
+    a.write_bytes(b"weights")
+    a.with_suffix(".json").write_text(json.dumps({**meta, "corpus_sha256": "0" * 64}))
+    with pytest.raises(IndexError_, match="another corpus"):
+        verify_adapter(a)

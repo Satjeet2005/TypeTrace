@@ -41,7 +41,7 @@ def query_rows(
     """Retrieve for every row (crop = ground-truth ink box + margin) and record the true rank."""
     out = []
     for _, r in labels.iterrows():
-        rec: dict[str, object] = {"id": int(r["id"]), "rank": 99, "top3": ""}
+        rec: dict[str, object] = {"id": int(r["id"]), "rank": 99, "strict_rank": 99, "top3": ""}
         try:
             pre = preprocess(
                 load_image(root / r["image"]),
@@ -57,6 +57,10 @@ def query_rows(
                 embeddings.append(vec)
             hits = index.search_families(vec, 10)
             slugs = [h.slug for h in hits]
+            expanded = [m for h in hits for m in ([h.slug, *[x for x in h.members if x != h.slug]])]
+            rec["strict_rank"] = (
+                expanded.index(r.family_slug) + 1 if r.family_slug in expanded else 99
+            )
             truth = index.group_of[r.family_slug]
             rec["rank"] = slugs.index(truth) + 1 if truth in slugs else 99
             rec["top3"] = ",".join(slugs[:3])
@@ -89,6 +93,7 @@ def run_m3(
     labels, root = load_labels(suite)
     index = FontIndex(index_dir)
     emb = DinoEmbedder(adapter=adapter, use_adapter=adapter is not None or None, device=device)
+    index.check_embedder(emb.adapter_sha256)
     qvecs: list[np.ndarray] = []  # type: ignore[type-arg]
     res = query_rows(labels, root, index, emb, qvecs)
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -109,6 +114,15 @@ def run_m3(
         f"**Recall@10 {overall['R@10']:.4f}** (gate {GATE_RECALL10:.2f}: "
         f"{'met' if overall['R@10'] >= GATE_RECALL10 else 'NOT MET'})",
     ]
+    strict = {
+        c: float((df["strict_rank"] <= k).mean()) for c, k in (("R@1", 1), ("R@5", 5), ("R@10", 10))
+    }
+    lines += [
+        "",
+        "**Strict per-family recall** (each returned group is expanded into its member families, "
+        "representative first, then alphabetical; the true family must appear in the first k "
+        f"entries): R@1 {strict['R@1']:.4f}, R@5 {strict['R@5']:.4f}, R@10 {strict['R@10']:.4f}",
+    ]
     for by in ("len_bucket", "font_category", "size_bucket", "degradation", "dpr", "hinting"):
         t = recall_table(df, by)
         lines += [
@@ -117,6 +131,15 @@ def run_m3(
             tabulate(t, headers="keys", tablefmt="github", showindex=False, floatfmt=".4f"),
         ]
     df["true_group"] = df.family_slug.map(index.group_of)
+    groups: dict[str, list[str]] = {}
+    for slug, g in index.group_of.items():
+        groups.setdefault(g, []).append(slug)
+    multi = {g: sorted(m) for g, m in groups.items() if len(m) > 1}
+    lines += [
+        "",
+        f"## equivalence groups ({len(multi)} groups, {sum(map(len, multi.values()))} families)",
+    ]
+    lines += [f"- `{g}`: {', '.join(m)}" for g, m in sorted(multi.items())]
     miss = df[df["rank"] > 10]
     lines += ["", f"## misses at 10: {len(miss)}"]
     worst = miss.groupby("family_slug").size().sort_values(ascending=False).head(15)

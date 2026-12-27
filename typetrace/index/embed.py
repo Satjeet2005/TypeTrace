@@ -34,6 +34,7 @@ class DinoEmbedder:
         from transformers import AutoModel
 
         from typetrace.index.lora import load_lora_state, merge_lora
+        from typetrace.index.provenance import verify_adapter
 
         self._cfg = config or default_config()
         root = Path(__file__).resolve().parents[2]
@@ -48,12 +49,15 @@ class DinoEmbedder:
         self._device = torch.device(device)
         self._head: Any = None
         self.dim = EMBED_DIM
+        self.adapter_sha256 = ""
         root_adapter = self._cfg.index.adapter
         want = use_adapter if use_adapter is not None else bool(root_adapter)
         apath = adapter or (root / root_adapter if root_adapter else None)
         if want and apath is not None:
             if not apath.exists():
                 raise ModelError(f"retrieval adapter not found at {apath}")
+            self.adapter_meta = verify_adapter(apath)
+            self.adapter_sha256 = str(self.adapter_meta["adapter_sha256"])
             blob = torch.load(apath, map_location="cpu", weights_only=True)
             mlp = bool(blob.get("mlp", False))
             load_lora_state(self._model, blob["lora"], int(blob["r"]), float(blob["alpha"]), mlp)

@@ -34,6 +34,8 @@ def write_index(data: IndexData, directory: Path, config: Config | None = None) 
             "CREATE TABLE instances (id INTEGER PRIMARY KEY, family TEXT, slug TEXT, category TEXT,"
             " style TEXT, weight REAL, path TEXT, license TEXT, latin_group TEXT)"
         )
+        con.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        con.executemany("INSERT INTO meta VALUES (?,?)", sorted(data.meta.items()))
         con.execute(
             "CREATE TABLE vectors "
             "(vec_id INTEGER PRIMARY KEY, instance_id INTEGER, string_idx INTEGER)"
