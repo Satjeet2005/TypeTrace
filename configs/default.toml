@@ -35,3 +35,29 @@ accepted = ["OFL-1.1", "Apache-2.0", "UFL-1.0"]
 gate_mean_iou = 0.97
 n_samples = 200
 seed = 1234
+
+[ingest]
+deskew_threshold_deg = 0.5   # deskew only above this
+skew_max_deg = 5.0
+skew_step_deg = 0.1
+min_color_distance = 8.0     # k-means centres closer than this -> no text
+
+[ocr]
+target_line_height_px = 48.0 # OCR-only copy is rescaled toward this ink height; never used for measurement
+max_upscale = 4.0
+pad_px = 16
+psm_line = 7                 # single line crop
+psm_page = 11                # full screenshots (sparse text); 6 is the block alternative
+max_hypothesis_chars = 3     # keep top-N hypotheses only for strings this short
+n_hypotheses = 3
+
+[metrics]
+component_thresholds = [0.3, 0.5, 0.15, 0.7, 0.85]   # tried in order until components match the text
+flat_x_letters = "xvwy"                # flat-topped lowercase: top edge exact (scripts/experiments/edge_noise_by_letter.py)
+flat_both_letters = "xvw"               # flat at top AND bottom: own height = bottom - top
+round_x_letters = "aceogmnprsuziq"        # overshooting/serifed x-height letters: NOT measured (cross-check only)
+cap_letters = "EFHIKLTZ"
+ascender_letters = "bdhkl"
+descender_letters = "pq"
+flat_bottom_letters = "xzvwhkmnrilfABDFILPRTW124"   # exact baseline contact (no overshoot)
+round_overshoot_rel = 0.0                 # tuned on synth-tune

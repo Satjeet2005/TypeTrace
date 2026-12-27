@@ -1,0 +1,273 @@
+"""TypeTrace-Synth: Chromium-rendered UI-text images with exact labels.
+
+Ground truth always comes from Chromium (never from our renderer). The Chromium
+``--font-render-hinting`` flag is explicit per sample and recorded in the labels:
+``synth-tune`` uses 70% ``none`` / 30% ``slight``; ``synth-hinted`` uses ``full`` (reporting only).
+Labels are written to Parquet next to the images.
+"""
+
+from __future__ import annotations
+
+import colorsys
+import hashlib
+import logging
+import random
+from dataclasses import dataclass
+from pathlib import Path
+
+import cv2
+import numpy as np
+import pandas as pd
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib import TTFont
+
+from bench.generators.chromium_render import ChromiumRenderer
+from bench.generators.vocab import Split, make_text
+from typetrace.fonts.loader import FontInfo, load_font_info
+
+log = logging.getLogger(__name__)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = REPO_ROOT / "data" / "datasets"
+
+
+@dataclass(frozen=True)
+class SuiteSpec:
+    """A Synth suite definition."""
+
+    name: str
+    n: int
+    seed: int
+    hinting: tuple[tuple[str, float], ...]  # (Chromium flag, probability)
+    split: Split = "tune"
+
+
+SUITES: dict[str, SuiteSpec] = {
+    "synth-tune": SuiteSpec("synth-tune", 1000, 1001, (("none", 0.7), ("slight", 0.3))),
+    # Reporting only: never tuned or gated on.
+    "synth-hinted": SuiteSpec("synth-hinted", 200, 3001, (("full", 1.0),)),
+    # synth-test (4,000, seed 2001, split="test", full corpus) is generated in M5, not here.
+}
+
+
+def _lin(c: float) -> float:
+    c /= 255.0
+    return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+
+def luminance(rgb: tuple[int, int, int]) -> float:
+    return 0.2126 * _lin(rgb[0]) + 0.7152 * _lin(rgb[1]) + 0.0722 * _lin(rgb[2])
+
+
+def contrast(a: tuple[int, int, int], b: tuple[int, int, int]) -> float:
+    """WCAG contrast ratio in [1, 21]."""
+    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
+    return (la + 0.05) / (lb + 0.05)
+
+
+def _random_color(rng: random.Random) -> tuple[int, int, int]:
+    h, s, v = rng.random(), rng.uniform(0.0, 0.9), rng.uniform(0.05, 1.0)
+    r, g, b = colorsys.hsv_to_rgb(h, s, v)
+    return int(r * 255), int(g * 255), int(b * 255)
+
+
+def random_color_pair(rng: random.Random) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    """Random UI ``(fg, bg)`` with WCAG contrast >= 3:1."""
+    for _ in range(500):
+        fg, bg = _random_color(rng), _random_color(rng)
+        if contrast(fg, bg) >= 3.0:
+            return fg, bg
+    return (0, 0, 0), (255, 255, 255)
+
+
+_GLYPH_CACHE: dict[tuple[str, int, float], dict[str, float]] = {}
+
+
+def glyph_extents_em(font: FontInfo, weight: int | None, opsz: float) -> dict[str, float]:
+    """True outline extents (em fractions) of reference glyphs at the instance: ``x`` top
+    (flat x-height), ``H`` top (cap height), ``l`` top (ascender), ``p`` bottom (descender, <0).
+
+    Read with fontTools at the sample's wght/opsz location, independent of our renderer.
+    OS/2 ``sxHeight`` can differ from the real flat-glyph height by several percent (Inter:
+    about -5%), so it is NOT used as the x-height ground truth.
+    """
+    key = (str(font.path), weight or 0, round(opsz, 2))
+    if key in _GLYPH_CACHE:
+        return _GLYPH_CACHE[key]
+    loc: dict[str, float] = {}
+    wa, oa = font.axis("wght"), font.axis("opsz")
+    if wa and weight is not None:
+        loc["wght"] = float(min(max(weight, wa.min), wa.max))
+    if oa:
+        loc["opsz"] = float(min(max(opsz, oa.min), oa.max))
+    tt = TTFont(font.path)
+    gs = tt.getGlyphSet(location=loc or None)
+    cmap = tt.getBestCmap()
+    out: dict[str, float] = {}
+    for name, ch, idx in (("x", "x", 3), ("H", "H", 3), ("l", "l", 3), ("p", "p", 1)):
+        pen = BoundsPen(gs)
+        gs[cmap[ord(ch)]].draw(pen)
+        out[name] = pen.bounds[idx] / font.units_per_em
+    _GLYPH_CACHE[key] = out
+    return out
+
+
+def _hex(c: tuple[int, int, int]) -> str:
+    return "#{:02x}{:02x}{:02x}".format(*c)
+
+
+@dataclass(frozen=True)
+class SynthSample:
+    """Sampled generation parameters (before rendering)."""
+
+    idx: int
+    text: str
+    category: str
+    font: str
+    weight: int | None
+    size_css: int
+    tracking_em: float
+    dpr: int
+    hinting: str
+    fg: tuple[int, int, int]
+    bg: tuple[int, int, int]
+    degradation: str  # none | jpeg | downscale
+    jpeg_quality: int
+    down_factor: float
+
+
+def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
+    """Deterministic parameter sampling: sample ``i`` depends only on (suite seed, i)."""
+    out = []
+    for i in range(spec.n):
+        rng = random.Random(f"{spec.seed}-{i}")
+        f = fonts[rng.randrange(len(fonts))]
+        wa = f.axis("wght")
+        weight = rng.randint(int(max(wa.min, 100)), int(min(wa.max, 900))) if wa else None
+        text, cat = make_text(rng, spec.split)
+        flags, probs = zip(*spec.hinting, strict=True)
+        hinting = rng.choices(flags, probs)[0]
+        if rng.random() < 0.2:
+            fg, bg = random_color_pair(rng)
+        else:
+            fg, bg = (0, 0, 0), (255, 255, 255)
+        degradation, q, df = "none", 0, 1.0
+        if rng.random() < 0.3:
+            degradation = rng.choice(["jpeg", "downscale"])
+            q = rng.randint(60, 95)
+            df = round(rng.uniform(0.5, 0.9), 2)
+        out.append(
+            SynthSample(
+                idx=i,
+                text=text,
+                category=cat,
+                font=f.font_id,
+                weight=weight,
+                size_css=rng.randint(11, 72),
+                tracking_em=round(rng.uniform(-0.05, 0.10), 3),
+                dpr=rng.choice([1, 2, 3]),
+                hinting=hinting,
+                fg=fg,
+                bg=bg,
+                degradation=degradation,
+                jpeg_quality=q,
+                down_factor=df,
+            )
+        )
+    return out
+
+
+def generate(
+    suite: str,
+    fonts_dir: Path,
+    out_dir: Path | None = None,
+    n: int | None = None,
+) -> pd.DataFrame:
+    """Render a suite to ``out_dir/<suite>/{images,labels.parquet}`` and return the labels."""
+    spec = SUITES[suite]
+    if n is not None:
+        spec = SuiteSpec(spec.name, n, spec.seed, spec.hinting, spec.split)
+    root = (out_dir or DATA_DIR) / suite
+    (root / "images").mkdir(parents=True, exist_ok=True)
+    fonts = {p.name: load_font_info(p) for p in sorted(fonts_dir.glob("*.ttf"))}
+    samples = sample_params(spec, list(fonts.values()))
+    rows: dict[int, dict[str, object]] = {}
+    for flag in sorted({s.hinting for s in samples}):
+        with ChromiumRenderer(flag) as chrome:  # type: ignore[arg-type]
+            for s in (x for x in samples if x.hinting == flag):
+                f = fonts[s.font]
+                shot = chrome.render_image(
+                    f, s.text, s.size_css, s.weight, s.tracking_em * s.size_css, s.dpr, s.fg, s.bg
+                )
+                img, base = shot.image, shot.baseline_px
+                x0, y0, x1, y1 = shot.ink_bbox
+                sx = sy = 1.0
+                ext = "png"
+                if s.degradation == "downscale":
+                    h, w = img.shape[:2]
+                    nw, nh = max(8, round(w * s.down_factor)), max(8, round(h * s.down_factor))
+                    img = cv2.resize(img, (nw, nh), interpolation=cv2.INTER_AREA)
+                    sx, sy = nw / w, nh / h
+                    x0, x1, y0, y1 = (
+                        int(np.floor(x0 * sx)),
+                        int(np.ceil(x1 * sx)),
+                        int(np.floor(y0 * sy)),
+                        int(np.ceil(y1 * sy)),
+                    )
+                    base *= sy
+                path = root / "images" / f"{s.idx:05d}.{'jpg' if s.degradation == 'jpeg' else ext}"
+                bgr = np.ascontiguousarray(img[..., ::-1])
+                if s.degradation == "jpeg":
+                    cv2.imwrite(str(path), bgr, [cv2.IMWRITE_JPEG_QUALITY, s.jpeg_quality])
+                else:
+                    cv2.imwrite(str(path), bgr)
+                size_dev = s.size_css * s.dpr * sy
+                ext_em = glyph_extents_em(f, s.weight, float(s.size_css))
+                rows[s.idx] = {
+                    "id": s.idx,
+                    "suite": spec.name,
+                    "seed": spec.seed,
+                    "image": str(path.relative_to(root)),
+                    "text": s.text,
+                    "text_category": s.category,
+                    "text_len": len(s.text),
+                    "font_file": s.font,
+                    "family": f.family,
+                    "weight": s.weight,
+                    "size_px": s.size_css,  # CSS px
+                    "tracking_em": s.tracking_em,
+                    "dpr": s.dpr,
+                    "hinting": s.hinting,  # Chromium --font-render-hinting flag
+                    "degradation": s.degradation,
+                    "jpeg_quality": s.jpeg_quality if s.degradation == "jpeg" else 0,
+                    "image_scale": sy if s.degradation == "downscale" else 1.0,
+                    "fg": _hex(s.fg),
+                    "bg": _hex(s.bg),
+                    "bbox_x0": x0,
+                    "bbox_y0": y0,
+                    "bbox_x1": x1,
+                    "bbox_y1": y1,
+                    "baseline_px": base,
+                    # Ground truth = real outline extents at this instance, device px
+                    # (x top = flat x-height, H top = cap height, l top, p bottom):
+                    "xheight_px_gt": ext_em["x"] * size_dev,
+                    "capheight_px_gt": ext_em["H"] * size_dev,
+                    "ascender_px_gt": ext_em["l"] * size_dev,
+                    "descender_px_gt": -ext_em["p"] * size_dev,
+                    # OS/2 values (default instance), kept for reference only:
+                    "xheight_os2_px_gt": f.sx_height / f.units_per_em * size_dev,
+                    "capheight_os2_px_gt": f.s_cap_height / f.units_per_em * size_dev,
+                    "label_hash": hashlib.sha1(f"{s.text}{s.font}{s.weight}".encode()).hexdigest()[
+                        :8
+                    ],
+                }
+    df = pd.DataFrame([rows[i] for i in sorted(rows)])
+    df.to_parquet(root / "labels.parquet")
+    log.info("wrote %d samples to %s", len(df), root)
+    return df
+
+
+def load_labels(suite: str, data_dir: Path | None = None) -> tuple[pd.DataFrame, Path]:
+    """Read ``labels.parquet`` of a generated suite; returns ``(labels, suite_dir)``."""
+    root = (data_dir or DATA_DIR) / suite
+    return pd.read_parquet(root / "labels.parquet"), root

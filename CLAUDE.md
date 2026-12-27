@@ -64,7 +64,7 @@ Full PRD: https://claude.ai/artifact/Q5FoeyNbogQsUnnUzCwpRm (the owner can share
 |---|---|
 | Language / env | Python 3.12, `uv`, `pyproject.toml` |
 | Image processing | OpenCV (`opencv-python-headless`), NumPy, scikit-image |
-| OCR | PaddleOCR behind an adapter interface; Tesseract (`pytesseract`) fallback; user text overrides both |
+| OCR | Adapter interface (`OcrBackend`); **Tesseract (`pytesseract`) is the M2 default** (passed the OCR gate, 99.50%); PaddleOCR is an optional dependency group `ocr-paddle`, installed only if Tesseract misses a gate; user text overrides both. Needs the `tesseract` binary (`apt install tesseract-ocr` or `TESSERACT_CMD`) |
 | Font parsing | `fontTools` |
 | Shaping | `uharfbuzz` |
 | Rasterisation | `freetype-py` (no-hinting and light-hinting modes) |
@@ -162,7 +162,7 @@ uv run typetrace bench report
 
 ## Key formulas
 
-- Size seed: `size0_px = xheight_px * unitsPerEm / OS2.sxHeight` (fall back to measuring "x" from the font if `sxHeight` is 0).
+- Size seed: `size0_px = xheight_px * unitsPerEm / x_units`, where `x_units` is the **real flat `x` outline height at the instance** (fontTools at the candidate's wght/opsz), not OS/2 `sxHeight`: Inter's real flat x-height is 0.945-1.0 of `sxHeight` depending on `opsz` (M2 finding). Fall back to `sxHeight` only if the glyph is missing.
 - Tracking seed: `tracking0_px = (observed_ink_width − rendered_ink_width_at_zero_tracking) / (n_chars − 1)`.
 - Objective: `D = λ1·L1(A_obs − A_ren) + λ2·Chamfer(edges_obs, edges_ren) + λ3·(1 − SSIM(A_obs, A_ren))`, with λ tuned on the tuning split only.
 - Bounds (hard): size within ±15% of size0; tracking in [−0.08, +0.20] em; weight within the font's axis range; **no horizontal or vertical scaling, no rotation in the fit**.
@@ -209,7 +209,7 @@ Stop at each gate. Write `docs/reports/Mx.md` (what was built, numbers, failures
 |---|---|---|
 | M0 | Scaffold, tooling, models, config, fixtures, CI-ready test run | `ruff`, `mypy`, `pytest` all pass |
 | M1 ✅ | Font loader + licence checks, HarfBuzz/FreeType renderer, glyph cache, Chromium parity harness | Met against the reference profiles: mean IoU 0.9765 (none ↔ none), 0.9791 (light ↔ slight) |
-| M2 | Preprocess, OCR adapter, line metrics, Synth generator using the reference profiles, plus a 200-sample `synth-hinted` set (full hinting) for reporting only | x-height within ±0.5 px on 95% of `synth-tune` lines; OCR char accuracy ≥ 98% |
+| M2 (gate report written; x-height gate decision pending) | Preprocess, OCR adapter, line metrics, Synth generator (hinting 70% `none` / 30% `slight`). Sets: `synth-tune` 1,000 samples (seed 1001), `synth-hinted` 200 (seed 3001, Chromium `full`, reporting only), 5 fixture fonts. `synth-test` is NOT created in M2: M5 generates it (4,000 samples, seed 2001, full corpus, separate string pool from the held-out 20% of the vocabulary) and it stays unread until the frozen run | x-height within ±0.5 px on 95% of measurable `synth-tune` lines; OCR char accuracy ≥ 98%. Result: OCR 99.50% met; x-height 97.06% on Chromium `none`, 89.45% pooled with `slight` (see `docs/reports/M2.md`) |
 | M3 | Google Fonts subset (300 families), index builder, DINOv2 + FAISS retrieval | Recall@10 ≥ 97% on `synth-tune` |
 | M4 | Objective, fit (including `advance_mode` and opsz handling), verdicts with the hinted-input cap, CSS writer, evidence images, `typetrace analyze` end to end | On `synth-tune`: weight exact ≥ 90%, size ±1 px ≥ 90%, tracking ±0.01 em ≥ 80%. `synth-hinted` reported separately, not gated |
 | M5 | Benchmark suites (Synth, Web, Unknown), baselines, ablations, frozen test run, report | Results reproducible from one command |

@@ -27,3 +27,19 @@ class ConfigError(TypeTraceError):
 
 class ParityError(TypeTraceError):
     """The Chromium ground-truth harness failed."""
+
+
+class ImageLoadError(TypeTraceError):
+    """An image could not be read, decoded or cropped."""
+
+
+class ColorEstimationError(TypeTraceError):
+    """Foreground/background colours could not be separated (e.g. a flat image)."""
+
+
+class OcrError(TypeTraceError):
+    """The OCR backend failed or is unavailable."""
+
+
+class MetricsError(TypeTraceError):
+    """Line metrics could not be measured (e.g. no ink)."""

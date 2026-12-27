@@ -132,3 +132,54 @@ class RegionResult(_Model):
         "(the latter caps the verdict at approximate).",
     )
     warnings: list[str] = Field(default_factory=list)
+
+
+class OcrChar(_Model):
+    """One recognised character with confidence in [0, 1] and its box (line-crop pixels)."""
+
+    char: str
+    conf: float = Field(ge=0.0, le=1.0)
+    x0: float = 0.0
+    y0: float = 0.0
+    x1: float = 0.0
+    y1: float = 0.0
+    alternatives: list[tuple[str, float]] = Field(default_factory=list)
+
+
+class OcrLine(_Model):
+    """A recognised (or user-supplied) text line.
+
+    ``hypotheses`` holds up to 3 ``(text, score)`` for strings of <= 3 characters (best
+    first); otherwise just the best. ``source`` is ``user`` when the text overrode OCR.
+    """
+
+    text: str
+    conf: float = Field(ge=0.0, le=1.0)
+    chars: list[OcrChar] = Field(default_factory=list)
+    bbox_px: BBox | None = None
+    hypotheses: list[tuple[str, float]] = Field(default_factory=list)
+    source: Literal["ocr", "user"] = "ocr"
+
+
+class LineMetrics(_Model):
+    """Line metrics in image pixels (device px, origin top-left, rows grow downward).
+
+    ``x_height_px`` is ``None`` with ``x_height_status="unmeasurable"`` when the text has no
+    lowercase x-height letters (or they could not be located); ``size_reference`` then falls
+    back to the cap height. Heights are measured upward from ``baseline_px``.
+    """
+
+    baseline_px: float
+    x_height_px: float | None
+    x_height_status: Literal["measured", "unmeasurable"]
+    x_height_note: str = ""
+    cap_height_px: float | None = None
+    ascender_px: float | None = None
+    descender_px: float | None = None
+    stroke_width_px: float
+    ink_width_px: float
+    ink_x0_px: float
+    ink_x1_px: float
+    ink_y0_px: float
+    ink_y1_px: float
+    size_reference: Literal["x_height", "cap_height", "none"]

@@ -33,3 +33,12 @@ Measured with `typetrace dev parity --experiments` (200 samples, seed 1234, 5 fi
 - Glyph-cache key documented as built: (font path, size, axis coords incl. weight/opsz, hinting, glyph id, sub-pixel bucket x/y).
 - Layout/commands updated: `typetrace dev parity`, `bench/generators/{chromium_render,parity}.py`, `scripts/experiments/`; `RenderParams.dpr` documented.
 - `KICKOFF_PROMPTS.md` was still missing from the project folder at this point (only CLAUDE.md had been replaced).
+
+## 2026-12-27 — M2 decisions
+- **Dataset sizes (owner):** `synth-tune` 1,000 (seed 1001), `synth-hinted` 200 (seed 3001), 5 fixture fonts. `synth-test` (4,000, seed 2001, full corpus) is generated in M5 from the held-out 20% of the string vocabulary (`sha1(item) % 5 == 0`), so test strings never appear in tune.
+- **OCR (owner):** Tesseract default behind `OcrBackend`; PaddleOCR only as optional group `ocr-paddle` (declared, not installed: Tesseract met the gate at 99.50%). Added dependency `pytesseract`. No system Tesseract/sudo on the dev machine: Debian 5.3.4 packages extracted to `~/.local/tesseract` + wrapper `~/.local/bin/tesseract`.
+- **x-height ground truth = real outline extents, not OS/2 `sxHeight`** (fontTools at the sample's wght/opsz). Inter's real flat x-height is 0.945-1.0 of `sxHeight`. CLAUDE.md size-seed formula corrected for M4. OS/2 values kept in labels as `*_os2_px_gt`.
+- **Measurable x-height = text contains `x v w y`.** Selected on `synth-tune` from per-letter edge noise (`scripts/experiments/edge_noise_by_letter.py`): these letters have median top error 0.00 px in all five fonts; round letters overshoot font-specifically (0.2-6%), Lora `i`/`u` serifs read 1.6-2% high, so they are not measured (reported `unmeasurable`, cap-height fallback). Coverage: 39.8% of lines.
+- **Open (owner):** how to gate x-height across hinting profiles (pooled 89.45% vs `none` 97.06%); see `docs/reports/M2.md`. The merge/tag of M2 does not mean this decision is made.
+- **CLAUDE.md edits this session (reason):** OCR stack row and M2 row record the owner's decisions and the gate result; size-seed formula corrected by measurement.
+- **Bug found by tests:** hOCR line bbox regex `bboxes?` matched `bboxe`; fixed to `bbox(?:es)?` (character boxes were unaffected).
