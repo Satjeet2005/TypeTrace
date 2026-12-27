@@ -38,6 +38,20 @@ html, body {{ margin: 0; background: #fff; }}
 
 
 @dataclass(frozen=True)
+class ChromiumShot:
+    """A padded screenshot of one rendered string (RGB), with ground-truth geometry.
+
+    ``baseline_px`` is the baseline row and ``ink_bbox`` the tight ink box (x0, y0, x1, y1,
+    x1/y1 exclusive), both in device pixels of ``image``. ``hinting`` is the Chromium flag.
+    """
+
+    image: NDArray[np.uint8]
+    baseline_px: float
+    ink_bbox: tuple[int, int, int, int]
+    hinting: FontRenderHinting
+
+
+@dataclass(frozen=True)
 class ChromiumCrop:
     """A tight crop: ``coverage`` is ``(H, W) float32``; ``origin_px`` is the crop's top-left in
     device pixels relative to the text element's top-left (so it encodes ink offset). ``hinting`` records the Chromium flag."""
@@ -104,6 +118,65 @@ class ChromiumRenderer:
         page.evaluate("document.fonts.load('16px TT').then(() => document.fonts.ready)")
         self._pages[key] = page
         return page
+
+    def render_image(
+        self,
+        font: FontInfo,
+        text: str,
+        size_css_px: float,
+        weight: float | None,
+        letter_spacing_css_px: float,
+        dpr: float,
+        fg: tuple[int, int, int] = (0, 0, 0),
+        bg: tuple[int, int, int] = (255, 255, 255),
+        pad_css_px: int = 12,
+    ) -> ChromiumShot:
+        """Padded RGB screenshot with ground-truth baseline and ink bbox (device px)."""
+        page = self._page(font, dpr)
+        info = page.evaluate(
+            """([text, size, weight, ls, fg, bg]) => {
+                const el = document.getElementById('t');
+                document.documentElement.style.background = bg;
+                document.body.style.background = bg;
+                el.style.color = fg;
+                el.textContent = text;
+                el.style.fontSize = size + 'px';
+                el.style.fontWeight = weight === null ? 'normal' : String(weight);
+                el.style.letterSpacing = ls + 'px';
+                const probe = document.createElement('span');
+                probe.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline';
+                el.appendChild(probe);
+                const r = el.getBoundingClientRect();
+                const b = probe.getBoundingClientRect();
+                el.removeChild(probe);
+                return [r.left, r.top, r.right, r.bottom, b.bottom];
+            }""",
+            [
+                text,
+                size_css_px,
+                weight,
+                letter_spacing_css_px,
+                f"rgb({fg[0]},{fg[1]},{fg[2]})",
+                f"rgb({bg[0]},{bg[1]},{bg[2]})",
+            ],
+        )
+        left, top, right, bottom, base = info
+        cx, cy = math.floor(left) - pad_css_px, math.floor(top) - pad_css_px
+        clip = {
+            "x": cx,
+            "y": cy,
+            "width": math.ceil(right) - math.floor(left) + 2 * pad_css_px,
+            "height": math.ceil(bottom) - math.floor(top) + 2 * pad_css_px,
+        }
+        png = page.screenshot(clip=clip, type="png")
+        bgr = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
+        rgb = np.ascontiguousarray(bgr[..., ::-1])
+        diff = np.abs(rgb.astype(np.int16) - np.array(bg, np.int16)).max(axis=2)
+        ys, xs = np.nonzero(diff > 12)
+        if ys.size == 0:
+            raise ParityError(f"Chromium rendered no ink for {text!r}")
+        bbox = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
+        return ChromiumShot(rgb, (base - cy) * dpr, bbox, self.hinting)
 
     def render(
         self,
