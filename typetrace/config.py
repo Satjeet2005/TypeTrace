@@ -144,6 +144,10 @@ class SearchConfig(_Section):
     workers: int
     seed_warn_rel: float
     ref_size_px: float
+    window_min_chars: int
+    window_chars: int
+    window_gap_rel: float
+    window_sep_ratio: float
 
 
 class ShortlistConfig(_Section):

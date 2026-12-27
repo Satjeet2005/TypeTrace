@@ -156,6 +156,19 @@ def bench_m2(
     run_m2(suite, report_dir, worst_dir)
 
 
+@bench_app.command("m4")
+def bench_m4(
+    suite: str = "synth-tune",
+    n: int = 100,
+    workers: int = 8,
+    out: Path = Path("data/results/m4"),
+) -> None:
+    """M4 gate metrics: run the full pipeline on a Synth suite."""
+    from bench.m4_eval import main as run_m4
+
+    run_m4(suite=suite, n=n, workers=workers, out=out)
+
+
 @bench_app.command("m3")
 def bench_m3(
     suite: Annotated[str, typer.Option(help="Suite to query.")] = "synth-tune",

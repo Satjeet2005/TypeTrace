@@ -364,3 +364,15 @@ def refine(
                 alts.append(_polish(ev, q, cfg, "polish-int"))
     final = min(alts, key=lambda q: q.d)
     return FileFit(path, [final], ev.n_renders, ev.trace, time.perf_counter() - t0)
+
+
+def full_line(
+    path: str, start: Point, text: str, obs: Observation, facts: ObsFacts, cfg: Config | None = None
+) -> FileFit:
+    """Re-score a window fit on the whole line (tracking solved from the full ink width)."""
+    cfg = cfg or default_config()
+    t0 = time.perf_counter()
+    ev = Evaluator(get_font(path), text, obs, cfg, facts=facts)
+    p = ev(start, "full", subpixel=False, solve_tracking=True)
+    p = _polish(ev, p, cfg, "full-polish")
+    return FileFit(path, [p], ev.n_renders, ev.trace, time.perf_counter() - t0)

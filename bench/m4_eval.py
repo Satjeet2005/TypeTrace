@@ -1,0 +1,185 @@
+"""M4 evaluation: run the full pipeline on a Synth suite and record per-line results."""
+
+from __future__ import annotations
+
+import logging
+import time
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from tabulate import tabulate
+
+from bench.generators.synth import load_labels
+from typetrace.fit.search import get_font
+from typetrace.fit.seed import observed_facts, size_seed
+from typetrace.models import AnalyzeRequest, BBox
+from typetrace.pipeline import Engine
+from typetrace.text import measure_line
+
+log = logging.getLogger(__name__)
+MARGIN_PX = 6
+GATE = {"weight": 0.90, "size": 0.90, "tracking": 0.80, "seed": 0.995, "p50_s": 3.0}
+
+
+def _font_paths() -> dict[str, str]:
+    root = Path(__file__).resolve().parent.parent / "data" / "fonts"
+    return {p.name: str(p) for p in sorted(root.rglob("*.ttf"))}
+
+
+def run_rows(
+    engine: Engine, labels: pd.DataFrame, root: Path, tmp: Path, text_from_ocr: bool = True
+) -> pd.DataFrame:
+    paths = _font_paths()
+    out: list[dict[str, object]] = []
+    for _, r in labels.iterrows():
+        dpr = float(r.dpr) * float(r.image_scale)
+        box = BBox(
+            x0=max(0, int(r.bbox_x0) - MARGIN_PX),
+            y0=max(0, int(r.bbox_y0) - MARGIN_PX),
+            x1=int(r.bbox_x1) + MARGIN_PX,
+            y1=int(r.bbox_y1) + MARGIN_PX,
+        )
+        rec: dict[str, object] = {"id": int(r["id"]), "ok": False}
+        t0 = time.perf_counter()
+        try:
+            req = AnalyzeRequest(
+                image_path=str(root / r["image"]),
+                bbox_px=box,
+                dpr=dpr,
+                text=None if text_from_ocr else str(r["text"]),
+            )
+            f = engine.analyze(req)
+            res = f.result
+            rec["latency_s"] = time.perf_counter() - t0
+            rec.update({f"t_{k}": v for k, v in res.timing_ms.items()})
+            rec["verdict"] = res.verdict
+            if res.best is not None:
+                b = res.best
+                rec.update(
+                    ok=True,
+                    pred_file=b.font_id,
+                    pred_family=b.family,
+                    pred_weight=b.params.weight,
+                    pred_size_css=b.params.size_px / b.params.dpr,
+                    pred_tracking_em=b.params.tracking_px / b.params.size_px,
+                    pred_hinting=b.params.hinting,
+                    pred_advance=b.params.advance_mode,
+                    d=b.d_score,
+                    pred_text=f.text,
+                    k=f.k,
+                    outside_top10=f.from_outside_top10,
+                    n_cand=len(f.shortlist),
+                    retrieval_top1=f.retrieval_designs[0] if f.retrieval_designs else "",
+                    retrieval_top10=";".join(f.retrieval_designs[:10]),
+                )
+                slug = next((e.slug for e in f.shortlist if Path(e.path).name == b.font_id), "")
+                rec["pred_slug"] = slug
+                tpath = paths.get(str(r.font_file))
+                if tpath is not None:
+                    fnt = get_font(tpath)
+                    obs_cov = _coverage(str(root / r["image"]), box)
+                    ttext = str(r["text"])
+                    facts = observed_facts(
+                        obs_cov, ttext, measure_line(obs_cov, ttext, engine.cfg), engine.cfg
+                    )
+                    wt = None if pd.isna(r.weight) else float(r.weight)
+                    s, _ = size_seed(fnt, str(r["text"]), facts, wt, dpr, engine.cfg)
+                    tsize = float(r.size_px) * dpr
+                    rec["seed_ratio"] = tsize / s.size_px
+        except Exception as exc:
+            rec["error"] = f"{type(exc).__name__}: {exc}"[:200]
+            rec["latency_s"] = time.perf_counter() - t0
+        out.append(rec)
+        if len(out) % 10 == 0:
+            log.info("%d/%d", len(out), len(labels))
+    return pd.DataFrame(out)
+
+
+def _coverage(path: str, box: BBox) -> np.ndarray:  # type: ignore[type-arg]
+    from typetrace.ingest import load_image, preprocess
+
+    return preprocess(load_image(path), box).coverage
+
+
+def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFrame:
+    d = labels.merge(rows, on="id", how="left")
+    grp = engine.index.group_of
+    d["true_group"] = d.family_slug.map(lambda s: grp.get(s, s))
+    d["pred_group"] = d.pred_slug.map(lambda s: grp.get(s, s) if isinstance(s, str) else "")
+    d["fam_top1"] = d.true_group == d.pred_group
+    static = d.weight.isna()
+    wexact = np.where(static, d.pred_file == d.font_file, (d.pred_weight - d.weight).abs() <= 50)
+    d["weight_ok"] = np.where(d.ok.fillna(False), wexact, False)
+    d["size_ok"] = (d.pred_size_css - d.size_px).abs() <= 1.0
+    d["track_ok"] = (d.pred_tracking_em - d.tracking_em).abs() <= 0.01
+    d["len_bucket"] = pd.cut(
+        d.text_len, [0, 3, 6, 15, 10_000], labels=["1-3", "4-6", "7-15", "16+"]
+    )
+    return d
+
+
+def summarize(d: pd.DataFrame, name: str) -> str:
+    n = len(d)
+    lines = [f"### {name} (n={n})", ""]
+    ok = d.ok.fillna(False).astype(bool)
+    seed = d.seed_ratio.dropna()
+    cov = float(((seed > 0.85) & (seed < 1.15)).mean()) if len(seed) else float("nan")
+    rows = [
+        ["weight exact (≥90%)", float(d.weight_ok.mean())],
+        ["size ±1 css px (≥90%)", float(d.size_ok.fillna(False).mean())],
+        ["tracking ±0.01 em (≥80%)", float(d.track_ok.fillna(False).mean())],
+        ["seed coverage ±15% (≥99.5%)", cov],
+        ["family top-1 (grouped)", float(d.fam_top1.mean())],
+        ["answered", float(ok.mean())],
+        ["outside retrieval top-10", float(d.outside_top10.fillna(False).astype(bool).mean())],
+        ["latency p50 s (≤3)", float(d.latency_s.quantile(0.5))],
+        ["latency p95 s", float(d.latency_s.quantile(0.95))],
+    ]
+    lines.append(tabulate(rows, headers=["metric", "value"], floatfmt=".4f", tablefmt="github"))
+    by = []
+    for col in ("len_bucket", "dpr", "hinting", "font_category"):
+        for k, g in d.groupby(col, observed=True):
+            by.append(
+                [
+                    col,
+                    k,
+                    len(g),
+                    g.fam_top1.mean(),
+                    g.weight_ok.mean(),
+                    g.size_ok.fillna(False).mean(),
+                    g.track_ok.fillna(False).mean(),
+                    g.latency_s.median(),
+                ]
+            )
+    lines += [
+        "",
+        tabulate(
+            by,
+            headers=["by", "value", "n", "top1", "weight", "size", "track", "p50 s"],
+            floatfmt=".3f",
+            tablefmt="github",
+        ),
+    ]
+    return "\n".join(lines)
+
+
+def main(
+    suite: str = "synth-tune",
+    n: int = 100,
+    stride: int = 0,
+    out: Path = Path("data/results/m4"),
+    workers: int = 8,
+    device: str = "cpu",
+) -> None:
+    labels, root = load_labels(suite)
+    stride = stride or max(1, len(labels) // n)
+    sub = labels.iloc[::stride].head(n).reset_index(drop=True)
+    engine = Engine(workers=workers, device=device)
+    rows = run_rows(engine, sub, root, out)
+    out.mkdir(parents=True, exist_ok=True)
+    d = score(sub, rows, engine)
+    d.to_parquet(out / f"{suite}-n{n}.parquet")
+    text = summarize(d, suite)
+    (out / f"{suite}-n{n}.md").write_text(text)
+    print(text)

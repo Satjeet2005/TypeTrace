@@ -21,10 +21,11 @@ from numpy.typing import NDArray
 from typetrace.config import Config, default_config
 from typetrace.errors import FitError, TypeTraceError
 from typetrace.fit.objective import Observation, make_observation
-from typetrace.fit.search import FileFit, Point, get_font, refine, screen_font
+from typetrace.fit.search import FileFit, Point, full_line, get_font, refine, screen_font
 from typetrace.fit.seed import ObsFacts, observed_facts
 from typetrace.fit.shortlist import ShortlistEntry, adaptive_k, build_shortlist
 from typetrace.fit.variants import text_variants
+from typetrace.fit.window import choose_window
 from typetrace.index.embed import DinoEmbedder
 from typetrace.index.samples import normalise_line
 from typetrace.index.store import FontIndex
@@ -68,6 +69,10 @@ def _screen_job(args: tuple[Any, ...]) -> FileFit:
 
 def _refine_job(args: tuple[Any, ...]) -> FileFit:
     return refine(*args)
+
+
+def _full_job(args: tuple[Any, ...]) -> FileFit:
+    return full_line(*args)
 
 
 @dataclass
@@ -158,6 +163,13 @@ class Engine:
         t = lap("retrieval", t)
 
         paths = [e.path for e in entries]
+        full_text, full_facts, full_obs = text, facts, obs
+        win = choose_window(cov, text, cfg)
+        if win is not None:
+            text, wcov = win
+            wm = measure_line(wcov, text, cfg)
+            facts = observed_facts(wcov, text, wm, cfg)
+            obs = make_observation(wcov, wm.baseline_px, cfg)
         screen = self._map(_screen_job, [(p, text, obs, facts, dpr, cfg) for p in paths])
         t = lap("screen", t)
         variants = text_variants(text, hyps, cfg) if (req.text is None) else [text]
@@ -182,6 +194,13 @@ class Engine:
             _refine_job, [(f.path, f.points[0], text, obs, facts, cfg) for f in picks]
         )
         t = lap("refine", t)
+        if win is not None:
+            text, facts, obs = full_text, full_facts, full_obs
+            refined = self._map(
+                _full_job,
+                [(r.path, r.points[0], text, obs, facts, cfg) for r in refined if r.points],
+            )
+            t = lap("full_line", t)
 
         fitted = [r for r in refined if r.points]
         fitted.sort(key=lambda r: r.points[0].d)
