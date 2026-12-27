@@ -50,3 +50,30 @@ uv run typetrace dev metrics <image> [--bbox x0,y0,x1,y1] [--text "..."]
 ```
 
 Generated data lives under `data/` (gitignored). Reports and decisions are in `docs/`.
+
+
+## Retrieval index (M3)
+
+```bash
+uv run --no-sync python scripts/fetch_fonts.py     # corpus -> data/fonts (pinned google/fonts commit)
+uv run --no-sync python scripts/fetch_models.py    # DINOv2-small -> data/models/dinov2-small
+uv run --no-sync typetrace bench gen --suite synth-tune --fonts data/fonts
+uv run --no-sync typetrace index build             # -> data/index (CPU, about 20 min)
+uv run --no-sync typetrace bench m3                # Recall@1/5/10 on synth-tune
+```
+
+The retrieval adapter (`data/models/retrieval-lora-v3.pt`, set in `configs/default.toml`) is trained
+with `scripts/train_retrieval.py` (see CLAUDE.md for the exact command; about 1.5 h on an RTX 3050).
+It is not committed (everything under `data/` is ignored).
+
+### Installing torch when `uv` is slow
+If `uv` downloads the PyTorch wheel very slowly, fetch it with `curl` and install the file, then run
+commands with `uv run --no-sync` so `uv` does not try to replace it:
+
+```bash
+curl -L -o data/cache/wheels/torch.whl "https://download.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl"
+uv pip install data/cache/wheels/torch.whl
+```
+
+GPU training uses a separate CUDA build on `PYTHONPATH` (`data/cache/cuda-torch`), never installed
+into the project environment.

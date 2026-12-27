@@ -43,3 +43,11 @@ class OcrError(TypeTraceError):
 
 class MetricsError(TypeTraceError):
     """Line metrics could not be measured (e.g. no ink)."""
+
+
+class IndexError_(TypeTraceError):
+    """The font index is missing, corrupt, or could not be built or queried."""
+
+
+class ModelError(TypeTraceError):
+    """The embedding model weights are missing or could not be loaded."""

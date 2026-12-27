@@ -61,3 +61,22 @@ ascender_letters = "bdhkl"
 descender_letters = "pq"
 flat_bottom_letters = "xzvwhkmnrilfABDFILPRTW124"   # exact baseline contact (no overshoot)
 round_overshoot_rel = 0.0                 # tuned on synth-tune
+
+[index]
+# Retrieval (M3). Query/index lines are normalised to ``line_height_px`` tall, padded to the
+# 14 px patch grid, and cropped/padded to ``max_width_px``.
+model_dir = "data/models/dinov2-small"
+adapter = "data/models/retrieval-lora-v3.pt"  # LoRA + head (M3); empty string: frozen DINOv2 only
+line_height_px = 64
+pad_rows_px = 3              # white rows above/below so height = 70 = 5 patches
+max_width_px = 560           # 40 patches
+margin_rel = 0.08            # blank margin around the ink bbox, fraction of ink height
+index_font_size_px = 48.0
+n_strings = 30               # how many of samples.INDEX_STRINGS are rendered per instance
+weight_step = 100
+hnsw_m = 32
+hnsw_ef_construction = 200
+hnsw_ef_search = 128
+search_k = 300               # vectors fetched before aggregating to families
+top_families = 10
+batch_size = 32

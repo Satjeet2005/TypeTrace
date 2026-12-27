@@ -20,6 +20,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 from playwright.sync_api import Browser, Page, Playwright, sync_playwright
+from playwright.sync_api import Error as PlaywrightError
 
 from typetrace.errors import ParityError
 from typetrace.fonts.loader import FontInfo
@@ -27,6 +28,8 @@ from typetrace.fonts.loader import FontInfo
 FontRenderHinting = Literal["none", "slight", "medium", "full"]
 
 log = logging.getLogger(__name__)
+
+_MAX_PAGES = 6
 
 _HTML = """<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face {{ font-family: "TT"; src: url("{url}"); font-weight: {wrange}; }}
@@ -104,6 +107,8 @@ class ChromiumRenderer:
             return page
         if self._browser is None:
             raise ParityError("ChromiumRenderer used outside its context manager")
+        while len(self._pages) >= _MAX_PAGES:  # bound memory on large corpora (oldest first)
+            self._pages.pop(next(iter(self._pages))).context.close()
         wght = font.axis("wght")
         wrange = f"{wght.min:g} {wght.max:g}" if wght else "normal"
         html_path = Path(self._tmp.name) / f"p{len(self._pages)}.html"
@@ -130,6 +135,7 @@ class ChromiumRenderer:
         fg: tuple[int, int, int] = (0, 0, 0),
         bg: tuple[int, int, int] = (255, 255, 255),
         pad_css_px: int = 12,
+        _retry: bool = True,
     ) -> ChromiumShot:
         """Padded RGB screenshot with ground-truth baseline and ink bbox (device px)."""
         page = self._page(font, dpr)
@@ -168,7 +174,24 @@ class ChromiumRenderer:
             "width": math.ceil(right) - math.floor(left) + 2 * pad_css_px,
             "height": math.ceil(bottom) - math.floor(top) + 2 * pad_css_px,
         }
-        png = page.screenshot(clip=clip, type="png")
+        try:
+            png = page.screenshot(clip=clip, type="png")
+        except PlaywrightError:  # transient capture failure under memory pressure: reload once
+            self._pages.pop((str(font.path), dpr)).context.close()
+            if not _retry:
+                raise
+            return self.render_image(
+                font,
+                text,
+                size_css_px,
+                weight,
+                letter_spacing_css_px,
+                dpr,
+                fg,
+                bg,
+                pad_css_px,
+                _retry=False,
+            )
         bgr = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
         rgb = np.ascontiguousarray(bgr[..., ::-1])
         diff = np.abs(rgb.astype(np.int16) - np.array(bg, np.int16)).max(axis=2)
