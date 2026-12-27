@@ -154,15 +154,22 @@ class SynthSample:
     down_factor: float
 
 
+def _draw_font(rng: random.Random, fonts: list[FontInfo]) -> tuple[FontInfo, int | None]:
+    f = fonts[rng.randrange(len(fonts))]
+    wa = f.axis("wght")
+    weight = rng.randint(int(max(wa.min, 100)), int(min(wa.max, 900))) if wa else None
+    return f, weight
+
+
 def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
     """Deterministic parameter sampling: sample ``i`` depends only on (suite seed, i)."""
     out = []
     for i in range(spec.n):
         rng = random.Random(f"{spec.seed}-{i}")
-        f = fonts[rng.randrange(len(fonts))]
-        wa = f.axis("wght")
-        weight = rng.randint(int(max(wa.min, 100)), int(min(wa.max, 900))) if wa else None
+        f, weight = _draw_font(rng, fonts)
         text, cat = make_text(rng, spec.split)
+        while not f.covers(text):  # skip fonts that lack a glyph (no Chromium fallback fonts)
+            f, weight = _draw_font(rng, fonts)
         flags, probs = zip(*spec.hinting, strict=True)
         hinting = rng.choices(flags, probs)[0]
         if rng.random() < 0.2:
@@ -195,6 +202,38 @@ def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
     return out
 
 
+def load_suite_fonts(
+    fonts_dir: Path,
+) -> tuple[dict[str, FontInfo], dict[str, str], dict[str, str]]:
+    """Fonts for a suite: ``{font_id: info}``, ``{font_id: family slug}``, ``{font_id: category}``.
+
+    A flat directory of TTFs (the M2 fixtures) or a corpus directory (``<slug>/*.ttf``), in
+    which case only the indexed families of ``configs/corpus.toml`` are used (never the holdout).
+    """
+    flat = sorted(fonts_dir.glob("*.ttf"))
+    fonts: dict[str, FontInfo] = {}
+    slugs: dict[str, str] = {}
+    cats: dict[str, str] = {}
+    if flat:
+        for p in flat:
+            fonts[p.name] = load_font_info(p)
+            slugs[p.name], cats[p.name] = p.stem, "fixture"
+        return fonts, slugs, cats
+    from typetrace.index.corpus import load_corpus_config
+
+    indexed, _ = load_corpus_config()
+    for fam in sorted(indexed, key=lambda e: e.slug):
+        for p in sorted((fonts_dir / fam.slug).glob("*.ttf")):
+            try:
+                info = load_font_info(p)
+            except Exception:  # unlicensed/unreadable files are not in the index either
+                continue
+            if p.name in fonts:
+                raise ValueError(f"duplicate font file name {p.name}")
+            fonts[p.name], slugs[p.name], cats[p.name] = info, fam.slug, fam.category
+    return fonts, slugs, cats
+
+
 def generate(
     suite: str,
     fonts_dir: Path,
@@ -207,12 +246,14 @@ def generate(
         spec = SuiteSpec(spec.name, n, spec.seed, spec.hinting, spec.split)
     root = (out_dir or DATA_DIR) / suite
     (root / "images").mkdir(parents=True, exist_ok=True)
-    fonts = {p.name: load_font_info(p) for p in sorted(fonts_dir.glob("*.ttf"))}
+    fonts, slugs, cats = load_suite_fonts(fonts_dir)
     samples = sample_params(spec, list(fonts.values()))
     rows: dict[int, dict[str, object]] = {}
     for flag in sorted({s.hinting for s in samples}):
         with ChromiumRenderer(flag) as chrome:  # type: ignore[arg-type]
-            for s in (x for x in samples if x.hinting == flag):
+            for s in sorted(
+                (x for x in samples if x.hinting == flag), key=lambda x: (x.font, x.dpr, x.idx)
+            ):
                 f = fonts[s.font]
                 shot = chrome.render_image(
                     f, s.text, s.size_css, s.weight, s.tracking_em * s.size_css, s.dpr, s.fg, s.bg
@@ -254,6 +295,8 @@ def generate(
                     "text_len": len(s.text),
                     "font_file": s.font,
                     "family": f.family,
+                    "family_slug": slugs[s.font],
+                    "font_category": cats[s.font],
                     "weight": s.weight,
                     "size_px": s.size_css,  # CSS px
                     "tracking_em": s.tracking_em,
