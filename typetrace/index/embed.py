@@ -28,6 +28,7 @@ class DinoEmbedder:
         model_dir: Path | None = None,
         adapter: Path | None = None,
         use_adapter: bool | None = None,
+        device: str = "cpu",
     ) -> None:
         import torch
         from transformers import AutoModel
@@ -44,6 +45,7 @@ class DinoEmbedder:
         except OSError as exc:
             raise ModelError(f"cannot load DINOv2 from {path}: {exc}") from exc
         self._torch = torch
+        self._device = torch.device(device)
         self._head: Any = None
         self.dim = EMBED_DIM
         root_adapter = self._cfg.index.adapter
@@ -53,12 +55,15 @@ class DinoEmbedder:
             if not apath.exists():
                 raise ModelError(f"retrieval adapter not found at {apath}")
             blob = torch.load(apath, map_location="cpu", weights_only=True)
-            load_lora_state(self._model, blob["lora"], int(blob["r"]), float(blob["alpha"]))
-            merge_lora(self._model)
+            mlp = bool(blob.get("mlp", False))
+            load_lora_state(self._model, blob["lora"], int(blob["r"]), float(blob["alpha"]), mlp)
+            merge_lora(self._model, mlp)
             self._head = torch.nn.Linear(EMBED_DIM, int(blob["dim"]))
             self._head.load_state_dict(blob["head"])
             self._head.eval()
             self.dim = int(blob["dim"])
+            self._head.to(self._device)
+        self._model.to(self._device)
 
     def embed(self, lines: list[NormalisedLine]) -> Vec:
         """``(N, 768) float32`` unit vectors, one per line; deterministic and batch-independent."""
@@ -71,14 +76,14 @@ class DinoEmbedder:
             chunk = lines[start : start + bs]
             x = np.stack([1.0 - ln.image for ln in chunk])  # dark ink on white
             x = (x[..., None] - _MEAN) / _STD  # (B, H, W, 3)
-            t = torch.from_numpy(np.ascontiguousarray(x.transpose(0, 3, 1, 2)))
+            t = torch.from_numpy(np.ascontiguousarray(x.transpose(0, 3, 1, 2))).to(self._device)
             with torch.inference_mode():
                 hs = self._model(pixel_values=t).last_hidden_state  # (B, 1+N, 384)
             rows = t.shape[2] // PATCH
             cols = t.shape[3] // PATCH
             cls = hs[:, 0]
             patches = hs[:, 1:].reshape(len(chunk), rows, cols, -1)
-            mask = torch.zeros(len(chunk), 1, cols, 1)
+            mask = torch.zeros(len(chunk), 1, cols, 1, device=self._device)
             for i, ln in enumerate(chunk):
                 mask[i, :, : ln.valid_cols] = 1.0
             mean = (patches * mask).sum(dim=(1, 2)) / (mask.sum(dim=(1, 2)) * rows)
@@ -86,5 +91,5 @@ class DinoEmbedder:
             if self._head is not None:
                 feat = self._head(feat)
             feat = feat / feat.norm(dim=1, keepdim=True).clamp_min(1e-12)
-            out.append(feat.numpy().astype(np.float32))
+            out.append(feat.detach().cpu().numpy().astype(np.float32))
         return np.concatenate(out)

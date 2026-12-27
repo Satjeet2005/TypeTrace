@@ -37,6 +37,8 @@ def index_build(
     / "data"
     / "index",
     limit: Annotated[int | None, typer.Option(help="Only the first N families (debug).")] = None,
+    adapter: Annotated[Path | None, typer.Option(help="LoRA adapter file.")] = None,
+    device: Annotated[str, typer.Option(help="torch device for embedding.")] = "cpu",
 ) -> None:
     """Render index strings for every instance of the indexed families, embed, build HNSW."""
     import logging
@@ -52,7 +54,7 @@ def index_build(
     typer.echo(f"{len(items)} instances from {len({i.slug for i, _ in items})} families")
     data = build_index_data(
         items,
-        DinoEmbedder(),
+        DinoEmbedder(adapter=adapter, use_adapter=adapter is not None or None, device=device),
         progress=_progress,
     )
     write_index(data, out)
@@ -134,12 +136,14 @@ def bench_m3(
     report_dir: Annotated[Path, typer.Option(help="Where to write tables.")] = _REPO_ROOT
     / "data"
     / "m3",
+    adapter: Annotated[Path | None, typer.Option(help="LoRA adapter file.")] = None,
+    device: Annotated[str, typer.Option(help="torch device for embedding.")] = "cpu",
 ) -> None:
     """M3 gate evaluation: family Recall@1/5/10 of the retrieval index."""
     _bench_path()
     from bench.m3_eval import run_m3
 
-    df = run_m3(suite, index, report_dir)
+    df = run_m3(suite, index, report_dir, adapter, device)
     typer.echo(f"Recall@10 = {(df['rank'] <= 10).mean():.4f}; see {report_dir}")
 
 

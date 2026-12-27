@@ -32,16 +32,26 @@ def write_index(data: IndexData, directory: Path, config: Config | None = None) 
     try:
         con.execute(
             "CREATE TABLE instances (id INTEGER PRIMARY KEY, family TEXT, slug TEXT, category TEXT,"
-            " style TEXT, weight REAL, path TEXT, license TEXT)"
+            " style TEXT, weight REAL, path TEXT, license TEXT, latin_group TEXT)"
         )
         con.execute(
             "CREATE TABLE vectors "
             "(vec_id INTEGER PRIMARY KEY, instance_id INTEGER, string_idx INTEGER)"
         )
         con.executemany(
-            "INSERT INTO instances VALUES (?,?,?,?,?,?,?,?)",
+            "INSERT INTO instances VALUES (?,?,?,?,?,?,?,?,?)",
             [
-                (i, f.family, f.slug, f.category, f.style, f.weight, str(f.path), f.license)
+                (
+                    i,
+                    f.family,
+                    f.slug,
+                    f.category,
+                    f.style,
+                    f.weight,
+                    str(f.path),
+                    f.license,
+                    f.group,
+                )
                 for i, f in enumerate(data.instances)
             ],
         )

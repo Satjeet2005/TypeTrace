@@ -43,7 +43,7 @@ VOWELS = ["a", "e", "i", "o", "u", "ai", "ea", "ee", "io", "oo", "ou", "ie", "y"
 CODAS = ["", "", "", "n", "r", "s", "t", "l", "m", "d", "ng", "st", "nd", "ck", "rt", "x", "z", "p"]
 PUNCT = list(".,:;!?-&@#%()/+'\"")
 LEN_BUCKETS = [(1, 3), (4, 6), (7, 15), (16, 40)]
-LEN_P = [0.16, 0.23, 0.34, 0.27]
+LEN_P = [0.22, 0.25, 0.30, 0.23]
 
 
 def pseudo_word(rng: random.Random) -> str:
@@ -85,8 +85,8 @@ class RenderSet(Dataset[tuple[torch.Tensor, int, int]]):
         self.length, self.seed = length, seed
         self.cfg = default_config()
         fam_files: dict[str, dict[Path, FontInfo]] = {}
-        for inst, info in items:
-            fam_files.setdefault(inst.slug, {})[inst.path] = info
+        for inst, info in items:  # one class per equivalence group (identical Latin outlines)
+            fam_files.setdefault(inst.group, {})[inst.path] = info
         self.slugs = sorted(fam_files)
         self.fonts = [list(fam_files[s].values()) for s in self.slugs]
 
@@ -140,11 +140,11 @@ def degrade(cov: np.ndarray, rng: random.Random) -> np.ndarray:  # type: ignore[
 
 
 class Net(nn.Module):
-    def __init__(self, n_classes: int, dim: int, r: int, alpha: float) -> None:
+    def __init__(self, n_classes: int, dim: int, r: int, alpha: float, mlp: bool) -> None:
         super().__init__()
         root = ROOT / default_config().index.model_dir
         self.backbone = AutoModel.from_pretrained(root, local_files_only=True)
-        self.lora = add_lora(self.backbone, r, alpha)
+        self.lora = add_lora(self.backbone, r, alpha, mlp)
         self.head = nn.Linear(768, dim)
         self.classes = nn.Parameter(torch.randn(n_classes, dim) * 0.05)
         self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1))
@@ -170,6 +170,7 @@ def main() -> None:
     ap.add_argument("--bs", type=int, default=48)
     ap.add_argument("--dim", type=int, default=256)
     ap.add_argument("--r", type=int, default=16)
+    ap.add_argument("--mlp", action="store_true", help="also adapt the MLP fc1/fc2")
     ap.add_argument("--lr", type=float, default=3e-4)
     ap.add_argument("--workers", type=int, default=10)
     ap.add_argument("--seed", type=int, default=7001)
@@ -179,7 +180,7 @@ def main() -> None:
     torch.manual_seed(a.seed)
     dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     ds = RenderSet(a.steps * a.bs, a.seed)
-    net = Net(len(ds.slugs), a.dim, a.r, float(a.r)).to(dev)
+    net = Net(len(ds.slugs), a.dim, a.r, float(a.r), a.mlp).to(dev)
     lora_params = [p for p in net.backbone.parameters() if p.requires_grad]
     opt = torch.optim.AdamW(
         [
@@ -217,7 +218,8 @@ def main() -> None:
                     "r": a.r,
                     "alpha": float(a.r),
                     "dim": a.dim,
-                    "lora": lora_state(net.backbone),
+                    "mlp": a.mlp,
+                    "lora": lora_state(net.backbone, a.mlp),
                     "head": {k: v.cpu() for k, v in net.head.state_dict().items()},
                 },
                 a.out,

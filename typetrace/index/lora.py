@@ -45,46 +45,50 @@ class LoRALinear(nn.Module):
         return lin
 
 
-def _attn_linears(model: Any) -> list[tuple[Any, str]]:
+def _attn_linears(model: Any, mlp: bool = False) -> list[tuple[Any, str]]:
     out: list[tuple[Any, str]] = []
     for layer in model.encoder.layer:
         out += [(layer.attention, n) for n in TARGETS]
+        if mlp:
+            out += [(layer.mlp, "fc1"), (layer.mlp, "fc2")]
     return out
 
 
-def add_lora(model: Any, r: int = 16, alpha: float = 16.0) -> list[nn.Parameter]:
+def add_lora(model: Any, r: int = 16, alpha: float = 16.0, mlp: bool = False) -> list[nn.Parameter]:
     """Freeze ``model`` (HF Dinov2Model) and wrap its attention linears; returns LoRA params."""
     for p in model.parameters():
         p.requires_grad = False
     params: list[nn.Parameter] = []
-    for parent, name in _attn_linears(model):
+    for parent, name in _attn_linears(model, mlp):
         wrapped = LoRALinear(getattr(parent, name), r, alpha)
         setattr(parent, name, wrapped)
         params += [wrapped.lora_a, wrapped.lora_b]
     return params
 
 
-def merge_lora(model: Any) -> None:
+def merge_lora(model: Any, mlp: bool = False) -> None:
     """Replace every :class:`LoRALinear` by its merged plain Linear (in place)."""
-    for parent, name in _attn_linears(model):
+    for parent, name in _attn_linears(model, mlp):
         mod = getattr(parent, name)
         if isinstance(mod, LoRALinear):
             setattr(parent, name, mod.merged())
 
 
-def lora_state(model: Any) -> dict[str, torch.Tensor]:
+def lora_state(model: Any, mlp: bool = False) -> dict[str, torch.Tensor]:
     """Only the LoRA tensors, keyed by position."""
     out: dict[str, torch.Tensor] = {}
-    for i, (parent, name) in enumerate(_attn_linears(model)):
+    for i, (parent, name) in enumerate(_attn_linears(model, mlp)):
         mod = getattr(parent, name)
         out[f"{i}.a"], out[f"{i}.b"] = mod.lora_a.detach().cpu(), mod.lora_b.detach().cpu()
     return out
 
 
-def load_lora_state(model: Any, state: dict[str, torch.Tensor], r: int, alpha: float) -> None:
+def load_lora_state(
+    model: Any, state: dict[str, torch.Tensor], r: int, alpha: float, mlp: bool = False
+) -> None:
     """Wrap ``model`` with LoRA of rank ``r`` and load ``state``."""
-    add_lora(model, r, alpha)
-    for i, (parent, name) in enumerate(_attn_linears(model)):
+    add_lora(model, r, alpha, mlp)
+    for i, (parent, name) in enumerate(_attn_linears(model, mlp)):
         mod = getattr(parent, name)
         mod.lora_a.data.copy_(state[f"{i}.a"])
         mod.lora_b.data.copy_(state[f"{i}.b"])

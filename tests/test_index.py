@@ -136,3 +136,20 @@ def test_embed_build_query_round_trip(
     # determinism of the embedding
     ln = normalise_line(cov)
     assert np.array_equal(emb.embed([ln]), emb.embed([ln]))
+
+
+def test_identical_latin_outlines_share_a_group(tmp_path: Path) -> None:
+    """Two families with the same glyphs form one equivalence group; different fonts do not."""
+    fams = []
+    for slug, src in (
+        ("alpha", "Inter-Variable"),
+        ("beta", "Inter-Variable"),
+        ("gamma", "Lora-Variable"),
+    ):
+        d = tmp_path / slug
+        d.mkdir()
+        shutil.copy(FONTS / f"{src}.ttf", d / f"{slug}.ttf")
+        shutil.copy(FONTS / f"OFL-{src.split('-')[0]}.txt", d / "OFL.txt")
+        fams.append(FamilyEntry(slug.title(), slug, "OFL", "SANS_SERIF"))
+    groups = {inst.slug: inst.group for inst, _ in enumerate_instances(tmp_path, fams)}
+    assert groups == {"alpha": "alpha", "beta": "alpha", "gamma": "gamma"}
