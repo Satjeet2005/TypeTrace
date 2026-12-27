@@ -517,6 +517,9 @@ class Engine:
             css_for(font.family, best.size_px, best.tracking_px, best.weight, font.is_variable, d)
             for d in dprs
         ]
+        size_range, track_range = _resolution(
+            best.size_px, best.tracking_px, best.dpr, text, obs, cfg, warnings
+        )
         timing["verdict_css"] = (time.perf_counter() - t0) * 1000
         return RegionResult(
             region=box,
@@ -526,12 +529,50 @@ class Engine:
             candidates=[cand(p) for p in ordered[:5]],
             disambiguating_chars=disamb,
             css=css,
+            size_css_range=size_range,
+            tracking_em_range=track_range,
             timing_ms=timing,
             rendering_profile="hinted_integer_advances"
             if integer_win
             else "unhinted_linear_advances",
             warnings=warnings + ([dec.reason] if dec.reason and dec.label != "match" else []),
         )
+
+
+def _resolution(
+    size_px: float,
+    tracking_px: float,
+    dpr: float,
+    text: str,
+    obs: Observation,
+    cfg: Config,
+    warnings: list[str],
+) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
+    """Resolution intervals (+-``identifiability.tol_px`` device px) and unidentifiable warnings.
+
+    Tracking moves the line width by ``tracking_em * size_px * (n_chars - 1)`` device px; size
+    moves the ink height by ``ink_h / size_css`` device px per CSS px. A parameter whose 0.01 em
+    (tracking) or 1 CSS px (size) step moves the measured extent by less than ``tol_px`` cannot
+    be resolved: a warning is added and the interval is wider than the gate tolerance.
+    """
+    tol = cfg.identifiability.tol_px
+    n_gaps = max(len(text) - 1, 0)
+    ink_h = obs.ink_y1 - obs.ink_y0
+    size_css = size_px / dpr
+    size_rng = track_rng = None
+    if ink_h > 0 and size_css > 0:
+        per_css = ink_h / size_css
+        half = tol / per_css
+        size_rng = (round(size_css - half, 3), round(size_css + half, 3))
+        if per_css < tol:
+            warnings.append("font size cannot be resolved at this size (ink height too small)")
+    if n_gaps > 0 and size_px > 0:
+        half_em = tol / (size_px * n_gaps)
+        c_em = tracking_px / size_px
+        track_rng = (round(c_em - half_em, 4), round(c_em + half_em, 4))
+        if 0.01 * size_px * n_gaps < tol:
+            warnings.append("letter spacing cannot be resolved at this size")
+    return size_rng, track_rng
 
 
 def _noop(_: int) -> int:

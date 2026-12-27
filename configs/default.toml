@@ -135,3 +135,9 @@ enabled = true
 len_edges = [3, 6, 15]
 alpha = [5.0, 3.0, 2.0, 100.0]   # tuned on 395 synth-tune lines outside the diagnostic sample
 refine_retrieval_top = 2
+
+[identifiability]
+# A 0.01 em tracking step (total width change) or a 1 CSS px size step (ink height change)
+# below this many device px cannot be resolved: such lines are excluded from the tracking / size
+# gates, reported separately, and carry a warning and a resolution interval.
+tol_px = 0.5

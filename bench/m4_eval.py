@@ -12,6 +12,7 @@ import pandas as pd
 from tabulate import tabulate
 
 from bench.generators.synth import load_labels
+from bench.m4_split import identifiability
 from typetrace.fit.search import get_font
 from typetrace.fit.seed import observed_facts, size_seed
 from typetrace.models import AnalyzeRequest, BBox
@@ -137,6 +138,16 @@ def _coverage(path: str, box: BBox) -> np.ndarray:  # type: ignore[type-arg]
     return preprocess(load_image(path), box).coverage
 
 
+def add_ident(d: pd.DataFrame) -> pd.DataFrame:
+    """Identifiability flags and device-px errors (idempotent)."""
+    d = identifiability(d)
+    dpr_eff = d.dpr * d.image_scale
+    n_gaps = (d.text.map(len) - 1).clip(lower=0)
+    d["track_err_px"] = (d.pred_tracking_em - d.tracking_em).abs() * d.size_px * dpr_eff * n_gaps
+    d["size_err_px"] = (d.pred_size_css - d.size_px).abs() * d.size_sens_px
+    return d
+
+
 def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFrame:
     d = labels.merge(rows, on="id", how="left")
     grp = engine.index.group_of
@@ -151,6 +162,7 @@ def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFr
     d["weight_ok"] = np.where(d.ok.fillna(False), wexact, False)
     d["size_ok"] = (d.pred_size_css - d.size_px).abs() <= 1.0
     d["track_ok"] = (d.pred_tracking_em - d.tracking_em).abs() <= 0.01
+    d = add_ident(d)
     d["len_bucket"] = pd.cut(
         d.text_len, [0, 3, 6, 15, 10_000], labels=["1-3", "4-6", "7-15", "16+"]
     )

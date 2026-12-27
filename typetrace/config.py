@@ -188,6 +188,12 @@ class FusionConfig(_Section):
     refine_retrieval_top: int  # retrieval designs that are always refined, whatever their D
 
 
+class IdentifiabilityConfig(_Section):
+    """Resolution limits: parameters whose step moves the image by less are unidentifiable."""
+
+    tol_px: float
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -204,6 +210,7 @@ class Config(_Section):
     search: SearchConfig
     shortlist: ShortlistConfig
     fusion: FusionConfig
+    identifiability: IdentifiabilityConfig
 
 
 def load_config(path: Path | None = None) -> Config:

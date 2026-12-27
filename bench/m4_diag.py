@@ -12,7 +12,7 @@ import pandas as pd
 from tabulate import tabulate
 
 from bench.generators.synth import load_labels
-from bench.m4_eval import run_rows, score
+from bench.m4_eval import add_ident, run_rows, score
 from typetrace.config import Config, default_config
 from typetrace.pipeline import Engine
 
@@ -77,6 +77,10 @@ def attribute(d: pd.DataFrame) -> pd.Series:
     return pd.Series(lab, index=d.index)
 
 
+def _acc(d: pd.DataFrame, col: str) -> float:
+    return float(d[col].fillna(False).astype(bool).mean()) if len(d) else float("nan")
+
+
 def metrics_row(d: pd.DataFrame) -> dict[str, float]:
     seed = d.seed_ratio.dropna()
     return {
@@ -93,6 +97,8 @@ def metrics_row(d: pd.DataFrame) -> dict[str, float]:
         "t|fam": float(d[d.fam_top1].track_ok.fillna(False).mean())
         if d.fam_top1.any()
         else float("nan"),
+        "t_id": _acc(d[d.track_ident], "track_ok"),
+        "s_id": _acc(d[d.size_ident], "size_ok"),
         "p50_s": float(d.latency_s.median()),
         "p95_s": float(d.latency_s.quantile(0.95)),
     }
@@ -119,8 +125,42 @@ def abc_table(frames: dict[str, pd.DataFrame]) -> str:
             "w|fam",
             "s|fam",
             "t|fam",
+            "t ident",
+            "s ident",
             "p50 s",
             "p95 s",
+        ],
+        floatfmt=".3f",
+        tablefmt="github",
+    )
+
+
+def unident_table(frames: dict[str, pd.DataFrame]) -> str:
+    """Unidentifiable lines shown alongside: count, accuracy and median error in device px."""
+    rows = []
+    for name, d in frames.items():
+        tu, su = d[~d.track_ident], d[~d.size_ident]
+        rows.append(
+            [
+                name,
+                len(tu),
+                _acc(tu, "track_ok"),
+                float(tu.track_err_px.median()) if len(tu) else float("nan"),
+                len(su),
+                _acc(su, "size_ok"),
+                float(su.size_err_px.median()) if len(su) else float("nan"),
+            ]
+        )
+    return tabulate(
+        rows,
+        headers=[
+            "run",
+            "n track-unid",
+            "tracking ok",
+            "median width err px",
+            "n size-unid",
+            "size ok",
+            "median height err px",
         ],
         floatfmt=".3f",
         tablefmt="github",
@@ -173,9 +213,17 @@ def run_modes(
 
 def report() -> str:
     frames = {
-        k: pd.read_parquet(OUT / f"{k}.parquet") for k in MODES if (OUT / f"{k}.parquet").exists()
+        k: add_ident(pd.read_parquet(OUT / f"{k}.parquet"))
+        for k in MODES
+        if (OUT / f"{k}.parquet").exists()
     }
-    out = ["## a / b / c", "", abc_table(frames)]
+    out = ["## a / b / c / d", "", abc_table(frames)]
+    out += [
+        "",
+        "## Unidentifiable lines (shown alongside; excluded from the 't ident' / 's ident' gates)",
+        "",
+        unident_table(frames),
+    ]
     a = frames.get("a_ocr")
     if a is not None:
         rt = [
@@ -251,6 +299,8 @@ def run_latency(workers: int, step: int = 3, device: str = "cpu") -> str:
             "w|fam",
             "s|fam",
             "t|fam",
+            "t ident",
+            "s ident",
             "p50 s",
             "p95 s",
         ],
