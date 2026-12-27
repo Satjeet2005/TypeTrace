@@ -10,8 +10,9 @@ import logging
 import multiprocessing as mp
 import os
 import time
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -21,11 +22,19 @@ from numpy.typing import NDArray
 from typetrace.config import Config, default_config
 from typetrace.errors import FitError, TypeTraceError
 from typetrace.fit.objective import Observation, make_observation
-from typetrace.fit.search import FileFit, Point, full_line, get_font, refine, screen_font
+from typetrace.fit.search import (
+    FileFit,
+    Point,
+    Window,
+    full_line,
+    get_font,
+    refine,
+    screen_font,
+)
 from typetrace.fit.seed import ObsFacts, observed_facts
 from typetrace.fit.shortlist import ShortlistEntry, adaptive_k, build_shortlist
 from typetrace.fit.variants import text_variants
-from typetrace.fit.window import choose_window
+from typetrace.fit.window import choose_window, choose_windows
 from typetrace.index.embed import DinoEmbedder
 from typetrace.index.samples import normalise_line
 from typetrace.index.store import FontIndex
@@ -65,6 +74,31 @@ def _init_worker() -> None:
 
 def _screen_job(args: tuple[Any, ...]) -> FileFit:
     return screen_font(*args)
+
+
+def _scale_point(p: Point, k: float, dpr: float) -> Point:
+    """Convert a half-resolution point to full resolution (lengths ``* k``)."""
+    return replace(
+        p,
+        size_px=p.size_px * k,
+        tracking_px=p.tracking_px * k,
+        size0=p.size0 * k,
+        tracking0=p.tracking0 * k,
+        ink_w0=p.ink_w0 * k,
+        offset_x_px=p.offset_x_px * k,
+        offset_y_px=p.offset_y_px * k,
+        dpr=dpr,
+    )
+
+
+def _half(cov: Cov) -> Cov:
+    """Half-resolution coverage (area average), ``(H//2, W//2) float32``."""
+    import cv2
+
+    h, w = cov.shape
+    return np.ascontiguousarray(
+        cv2.resize(cov, (max(w // 2, 1), max(h // 2, 1)), interpolation=cv2.INTER_AREA)
+    )
 
 
 def _refine_job(args: tuple[Any, ...]) -> FileFit:
@@ -123,8 +157,11 @@ class Engine:
         return list(self._pool.map(fn, jobs, chunksize=max(1, len(jobs) // (self.workers * 3))))
 
     # ------------------------------------------------------------------ analyze
-    def analyze(self, req: AnalyzeRequest) -> Fitted:
-        """Analyse one text region of an image (stages 1-8)."""
+    def analyze(self, req: AnalyzeRequest, force_slugs: Sequence[str] = ()) -> Fitted:
+        """Analyse one text region of an image (stages 1-8).
+
+        ``force_slugs`` (benchmarks only) adds those families to the shortlist.
+        """
         cfg = self.cfg
         timing: dict[str, float] = {}
         t_all = time.perf_counter()
@@ -159,18 +196,42 @@ class Engine:
         k = adaptive_k(len(text.replace(" ", "")), est_css, dpr, cfg)
         vec = self.embedder.embed([normalise_line(cov, cfg)])[0]
         hits = self.index.search_families(vec, k)
-        entries = build_shortlist(hits, self.index, cfg)
+        entries = build_shortlist(hits, self.index, cfg, force_slugs)
         t = lap("retrieval", t)
 
         paths = [e.path for e in entries]
         full_text, full_facts, full_obs = text, facts, obs
-        win = choose_window(cov, text, cfg)
+        win: tuple[str, Cov] | None = None
+        extra: list[Window] = []
+        if cfg.search.piecewise:
+            pieces = choose_windows(cov, text, cfg, cfg.search.pieces)
+            if pieces:
+                win = pieces[0]
+                for pt, pc in pieces[1:]:
+                    pm = measure_line(pc, pt, cfg)
+                    extra.append(
+                        Window(
+                            pt,
+                            make_observation(pc, pm.baseline_px, cfg),
+                            observed_facts(pc, pt, pm, cfg),
+                        )
+                    )
+        else:
+            win = choose_window(cov, text, cfg)
         if win is not None:
             text, wcov = win
             wm = measure_line(wcov, text, cfg)
             facts = observed_facts(wcov, text, wm, cfg)
             obs = make_observation(wcov, wm.baseline_px, cfg)
-        screen = self._map(_screen_job, [(p, text, obs, facts, dpr, cfg) for p in paths])
+        ex = tuple(extra)
+        if (
+            cfg.search.halving
+            and dpr is not None
+            and (obs.ink_y1 - obs.ink_y0) >= cfg.search.halving_min_ink_px
+        ):
+            screen = self._screen_half(paths, text, obs, facts, dpr, cfg, ex, win, cov)
+        else:
+            screen = self._map(_screen_job, [(p, text, obs, facts, dpr, cfg, ex) for p in paths])
         t = lap("screen", t)
         variants = text_variants(text, hyps, cfg) if (req.text is None) else [text]
         if len(variants) > 1:
@@ -191,7 +252,8 @@ class Engine:
             if len(picks) >= cfg.search.refine_top_k:
                 break
         refined = self._map(
-            _refine_job, [(f.path, f.points[0], text, obs, facts, cfg) for f in picks]
+            _refine_job,
+            [(f.path, f.points[0], text, obs, facts, cfg, 0.25, ex) for f in picks],
         )
         t = lap("refine", t)
         if win is not None:
@@ -257,6 +319,46 @@ class Engine:
         )
 
     # ----------------------------------------------------------------- helpers
+    def _screen_half(
+        self,
+        paths: list[str],
+        text: str,
+        obs: Observation,
+        facts: ObsFacts,
+        dpr: float | None,
+        cfg: Config,
+        extra: tuple[Window, ...],
+        win: tuple[str, Cov] | None,
+        cov: Cov,
+    ) -> list[FileFit]:
+        """Coarse screen of every candidate at half resolution; points are rescaled to full size."""
+        src = win[1] if win is not None else cov
+        hc = _half(src)
+        hm = measure_line(hc, text, cfg)
+        hobs = make_observation(hc, hm.baseline_px, cfg)
+        hfacts = observed_facts(hc, text, hm, cfg)
+        hex_: list[Window] = []
+        for w in extra:
+            # extra windows are screened at half resolution too (rebuilt from their full obs)
+            wc = _half(w.obs.cov)
+            wm = measure_line(wc, w.text, cfg)
+            hex_.append(
+                Window(
+                    w.text,
+                    make_observation(wc, wm.baseline_px, cfg),
+                    observed_facts(wc, w.text, wm, cfg),
+                )
+            )
+        hdpr = None if dpr is None else dpr / 2.0
+        res = self._map(
+            _screen_job, [(p, text, hobs, hfacts, hdpr, cfg, tuple(hex_)) for p in paths]
+        )
+        out: list[FileFit] = []
+        for f in res:
+            pts = [_scale_point(p, 2.0, p.dpr * 2.0) for p in f.points]
+            out.append(replace(f, points=pts))
+        return out
+
     def _empty(self, box: BBox, warnings: list[str], timing: dict[str, float]) -> RegionResult:
         return RegionResult(region=box, verdict="unknown", warnings=warnings, timing_ms=timing)
 

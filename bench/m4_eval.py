@@ -28,7 +28,12 @@ def _font_paths() -> dict[str, str]:
 
 
 def run_rows(
-    engine: Engine, labels: pd.DataFrame, root: Path, tmp: Path, text_from_ocr: bool = True
+    engine: Engine,
+    labels: pd.DataFrame,
+    root: Path,
+    tmp: Path,
+    text_from_ocr: bool = True,
+    force_truth_family: bool = False,
 ) -> pd.DataFrame:
     paths = _font_paths()
     out: list[dict[str, object]] = []
@@ -49,7 +54,7 @@ def run_rows(
                 dpr=dpr,
                 text=None if text_from_ocr else str(r["text"]),
             )
-            f = engine.analyze(req)
+            f = engine.analyze(req, (str(r.family_slug),) if force_truth_family else ())
             res = f.result
             rec["latency_s"] = time.perf_counter() - t0
             rec.update({f"t_{k}": v for k, v in res.timing_ms.items()})
@@ -73,6 +78,27 @@ def run_rows(
                     retrieval_top1=f.retrieval_designs[0] if f.retrieval_designs else "",
                     retrieval_top10=";".join(f.retrieval_designs[:10]),
                 )
+                grp = engine.index.group_of
+                files = {Path(e.path).name for e in f.shortlist}
+                rec["in_sl_file"] = str(r.font_file) in files
+                rec["in_sl_group"] = grp.get(str(r.family_slug), "") in {
+                    e.group for e in f.shortlist
+                }
+                rec["n_files"] = len(files)
+                pp = next((e.path for e in f.shortlist if Path(e.path).name == b.font_id), None)
+                if pp is not None:
+                    pf = get_font(pp)
+                    rec["pred_wclass"] = pf.os2_weight_class
+                    rec["pred_italic"] = (
+                        "italic" in pf.style.lower() or "italic" in b.font_id.lower()
+                    )
+                tp0 = paths.get(str(r.font_file))
+                if tp0 is not None:
+                    tf = get_font(tp0)
+                    rec["true_wclass"] = tf.os2_weight_class
+                    rec["true_italic"] = (
+                        "italic" in tf.style.lower() or "italic" in str(r.font_file).lower()
+                    )
                 slug = next((e.slug for e in f.shortlist if Path(e.path).name == b.font_id), "")
                 rec["pred_slug"] = slug
                 tpath = paths.get(str(r.font_file))
@@ -108,6 +134,9 @@ def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFr
     d["true_group"] = d.family_slug.map(lambda s: grp.get(s, s))
     d["pred_group"] = d.pred_slug.map(lambda s: grp.get(s, s) if isinstance(s, str) else "")
     d["fam_top1"] = d.true_group == d.pred_group
+    d["ret_top1"] = (
+        d.retrieval_top1.map(lambda x: grp.get(x, x) if isinstance(x, str) else "") == d.true_group
+    )
     static = d.weight.isna()
     wexact = np.where(static, d.pred_file == d.font_file, (d.pred_weight - d.weight).abs() <= 50)
     d["weight_ok"] = np.where(d.ok.fillna(False), wexact, False)

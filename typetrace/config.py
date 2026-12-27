@@ -144,6 +144,10 @@ class SearchConfig(_Section):
     workers: int
     seed_warn_rel: float
     ref_size_px: float
+    halving: bool
+    halving_min_ink_px: int
+    piecewise: bool
+    pieces: int
     window_min_chars: int
     window_chars: int
     window_gap_rel: float

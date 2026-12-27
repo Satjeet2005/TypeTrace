@@ -169,6 +169,31 @@ def bench_m4(
     run_m4(suite=suite, n=n, workers=workers, out=out)
 
 
+@bench_app.command("m4-diag")
+def bench_m4_diag(
+    n: int = 300,
+    workers: int = 8,
+    modes: str = "a_ocr,b_oracle_text,c_oracle_family",
+    report_only: bool = False,
+) -> None:
+    """M4 diagnostic pass: OCR / oracle text / oracle family on a stratified sample."""
+    from bench import m4_diag
+
+    if not report_only:
+        m4_diag.run_modes(n, workers, modes=[m for m in modes.split(",") if m])
+    text = m4_diag.report()
+    (m4_diag.OUT / "report.md").write_text(text)
+    print(text)
+
+
+@bench_app.command("m4-latency")
+def bench_m4_latency(workers: int = 8, step: int = 3) -> None:
+    """Latency of halving / piecewise variants on the diagnostic sample."""
+    from bench import m4_diag
+
+    print(m4_diag.run_latency(workers, step))
+
+
 @bench_app.command("m3")
 def bench_m3(
     suite: Annotated[str, typer.Option(help="Suite to query.")] = "synth-tune",

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -32,7 +33,10 @@ class ShortlistEntry:
 
 
 def build_shortlist(
-    hits: list[FamilyHit], index: FontIndex, config: Config | None = None
+    hits: list[FamilyHit],
+    index: FontIndex,
+    config: Config | None = None,
+    force_slugs: Sequence[str] = (),
 ) -> list[ShortlistEntry]:
     """Files of the retrieved designs plus every UI-prior family, de-duplicated, sorted.
 
@@ -45,6 +49,11 @@ def build_shortlist(
         for inst in hit.instances:
             out.setdefault(
                 str(inst.path), ShortlistEntry(str(inst.path), inst.slug, inst.group, rank, False)
+            )
+    for slug in force_slugs:  # benchmark oracle only
+        for inst in index.instances_of(slug):
+            out.setdefault(
+                str(inst.path), ShortlistEntry(str(inst.path), inst.slug, inst.group, None, False)
             )
     for slug in cfg.shortlist.ui_prior:
         for inst in index.instances_of(slug):

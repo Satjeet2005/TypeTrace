@@ -96,6 +96,10 @@ weight_fine_step = 50
 workers = 8                  # process pool size (candidate files are fitted concurrently)
 seed_warn_rel = 0.08         # warn when ink-height and x-height seeds disagree by more than this
 ref_size_px = 100.0          # reference render size for the ink-height seed
+halving = false              # screen all candidates at half resolution, refine the best at full
+halving_min_ink_px = 24      # halving is skipped below this ink height (device px)
+piecewise = false            # score 2-3 windows spread over long lines instead of the first words
+pieces = 3
 window_min_chars = 16        # lines at least this long are fitted on a window of the first words
 window_chars = 11            # the window holds at least this many characters
 window_gap_rel = 0.10        # a word gap is an empty column run >= this fraction of the ink height

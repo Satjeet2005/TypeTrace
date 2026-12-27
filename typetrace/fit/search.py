@@ -99,8 +99,22 @@ def get_font(path: str) -> FontInfo:
     return f
 
 
+@dataclass(frozen=True)
+class Window:
+    """One scored stretch of the line: its text, observation and facts (device px)."""
+
+    text: str
+    obs: Observation
+    facts: ObsFacts
+
+
 class Evaluator:
-    """Counts renders, enforces the budget and records the trace for one candidate."""
+    """Counts renders, enforces the budget and records the trace for one candidate.
+
+    With ``extra`` windows the objective is the mean D over the primary and the extra windows;
+    every window is aligned on its own (a local x/y offset), so drift or a misread character in
+    one place cannot dominate. Tracking is solved per window and averaged.
+    """
 
     def __init__(
         self,
@@ -110,9 +124,11 @@ class Evaluator:
         cfg: Config,
         budget: int | None = None,
         facts: ObsFacts | None = None,
+        extra: Sequence[Window] = (),
     ) -> None:
         self.font, self.text, self.obs, self.cfg = font, text, obs, cfg
         self.facts = facts
+        self.windows: list[Window] = ([Window(text, obs, facts)] if facts else []) + list(extra)
         self.budget = budget or cfg.fit.max_renders_per_candidate
         self.n_renders = 0
         self.trace: list[dict[str, Any]] = []
@@ -120,37 +136,48 @@ class Evaluator:
     def exhausted(self) -> bool:
         return self.n_renders >= self.budget
 
+    def _solve_tracking(self, p: Point) -> Point:
+        """Tracking that makes the rendered ink width equal the observed one (mean over windows)."""
+        trs = []
+        for w in self.windows:
+            if w.facts.n_clusters <= 1:
+                continue
+            r1 = render(w.text, self.font, p.params(), self.cfg)
+            self.n_renders += 1
+            rx0, rx1, _, _ = ink_extent(r1.coverage)
+            gaps = max(w.facts.n_clusters - 1, 1)
+            trs.append(p.tracking_px + (w.facts.ink_w - (rx1 - rx0)) / gaps)
+        if not trs:
+            return p
+        return replace(p, tracking_px=clamp_tracking_px(float(np.mean(trs)), p.size_px, self.cfg))
+
     def __call__(
         self, p: Point, stage: str, subpixel: bool = True, solve_tracking: bool = False
     ) -> Point:
         if self.exhausted():
             return replace(p, d=BAD_D)
         try:
+            if solve_tracking and self.windows:
+                p = self._solve_tracking(p)
             params = p.params()
-            if solve_tracking and self.facts is not None and self.facts.n_clusters > 1:
-                # tracking that makes the rendered ink width equal the observed one
-                r1 = render(self.text, self.font, params, self.cfg)
-                self.n_renders += 1
-                rx0, rx1, _, _ = ink_extent(r1.coverage)
-                gaps = max(self.facts.n_clusters - 1, 1)
-                tr = clamp_tracking_px(
-                    p.tracking_px + (self.facts.ink_w - (rx1 - rx0)) / gaps, p.size_px, self.cfg
-                )
-                p = replace(p, tracking_px=tr)
-                params = p.params()
-            ev: Evaluation = evaluate(
-                self.obs, self.font, self.text, params, self.cfg, subpixel=subpixel
-            )
+            wins = self.windows or [Window(self.text, self.obs, None)]  # type: ignore[arg-type]
+            evs: list[Evaluation] = []
+            for w in wins:
+                evs.append(evaluate(w.obs, self.font, w.text, params, self.cfg, subpixel=subpixel))
+                self.n_renders += 2 if subpixel else 1
         except (RenderError, FitError):
             return replace(p, d=BAD_D)
-        self.n_renders += 2 if subpixel else 1
-        t = ev.terms
+        ev = evs[0]
+
+        def mean(attr: str) -> float:
+            return float(np.mean([getattr(e.terms, attr) for e in evs]))
+
         out = replace(
             p,
-            d=t.d,
-            l1=t.l1,
-            chamfer=t.chamfer,
-            ssim_loss=t.ssim_loss,
+            d=mean("d"),
+            l1=mean("l1"),
+            chamfer=mean("chamfer"),
+            ssim_loss=mean("ssim_loss"),
             offset_x_px=ev.params.offset_x_px,
             offset_y_px=ev.params.offset_y_px,
         )
@@ -164,10 +191,10 @@ class Evaluator:
                 "hinting": p.hinting,
                 "advance_mode": p.advance_mode,
                 "dpr": p.dpr,
-                "d": round(t.d, 5),
-                "l1": round(t.l1, 5),
-                "chamfer": round(t.chamfer, 5),
-                "ssim_loss": round(t.ssim_loss, 5),
+                "d": round(out.d, 5),
+                "l1": round(out.l1, 5),
+                "chamfer": round(out.chamfer, 5),
+                "ssim_loss": round(out.ssim_loss, 5),
             }
         )
         return out
@@ -206,12 +233,13 @@ def screen_font(
     facts: ObsFacts,
     dpr: float | None,
     cfg: Config | None = None,
+    extra: Sequence[Window] = (),
 ) -> FileFit:
     """Stage 1+2 for one file: seed and evaluate every coarse weight, line-search the best two."""
     cfg = cfg or default_config()
     t0 = time.perf_counter()
     font = get_font(path)
-    ev = Evaluator(font, text, obs, cfg)
+    ev = Evaluator(font, text, obs, cfg, facts=facts, extra=extra)
     pts: list[Point] = []
     for dp in dpr_hypotheses(font, dpr):
         for w in coarse_weights(font, cfg):
@@ -320,12 +348,13 @@ def refine(
     facts: ObsFacts,
     cfg: Config | None = None,
     try_integer_above: float = 0.25,
+    extra: Sequence[Window] = (),
 ) -> FileFit:
     """Stage 3: size grid, Powell, tracking polish, then hinting and advance-mode alternatives."""
     cfg = cfg or default_config()
     t0 = time.perf_counter()
     font = get_font(path)
-    ev = Evaluator(font, text, obs, cfg, facts=facts)
+    ev = Evaluator(font, text, obs, cfg, facts=facts, extra=extra)
     sc = cfg.search
     best = ev(start, "refine-start", subpixel=False, solve_tracking=True)
     step = cfg.fit.size_grid_step_rel
