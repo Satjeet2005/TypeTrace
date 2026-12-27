@@ -162,11 +162,15 @@ def bench_m4(
     n: int = 100,
     workers: int = 8,
     out: Path = Path("data/results/m4"),
+    name: str = "",
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
 ) -> None:
     """M4 gate metrics: run the full pipeline on a Synth suite."""
     from bench.m4_eval import main as run_m4
 
-    run_m4(suite=suite, n=n, workers=workers, out=out)
+    run_m4(suite=suite, n=n, workers=workers, out=out, sets=set_ or [], name=name)
 
 
 @bench_app.command("m4-diag")

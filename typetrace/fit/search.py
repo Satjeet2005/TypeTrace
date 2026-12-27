@@ -276,6 +276,8 @@ def screen_font(
         if (
             sc.slant_filter
             and facts.slant_deg is not None
+            and facts.ink_h >= sc.slant_min_ink_px
+            and facts.n_clusters >= sc.slant_min_chars
             and seeds
             and seeds[0][1].slant_deg is not None
             and abs(seeds[0][1].slant_deg - facts.slant_deg) > sc.slant_tol_deg

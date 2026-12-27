@@ -162,6 +162,8 @@ class SearchConfig(_Section):
     seed_conf_min_glyphs: int
     slant_filter: bool
     slant_tol_deg: float
+    slant_min_ink_px: float
+    slant_min_chars: int
     halving: bool
     halving_min_ink_px: int
     piecewise: bool

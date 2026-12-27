@@ -169,24 +169,61 @@ def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFr
     return d
 
 
+def _a(d: pd.DataFrame, col: str) -> float:
+    return float(d[col].fillna(False).astype(bool).mean()) if len(d) else float("nan")
+
+
 def summarize(d: pd.DataFrame, name: str) -> str:
     n = len(d)
     lines = [f"### {name} (n={n})", ""]
     ok = d.ok.fillna(False).astype(bool)
     seed = d.seed_ratio.dropna()
     cov = float(((seed > 0.85) & (seed < 1.15)).mean()) if len(seed) else float("nan")
+    ti, si = d[d.track_ident], d[d.size_ident]
+    short = d[d.text_len <= 6]
+    ocr_ok = d.pred_text.map(lambda t: " ".join(str(t).split())) == d.text.map(
+        lambda t: " ".join(str(t).split())
+    )
     rows = [
-        ["weight exact (≥90%)", float(d.weight_ok.mean())],
-        ["size ±1 css px (≥90%)", float(d.size_ok.fillna(False).mean())],
-        ["tracking ±0.01 em (≥80%)", float(d.track_ok.fillna(False).mean())],
-        ["seed coverage ±15% (≥99.5%)", cov],
+        ["weight exact (>=90%)", float(d.weight_ok.mean())],
+        ["size +-1 css px, identifiable lines (>=90%)", _a(si, "size_ok")],
+        ["tracking +-0.01 em, identifiable lines (>=80%)", _a(ti, "track_ok")],
+        ["  size, all lines", _a(d, "size_ok")],
+        ["  tracking, all lines", _a(d, "track_ok")],
+        ["seed coverage +-15% (>=99.5%)", cov],
         ["family top-1 (grouped)", float(d.fam_top1.mean())],
+        ["  retrieval-only top-1 (same lines)", float(d.ret_top1.mean())],
+        ["family top-1, <= 6 chars", float(short.fam_top1.mean())],
+        ["  retrieval-only top-1, <= 6 chars", float(short.ret_top1.mean())],
+        [
+            "answer from outside retrieval top-10",
+            float(d.outside_top10.fillna(False).astype(bool).mean()),
+        ],
+        ["OCR exact-line accuracy", float(ocr_ok.mean())],
         ["answered", float(ok.mean())],
-        ["outside retrieval top-10", float(d.outside_top10.fillna(False).astype(bool).mean())],
-        ["latency p50 s (≤3)", float(d.latency_s.quantile(0.5))],
+        ["latency p50 s (<=3)", float(d.latency_s.quantile(0.5))],
         ["latency p95 s", float(d.latency_s.quantile(0.95))],
+        [
+            "adaptive K=20 lines (share) / p50 s with K=20 / K=10",
+            f"{(d.k == 20).mean():.3f} / {d[d.k == 20].latency_s.median():.2f} / {d[d.k == 10].latency_s.median():.2f}",
+        ],
     ]
+    unid = [
+        ["tracking-unidentifiable lines", int((~d.track_ident).sum()), _a(d[~d.track_ident], "track_ok"),
+         float(d[~d.track_ident].track_err_px.median()) if (~d.track_ident).any() else float("nan")],
+        ["size-unidentifiable lines", int((~d.size_ident).sum()), _a(d[~d.size_ident], "size_ok"),
+         float(d[~d.size_ident].size_err_px.median()) if (~d.size_ident).any() else float("nan")],
+    ]  # fmt: skip
     lines.append(tabulate(rows, headers=["metric", "value"], floatfmt=".4f", tablefmt="github"))
+    lines += [
+        "",
+        tabulate(
+            unid,
+            headers=["unidentifiable", "n", "accuracy", "median error px"],
+            floatfmt=".3f",
+            tablefmt="github",
+        ),
+    ]
     by = []
     for col in ("len_bucket", "dpr", "hinting", "font_category"):
         for k, g in d.groupby(col, observed=True):
@@ -221,15 +258,23 @@ def main(
     out: Path = Path("data/results/m4"),
     workers: int = 8,
     device: str = "cpu",
+    sets: list[str] | None = None,
+    name: str = "",
 ) -> None:
+    from bench.m4_diag import apply_overrides
+    from typetrace.config import default_config
+
     labels, root = load_labels(suite)
     stride = stride or max(1, len(labels) // n)
     sub = labels.iloc[::stride].head(n).reset_index(drop=True)
-    engine = Engine(workers=workers, device=device)
+    engine = Engine(
+        config=apply_overrides(default_config(), sets or []), workers=workers, device=device
+    )
     rows = run_rows(engine, sub, root, out)
     out.mkdir(parents=True, exist_ok=True)
     d = score(sub, rows, engine)
-    d.to_parquet(out / f"{suite}-n{n}.parquet")
+    tag = name or f"{suite}-n{n}"
+    d.to_parquet(out / f"{tag}.parquet")
     text = summarize(d, suite)
-    (out / f"{suite}-n{n}.md").write_text(text)
+    (out / f"{tag}.md").write_text(text)
     print(text)
