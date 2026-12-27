@@ -13,6 +13,7 @@ from bench.generators.synth import (
     contrast,
     generate,
     glyph_extents_em,
+    probe_height_px,
     random_color_pair,
     sample_params,
 )
@@ -111,6 +112,7 @@ def test_generate_small_suite_with_chromium(font_dir: Path, tmp_path: Path) -> N
         "bbox_x0",
         "baseline_px",
         "xheight_px_gt",
+        "xheight_design_px",
     ):
         assert col in df.columns
     row = df.iloc[0]
@@ -119,3 +121,11 @@ def test_generate_small_suite_with_chromium(font_dir: Path, tmp_path: Path) -> N
     assert (df.bbox_x1 > df.bbox_x0).all() and (df.baseline_px > df.bbox_y0).all()
     again = generate("synth-tune", font_dir, tmp_path / "again", n=12)
     assert again.drop(columns=["image"]).equals(df.drop(columns=["image"]))  # deterministic
+
+
+@pytest.mark.parametrize(("top", "bottom"), [(10.0, 30.0), (10.25, 29.6), (7.8, 41.35)])
+def test_probe_height_recovers_fractional_flat_edges(top: float, bottom: float) -> None:
+    cov = np.zeros((60, 40), np.float32)
+    for r in range(60):  # exact area coverage of rows by [top, bottom)
+        cov[r, 10:30] = max(0.0, min(r + 1, bottom) - max(r, top))
+    assert probe_height_px(cov) == pytest.approx(bottom - top, abs=0.02)

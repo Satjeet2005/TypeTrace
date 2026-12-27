@@ -42,3 +42,17 @@ Measured with `typetrace dev parity --experiments` (200 samples, seed 1234, 5 fi
 - **Open (owner):** how to gate x-height across hinting profiles (pooled 89.45% vs `none` 97.06%); see `docs/reports/M2.md`. The merge/tag of M2 does not mean this decision is made.
 - **CLAUDE.md edits this session (reason):** OCR stack row and M2 row record the owner's decisions and the gate result; size-seed formula corrected by measurement.
 - **Bug found by tests:** hOCR line bbox regex `bboxes?` matched `bboxe`; fixed to `bbox(?:es)?` (character boxes were unaffected).
+
+## 2026-12-27 — M2 review decisions (owner)
+- **x-height ground truth = Chromium probe.** For every sample, render "x" alone with identical font, size, weight, opsz, DPR and `--font-render-hinting` flag and take its ink height (sub-pixel, from its row-maximum profile; code independent of the line-metric estimator). Design metric from outlines is kept as `xheight_design_px`. Reason: `slight` hinting snaps x-height to the pixel grid (probe vs design differs by up to about 1 px), so the design value is not the truth for those pixels. Probe vs design: `none` median 0.1% apart, `slight` 0.7%.
+- **Gate = pooled (`none` + `slight`) at ±0.5 px, >= 95% of measurable lines.** Re-run result: 93.22% pooled (`none` 96.69%, `slight` 85.71%): NOT met. Tolerance not loosened; branch `fix/m2-xheight-labels` not merged and `m2-done` not re-tagged.
+- **Lines with no `x v w y`:** stay "unmeasurable" with cap-height fallback. No round-letter estimates in M2.
+- **Size seed (replaces the x-height-based one, M4):** per-candidate ink-height ratio at a 100 px reference render (median per-glyph heights, whole-line fallback); outline x-height seed kept as secondary and as a sanity check (warn at > 8% disagreement). Reason: works without x-height letters and absorbs overshoot.
+- **Case ambiguity (M4):** strings of <= 6 chars with case-twins (`c o s v w x z`) or `0/O`, `1/l/I` get case/character variants added to the OCR hypotheses; the fit chooses by residual D.
+- **Tesseract setup documented** in `README.md`; `TESSERACT_CMD` added to `.env.example` as optional.
+- **CLAUDE.md edits (reason):** size-seed formula, case-ambiguity note, M2 row with the re-run numbers.
+
+## 2026-12-27 — M2 gate redefined (owner-approved change under invariant 8)
+- Decision: M2 x-height gate becomes (1) `none` ±0.5 px ≥ 95% (96.69%), (2) pooled ±1 px ≥ 95% (98.49%), (3) OCR ≥ 98% (99.50%). `slight`-only and `synth-hinted` reported, not gated. Option (a) (estimator rework) declined.
+- Reason: x-height is only a secondary seed/sanity check now (primary seed: ink-height ratio); 14 of 27 misses are within 0.03 px of the tolerance.
+- M4 carry-forward: seed-coverage check (true size within ±15% of size0 on ≥ 99.5% of synth-tune lines; widen bounds only for low-confidence lines if it fails); Lora at DPR 3 and ≤ 16 px logged as known weak spot.
