@@ -104,6 +104,25 @@ class MetricsConfig(_Section):
     round_overshoot_rel: float
 
 
+class IndexConfig(_Section):
+    """Retrieval settings: line normalisation, DINOv2 input geometry, FAISS HNSW parameters."""
+
+    model_dir: str
+    adapter: str
+    line_height_px: int
+    pad_rows_px: int
+    max_width_px: int
+    margin_rel: float
+    index_font_size_px: float
+    weight_step: int
+    hnsw_m: int
+    hnsw_ef_construction: int
+    hnsw_ef_search: int
+    search_k: int
+    top_families: int
+    batch_size: int
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -115,6 +134,7 @@ class Config(_Section):
     ingest: IngestConfig
     ocr: OcrConfig
     metrics: MetricsConfig
+    index: IndexConfig
 
 
 def load_config(path: Path | None = None) -> Config:

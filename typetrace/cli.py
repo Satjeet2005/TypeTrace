@@ -17,7 +17,46 @@ app.add_typer(dev_app, name="dev")
 bench_app = typer.Typer(help="Benchmark suites and gates.", no_args_is_help=True)
 app.add_typer(bench_app, name="bench")
 
+index_app = typer.Typer(help="Font index (M3).", no_args_is_help=True)
+app.add_typer(index_app, name="index")
+
 _REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _progress(n: int, total: int) -> None:
+    if n % 100 == 0 or n == total:
+        typer.echo(f"  {n}/{total}", err=True)
+
+
+@index_app.command("build")
+def index_build(
+    fonts: Annotated[Path, typer.Option(help="Corpus fonts directory.")] = _REPO_ROOT
+    / "data"
+    / "fonts",
+    out: Annotated[Path, typer.Option(help="Index output directory.")] = _REPO_ROOT
+    / "data"
+    / "index",
+    limit: Annotated[int | None, typer.Option(help="Only the first N families (debug).")] = None,
+) -> None:
+    """Render index strings for every instance of the indexed families, embed, build HNSW."""
+    import logging
+
+    from typetrace.index.build import build_index_data
+    from typetrace.index.corpus import enumerate_instances, load_corpus_config
+    from typetrace.index.embed import DinoEmbedder
+    from typetrace.output.index_store import write_index
+
+    logging.basicConfig(level=logging.WARNING)
+    indexed, _ = load_corpus_config()
+    items = enumerate_instances(fonts, indexed[:limit] if limit else indexed)
+    typer.echo(f"{len(items)} instances from {len({i.slug for i, _ in items})} families")
+    data = build_index_data(
+        items,
+        DinoEmbedder(),
+        progress=_progress,
+    )
+    write_index(data, out)
+    typer.echo(f"index: {len(data.instances)} instances, {len(data.embeddings)} vectors -> {out}")
 
 
 @app.command()
@@ -86,6 +125,22 @@ def bench_m2(
     from bench.m2_eval import run_m2
 
     run_m2(suite, report_dir, worst_dir)
+
+
+@bench_app.command("m3")
+def bench_m3(
+    suite: Annotated[str, typer.Option(help="Suite to query.")] = "synth-tune",
+    index: Annotated[Path, typer.Option(help="Index directory.")] = _REPO_ROOT / "data" / "index",
+    report_dir: Annotated[Path, typer.Option(help="Where to write tables.")] = _REPO_ROOT
+    / "data"
+    / "m3",
+) -> None:
+    """M3 gate evaluation: family Recall@1/5/10 of the retrieval index."""
+    _bench_path()
+    from bench.m3_eval import run_m3
+
+    df = run_m3(suite, index, report_dir)
+    typer.echo(f"Recall@10 = {(df['rank'] <= 10).mean():.4f}; see {report_dir}")
 
 
 @dev_app.command("metrics")
