@@ -80,6 +80,24 @@ def random_color_pair(rng: random.Random) -> tuple[tuple[int, int, int], tuple[i
     return (0, 0, 0), (255, 255, 255)
 
 
+def probe_height_px(cov: np.ndarray) -> float:  # type: ignore[type-arg]
+    """Vertical ink extent (device px, sub-pixel) of an isolated flat-topped, flat-bottomed
+    glyph such as ``x``, from its row-maximum coverage profile ``(H, W) float32``.
+
+    Each edge is the first/last row above 2% coverage, refined by that row's partial coverage
+    relative to the adjacent plateau (an edge cutting a row at fraction c has coverage c).
+    Independent of the line-metric code: it only ever sees a single isolated glyph.
+    """
+    rm = cov.max(axis=1)
+    idx = np.nonzero(rm > 0.02)[0]
+    i0, i1 = int(idx[0]), int(idx[-1])
+    top_plateau = max(float(rm[i0 : i0 + 3].max()), 1e-6)
+    bot_plateau = max(float(rm[max(i1 - 2, 0) : i1 + 1].max()), 1e-6)
+    top = i0 + 1.0 - min(float(rm[i0]) / top_plateau, 1.0)
+    bottom = i1 + min(float(rm[i1]) / bot_plateau, 1.0)
+    return bottom - top
+
+
 _GLYPH_CACHE: dict[tuple[str, int, float], dict[str, float]] = {}
 
 
@@ -199,6 +217,9 @@ def generate(
                 shot = chrome.render_image(
                     f, s.text, s.size_css, s.weight, s.tracking_em * s.size_css, s.dpr, s.fg, s.bg
                 )
+                probe = chrome.render_image(f, "x", s.size_css, s.weight, 0.0, s.dpr)
+                probe_cov = 1.0 - probe.image.astype(np.float32).mean(axis=2) / 255.0
+                x_probe = probe_height_px(probe_cov)  # Chromium truth, same flags, device px
                 img, base = shot.image, shot.baseline_px
                 x0, y0, x1, y1 = shot.ink_bbox
                 sx = sy = 1.0
@@ -248,9 +269,13 @@ def generate(
                     "bbox_x1": x1,
                     "bbox_y1": y1,
                     "baseline_px": base,
-                    # Ground truth = real outline extents at this instance, device px
-                    # (x top = flat x-height, H top = cap height, l top, p bottom):
-                    "xheight_px_gt": ext_em["x"] * size_dev,
+                    # x-height ground truth: height of an isolated "x" rendered by Chromium
+                    # with identical font/size/weight/opsz/DPR/hinting flag (device px of the
+                    # final image). Includes hinting effects.
+                    "xheight_px_gt": x_probe * sy,
+                    # Design metric from the real outline at this instance (diagnostics only):
+                    "xheight_design_px": ext_em["x"] * size_dev,
+                    # Outline extents at this instance, device px (cap/ascender/descender):
                     "capheight_px_gt": ext_em["H"] * size_dev,
                     "ascender_px_gt": ext_em["l"] * size_dev,
                     "descender_px_gt": -ext_em["p"] * size_dev,
