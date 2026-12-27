@@ -1,0 +1,114 @@
+"""Verdict labels and disambiguating characters."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+from numpy.typing import NDArray
+
+from typetrace.config import Config, default_config
+from typetrace.errors import RenderError
+from typetrace.fonts import FontInfo
+from typetrace.models import RenderParams, VerdictLabel
+from typetrace.render import render
+
+CHARSET = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789&@%$"
+
+
+@dataclass(frozen=True)
+class Ranked:
+    """A fitted candidate for ranking: file, family slug, equivalence group, best D."""
+
+    path: str
+    slug: str
+    group: str
+    d: float
+
+
+@dataclass(frozen=True)
+class Decision:
+    """Verdict label with the rivals that could not be separated from the best candidate."""
+
+    label: VerdictLabel
+    rivals: list[Ranked] = field(default_factory=list)
+    reason: str = ""
+
+
+def decide(ranked: list[Ranked], integer_win: bool, config: Config | None = None) -> Decision:
+    """Label the best of ``ranked`` (sorted by D, best first).
+
+    * ``unknown``: best D above ``approximate_max_d`` (the font is probably not in the corpus).
+    * ``equivalent_set``: another *design* (different equivalence group) is within
+      ``equivalent_delta`` of the best D, or the best design has several member families
+      (identical Latin outlines): the data cannot choose.
+    * ``match``: best D at most ``match_max_d`` and no rival; otherwise ``approximate``.
+    * ``integer_win`` (hinted integer advances) caps the label at ``approximate``.
+    """
+    vc = (config or default_config()).verdict
+    if not ranked:
+        return Decision("unknown", reason="no candidate could be fitted")
+    best = ranked[0]
+    if best.d > vc.approximate_max_d:
+        return Decision("unknown", [], f"best D {best.d:.3f} above {vc.approximate_max_d}")
+    rivals = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
+    label: VerdictLabel
+    if rivals:
+        label, reason = (
+            "equivalent_set",
+            f"{len(rivals)} other design(s) within {vc.equivalent_delta}",
+        )
+    elif best.d <= vc.match_max_d:
+        label, reason = "match", ""
+    else:
+        label, reason = "approximate", f"best D {best.d:.3f} above match threshold {vc.match_max_d}"
+    if integer_win and label in ("match", "equivalent_set"):
+        label, reason = "approximate", "capped: hinted integer advances won"
+    return Decision(label, rivals, reason)
+
+
+def disambiguating_chars(
+    font_a: FontInfo,
+    params_a: RenderParams,
+    font_b: FontInfo,
+    params_b: RenderParams,
+    n: int | None = None,
+    config: Config | None = None,
+) -> list[str]:
+    """The ``n`` characters whose renders differ most between two fitted candidates.
+
+    Each character is rendered with the fitted size/weight of its own candidate and compared on
+    a common canvas aligned on the baseline and the left edge (normalised L1).
+    """
+    cfg = config or default_config()
+    n = n or cfg.verdict.n_disambiguating_chars
+    scored: list[tuple[float, str]] = []
+    size = params_a.size_px
+    for ch in CHARSET:
+        try:
+            ra = render(ch, font_a, params_a.model_copy(update={"size_px": size}), cfg)
+            rb = render(ch, font_b, params_b.model_copy(update={"size_px": size}), cfg)
+        except RenderError:
+            continue
+        scored.append(
+            (_glyph_distance(ra.coverage, ra.baseline_px, rb.coverage, rb.baseline_px), ch)
+        )
+    scored.sort(key=lambda t: (-t[0], t[1]))
+    return [c for _, c in scored[:n]]
+
+
+def _glyph_distance(
+    a: NDArray[np.float32],
+    base_a: float,
+    b: NDArray[np.float32],
+    base_b: float,
+) -> float:
+    up = int(max(base_a, base_b)) + 1
+    down = int(max(a.shape[0] - base_a, b.shape[0] - base_b)) + 1
+    w = max(a.shape[1], b.shape[1])
+    ca = np.zeros((up + down, w), np.float32)
+    cb = np.zeros_like(ca)
+    for src, base, dst in ((a, base_a, ca), (b, base_b, cb)):
+        y0 = up - round(base)
+        dst[y0 : y0 + src.shape[0], : src.shape[1]] = src[: dst.shape[0] - y0]
+    return float(np.abs(ca - cb).sum() / max(ca.sum() + cb.sum(), 1e-6))

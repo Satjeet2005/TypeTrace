@@ -62,10 +62,37 @@ def index_build(
 
 
 @app.command()
-def analyze(image: Path) -> None:
-    """Analyse an image (implemented in M4)."""
-    typer.echo(f"analyze is not implemented until M4 (got {image}).", err=True)
-    raise typer.Exit(code=2)
+def analyze(
+    image: Path,
+    bbox: Annotated[str | None, typer.Option(help="x0,y0,x1,y1 (image px).")] = None,
+    text: Annotated[str | None, typer.Option(help="Known text (skips OCR).")] = None,
+    dpr: Annotated[float | None, typer.Option(help="Device pixel ratio, if known.")] = None,
+    out: Annotated[Path | None, typer.Option(help="Write overlay/heatmap/trace here.")] = None,
+    workers: Annotated[int | None, typer.Option(help="Process pool size (0 = in-process).")] = None,
+) -> None:
+    """Analyse one text line in an image: font, weight, size, tracking and CSS (JSON on stdout)."""
+    from typetrace.models import AnalyzeRequest, BBox
+    from typetrace.pipeline import Engine
+
+    box = (
+        BBox(**dict(zip(("x0", "y0", "x1", "y1"), (int(v) for v in bbox.split(",")), strict=True)))
+        if bbox
+        else None
+    )
+    engine = Engine(workers=workers)
+    try:
+        res = engine.analyze(
+            AnalyzeRequest(
+                image_path=str(image),
+                bbox_px=box,
+                text=text,
+                dpr=dpr,
+                out_dir=str(out) if out else None,
+            )
+        ).result
+    finally:
+        engine.close()
+    typer.echo(res.model_dump_json(indent=2))
 
 
 @dev_app.command()

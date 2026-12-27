@@ -1,0 +1,177 @@
+"""Seeds: size from the ink-height ratio (per candidate), outline x-height check, tracking."""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from fontTools.pens.boundsPen import BoundsPen
+from fontTools.ttLib import TTFont
+from numpy.typing import NDArray
+
+from typetrace.config import Config, default_config
+from typetrace.fonts import FontInfo
+from typetrace.models import LineMetrics, RenderParams
+from typetrace.render import RenderResult, render
+from typetrace.text.metrics import _edge, glyph_components
+
+log = logging.getLogger(__name__)
+
+Cov = NDArray[np.float32]
+
+
+@dataclass(frozen=True)
+class ObsFacts:
+    """Facts about the observed line used by every candidate's seed (device px)."""
+
+    ink_h: float
+    ink_w: float
+    glyphs: tuple[tuple[int, str, float], ...]  # (text index, char, observed ink height)
+    x_height: float | None
+    n_clusters: int
+
+
+def observed_facts(
+    cov: Cov, text: str, metrics: LineMetrics, config: Config | None = None
+) -> ObsFacts:
+    """Whole-line ink size and per-glyph heights of the matched glyphs of ``cov``."""
+    glyphs = tuple(
+        (i, ch, float(c.bottom - c.top)) for i, ch, c in glyph_components(cov, text, config)
+    )
+    return ObsFacts(
+        ink_h=metrics.ink_y1_px - metrics.ink_y0_px,
+        ink_w=metrics.ink_x1_px - metrics.ink_x0_px,
+        glyphs=glyphs,
+        x_height=metrics.x_height_px,
+        n_clusters=max(len(text.replace(" ", "")), 1),
+    )
+
+
+def ink_extent(cov: Cov) -> tuple[float, float, float, float]:
+    """Sub-pixel ``(x0, x1, y0, y1)`` of the ink using the same edge rule as the metrics."""
+    col, row = cov.max(axis=0), cov.max(axis=1)
+    return _edge(col, True), _edge(col, False), _edge(row, True), _edge(row, False)
+
+
+def glyph_height(ren: RenderResult, index: int, ch: str) -> float | None:
+    """Rendered ink height of the glyph for ``text[index]`` (device px), or ``None``."""
+    boxes = [b for b in ren.glyphs if b.cluster == index]
+    if len(boxes) != 1 or boxes[0].char != ch:
+        return None
+    b = boxes[0]
+    xa, xb = max(int(b.x0), 0), min(int(b.x1) + 1, ren.coverage.shape[1])
+    if xb <= xa:
+        return None
+    row = ren.coverage[:, xa:xb].max(axis=1)
+    if float(row.max()) <= 0.3:
+        return None
+    h = float(_edge(row, False) - _edge(row, True))  # same sub-pixel rule as the observation
+    return h if h > 0 else None
+
+
+@dataclass(frozen=True)
+class SizeSeed:
+    """Per-candidate size seed and companions at one weight."""
+
+    size_px: float
+    tracking_px: float
+    method: str  # "glyph_median" | "line"
+    ref_ink_w: float  # rendered ink width at the reference size, zero tracking
+    x_seed_px: float | None
+    warning: str | None
+
+
+@lru_cache(maxsize=512)
+def outline_height_em(path: str, ch: str, weight: float | None, opsz: float | None) -> float | None:
+    """Height of the ``ch`` outline (em) at the given variable location, or ``None``."""
+    font = TTFont(path, lazy=True)
+    loc: dict[str, float] = {}
+    if "fvar" in font:
+        for a in font["fvar"].axes:
+            v = a.defaultValue
+            if a.axisTag == "wght" and weight is not None:
+                v = weight
+            if a.axisTag == "opsz" and opsz is not None:
+                v = opsz
+            loc[a.axisTag] = min(max(float(v), a.minValue), a.maxValue)
+    gs = font.getGlyphSet(location=loc) if loc else font.getGlyphSet()
+    name = (font.getBestCmap() or {}).get(ord(ch))
+    if name is None:
+        return None
+    pen = BoundsPen(gs)  # type: ignore[no-untyped-call]
+    gs[name].draw(pen)
+    if pen.bounds is None:
+        return None
+    return float(pen.bounds[3]) / float(font["head"].unitsPerEm)  # type: ignore[attr-defined]
+
+
+def size_seed(
+    font: FontInfo,
+    text: str,
+    facts: ObsFacts,
+    weight: float | None,
+    dpr: float,
+    config: Config | None = None,
+) -> tuple[SizeSeed, int]:
+    """Ink-height-ratio size seed for ``font`` at ``weight``; returns ``(seed, renders_used)``.
+
+    Reference render at ``ref_size_px`` (hinting none, ``opsz = size / dpr``). The ratio is the
+    median of per-glyph observed/rendered heights over matched glyphs, falling back to the
+    whole-line ink height. If the font has an ``opsz`` axis and ``opsz(size0)`` differs from the
+    reference, the reference is re-rendered once at ``size0``.
+    """
+    cfg = config or default_config()
+    sc = cfg.search
+    ref = sc.ref_size_px
+    renders = 1
+    ren = render(text, font, RenderParams(size_px=ref, weight=weight, dpr=dpr), cfg)
+
+    def ratio(r: RenderResult, at: float) -> tuple[float, str, float]:
+        _, _, ry0, ry1 = ink_extent(r.coverage)
+        rx0, rx1, _, _ = ink_extent(r.coverage)
+        line_h = ry1 - ry0
+        vals = []
+        for i, ch, oh in facts.glyphs:
+            rh = glyph_height(r, i, ch)
+            if rh is not None and rh >= 0.3 * line_h and oh > 0:
+                vals.append(oh / rh)
+        if len(vals) >= 3:
+            return at * float(np.median(vals)), "glyph_median", rx1 - rx0
+        return at * facts.ink_h / max(line_h, 1e-6), "line", rx1 - rx0
+
+    size0, method, ref_w = ratio(ren, ref)
+    ref_at = ref
+    ax = font.axis("opsz")
+    if ax is not None:
+        lo, hi = ax.min, ax.max
+        if abs(min(max(size0 / dpr, lo), hi) - min(max(ref / dpr, lo), hi)) > 0.5:
+            renders += 1
+            ren = render(text, font, RenderParams(size_px=size0, weight=weight, dpr=dpr), cfg)
+            ref_at = size0
+            size0, method, ref_w = ratio(ren, size0)
+    n = max(facts.n_clusters - 1, 1)
+    ink_w_at_size0 = ref_w * size0 / ref_at
+    tracking = (facts.ink_w - ink_w_at_size0) / n
+    x_seed = None
+    warn = None
+    if facts.x_height:
+        opsz = min(max(size0 / dpr, ax.min), ax.max) if ax else None
+        xe = outline_height_em(str(font.path), "x", weight, opsz)
+        if xe:
+            x_seed = facts.x_height / xe
+            if abs(x_seed - size0) / size0 > sc.seed_warn_rel:
+                warn = f"size seeds disagree: ink-height {size0:.1f} px vs x-height {x_seed:.1f} px"
+    return SizeSeed(size0, tracking, method, ink_w_at_size0, x_seed, warn), renders
+
+
+def clamp_tracking_px(tracking_px: float, size_px: float, config: Config | None = None) -> float:
+    """Clamp tracking to the hard bounds ``[min_em, max_em] * size_px``."""
+    fc = (config or default_config()).fit
+    return float(min(max(tracking_px, fc.tracking_min_em * size_px), fc.tracking_max_em * size_px))
+
+
+def font_file_key(font: FontInfo) -> str:
+    return str(Path(font.path))

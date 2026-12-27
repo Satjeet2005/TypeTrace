@@ -18,14 +18,14 @@ tracking_max_em = 0.20
 weight_grid_step = 50
 max_renders_per_candidate = 400
 powell_top_k = 3
-lambda_l1 = 1.0              # PLACEHOLDER (tuned on synth-tune only)
+lambda_l1 = 1.0              # tuned on synth-tune only (bench/tune_fit.py)
 lambda_chamfer = 1.0         # PLACEHOLDER
 lambda_ssim = 1.0            # PLACEHOLDER
 
 [verdict]
-match_max_d = 0.05           # PLACEHOLDER
-equivalent_delta = 0.01      # PLACEHOLDER
-approximate_max_d = 0.15     # PLACEHOLDER
+match_max_d = 0.15           # PLACEHOLDER until bench/tune_verdict.py
+equivalent_delta = 0.02      # PLACEHOLDER
+approximate_max_d = 0.40     # PLACEHOLDER
 n_disambiguating_chars = 5
 
 [licenses]
@@ -80,3 +80,27 @@ hnsw_ef_search = 128
 search_k = 300               # vectors fetched before aggregating to families
 top_families = 10
 batch_size = 32
+
+[objective]
+chamfer_clip_px = 3.0        # per-edge-pixel distance clip; D term = mean(clipped)/clip, in [0, 1]
+edge_threshold = 0.25        # gradient magnitude (coverage/px) counted as an edge
+ssim_sigma = 1.5
+
+[search]
+screen_top_n = 12            # (file, weight) pairs that get the 5-point size line search
+size_line_steps = [-0.04, -0.02, 0.0, 0.02, 0.04]
+refine_top_k = 3             # candidates refined with grid + Powell
+powell_maxfev = 90
+weight_coarse_step = 100
+weight_fine_step = 50
+workers = 8                  # process pool size (candidate files are fitted concurrently)
+seed_warn_rel = 0.08         # warn when ink-height and x-height seeds disagree by more than this
+ref_size_px = 100.0          # reference render size for the ink-height seed
+
+[shortlist]
+k_default = 10
+k_wide = 20
+small_size_css = 16.0
+ui_prior = ["inter", "roboto", "opensans", "manrope", "poppins", "lato", "montserrat", "nunito", "worksans", "dmsans", "ibmplexsans", "sourcesans3"]
+variants_max_chars = 6
+variants_max = 10

@@ -308,3 +308,30 @@ def measure_line(cov: Cov, text: str | None, config: Config | None = None) -> Li
         ink_y1_px=float(ink_y1),
         size_reference=ref,
     )
+
+
+def glyph_components(
+    cov: Cov, text: str, config: Config | None = None
+) -> list[tuple[int, str, Component]]:
+    """Reliably matched single-component glyphs: ``(text_index, char, component)``.
+
+    Uses the same threshold search and DP alignment as :func:`measure_line`; characters that
+    are merged, split, multi-part (``i``, ``j``, ...) or unmatched are dropped.
+    """
+    mc = (config or default_config()).metrics
+    if not text or not any(not c.isspace() for c in text):
+        return []
+    best: tuple[int, list[tuple[str, list[Component]]]] | None = None
+    for thr in mc.component_thresholds:
+        mp, cost = map_components(text, components(cov, thr))
+        if best is None or cost < best[0]:
+            best = (cost, mp)
+        if cost == 0:
+            break
+    assert best is not None
+    idx = [i for i, c in enumerate(text) if not c.isspace()]
+    return [
+        (idx[k], ch, comps[0])
+        for k, (ch, comps) in enumerate(best[1])
+        if len(comps) == 1 and expected_parts(ch) == 1
+    ]

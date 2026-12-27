@@ -124,6 +124,39 @@ class IndexConfig(_Section):
     batch_size: int
 
 
+class ObjectiveConfig(_Section):
+    """Objective D terms."""
+
+    chamfer_clip_px: float
+    edge_threshold: float
+    ssim_sigma: float
+
+
+class SearchConfig(_Section):
+    """Search strategy and budgets."""
+
+    screen_top_n: int
+    size_line_steps: tuple[float, ...]
+    refine_top_k: int
+    powell_maxfev: int
+    weight_coarse_step: int
+    weight_fine_step: int
+    workers: int
+    seed_warn_rel: float
+    ref_size_px: float
+
+
+class ShortlistConfig(_Section):
+    """Adaptive shortlist and hypotheses."""
+
+    k_default: int
+    k_wide: int
+    small_size_css: float
+    ui_prior: tuple[str, ...]
+    variants_max_chars: int
+    variants_max: int
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -136,6 +169,9 @@ class Config(_Section):
     ocr: OcrConfig
     metrics: MetricsConfig
     index: IndexConfig
+    objective: ObjectiveConfig
+    search: SearchConfig
+    shortlist: ShortlistConfig
 
 
 def load_config(path: Path | None = None) -> Config:

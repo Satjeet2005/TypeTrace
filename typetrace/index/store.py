@@ -69,6 +69,13 @@ class FontIndex:
             self._by_group.setdefault(inst.group, []).append(i)
             self.group_of[inst.slug] = inst.group
 
+    def instances_of(self, slug: str) -> list[FontInstance]:
+        """All instances of one family (empty for unknown slugs)."""
+        g = self.group_of.get(slug)
+        if g is None:
+            return []
+        return [self.instances[i] for i in self._by_group[g] if self.instances[i].slug == slug]
+
     def check_embedder(self, adapter_sha256: str) -> None:
         """Raise unless the index was built with the embedder that now queries it."""
         if self.meta.get("adapter_sha256", "") != adapter_sha256:

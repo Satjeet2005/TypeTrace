@@ -51,3 +51,7 @@ class IndexError_(TypeTraceError):
 
 class ModelError(TypeTraceError):
     """The embedding model weights are missing or could not be loaded."""
+
+
+class FitError(TypeTraceError):
+    """The optimiser could not evaluate or fit a candidate (e.g. empty observation)."""
