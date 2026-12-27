@@ -82,3 +82,4 @@ Measured with `typetrace dev parity --experiments` (200 samples, seed 1234, 5 fi
 - **Root cause of the 18 s index-build exit:** projection output required grad (`.numpy()` error) hidden by a log filter; fixed with `detach()` and a test.
 - **Alignment deviation (M4):** sub-pixel alignment uses an intensity-centroid shift plus a second render with the pen offset set to the residual, not phase correlation. Phase correlation was measured on synthetic shifts and was wrong by up to 0.5 px (sometimes the wrong sign) on thin glyph images.
 - **M4 search options kept configurable:** adaptive K and the common-UI prior stay on; `search.halving` / `search.piecewise` (off by default) are measured in the M4 diagnostic pass.
+- CLAUDE.md M3 row: v4 numbers and freeze (see M3 follow-ups entry above).
