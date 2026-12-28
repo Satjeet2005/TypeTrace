@@ -47,7 +47,9 @@ export function Compare() {
   const [err, setErr] = useState<Error | null>(null);
   const [result, setResult] = useState<CompareResponse | null>(null);
   const [inspect, setInspect] = useState<RegionResult | null>(null);
-  useEffect(() => () => { design && URL.revokeObjectURL(design.url); build && URL.revokeObjectURL(build.url); }, [design, build]);
+  // revoke each object URL only when its own pick is replaced or the page unmounts (a shared effect revoked the first pick when the second arrived)
+  useEffect(() => () => { if (design) URL.revokeObjectURL(design.url); }, [design]);
+  useEffect(() => () => { if (build) URL.revokeObjectURL(build.url); }, [build]);
 
   const pick = (set: (p: Pick) => void) => async (f: File) => {
     if (!TYPES.includes(f.type)) return setErr(new Error("Use a PNG, JPEG or WebP screenshot."));

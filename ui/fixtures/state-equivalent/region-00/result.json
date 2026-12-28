@@ -32,6 +32,14 @@
   "members": [
    "Anek Latin",
    "Anek Tamil"
+  ],
+  "member_font_ids": [
+   "AnekLatin[wdth,wght].ttf",
+   "AnekTamil[wdth,wght].ttf"
+  ],
+  "member_licenses": [
+   "OFL-1.1",
+   "OFL-1.1"
   ]
  },
  "candidates": [
@@ -60,6 +68,14 @@
    "members": [
     "Anek Latin",
     "Anek Tamil"
+   ],
+   "member_font_ids": [
+    "AnekLatin[wdth,wght].ttf",
+    "AnekTamil[wdth,wght].ttf"
+   ],
+   "member_licenses": [
+    "OFL-1.1",
+    "OFL-1.1"
    ]
   },
   {
@@ -87,6 +103,14 @@
    "members": [
     "Anek Latin",
     "Anek Tamil"
+   ],
+   "member_font_ids": [
+    "AnekLatin[wdth,wght].ttf",
+    "AnekTamil[wdth,wght].ttf"
+   ],
+   "member_licenses": [
+    "OFL-1.1",
+    "OFL-1.1"
    ]
   },
   {
@@ -111,7 +135,9 @@
    "in_equivalent_set": false,
    "group": "sofiasans",
    "canonical_family": "Sofia Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Matangi[wght].ttf",
@@ -135,7 +161,9 @@
    "in_equivalent_set": false,
    "group": "matangi",
    "canonical_family": "Matangi",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -159,7 +187,9 @@
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -171,12 +201,12 @@
  ],
  "css": [
   {
-   "font_family": "Anek Latin",
+   "font_family": "Anek Latin, Anek Tamil",
    "font_size_px": 35.97,
    "font_weight": 399.0,
    "letter_spacing_em": 0.0,
    "line_height_px": null,
-   "css": "font-family: \"Anek Latin\";\nfont-size: 35.97px;\nfont-weight: 399;\nletter-spacing: 0.000em;"
+   "css": "font-family: \"Anek Latin\", \"Anek Tamil\";\nfont-size: 35.97px;\nfont-weight: 399;\nletter-spacing: 0.000em;"
   }
  ],
  "evidence": {
@@ -396,14 +426,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 15.5,
-  "ocr": 102.2,
-  "metrics": 6.9,
-  "retrieval": 41.6,
-  "screen": 6668.6,
-  "refine": 4222.1,
-  "verdict_css": 42.3,
-  "total": 11138.4
+  "preprocess": 17.7,
+  "ocr": 134.4,
+  "metrics": 8.4,
+  "retrieval": 112.5,
+  "screen": 6698.1,
+  "refine": 4053.0,
+  "verdict_css": 40.7,
+  "total": 11116.8
  },
  "size_css_range": [
   35.523,

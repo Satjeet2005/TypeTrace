@@ -72,6 +72,9 @@ export function Analyse() {
     return () => { alive = false; source.current?.close(); };
   }, [body, attempt, nav, qc]);
 
+  const lineIdx = Math.min(events.filter((e) => e.type === "region").length, (body?.regions.length ?? 1) - 1);
+  const bb = body?.regions[lineIdx]?.bbox_px;
+  const cropFor = bb && session.imageUrl && session.detect ? { url: session.imageUrl, bbox: bb, imgW: session.detect.width_px, imgH: session.detect.height_px } : null;
   if (!body) return <Navigate to="/upload" replace />;
   if (offline) return <SystemFrame stamp="× ENGINE OFFLINE"><EngineOffline /></SystemFrame>;
   return (
@@ -91,6 +94,7 @@ export function Analyse() {
         set({ background: { id: runId.current, name: session.file?.name ?? "screenshot", body, status: "running" } });
         nav("/upload");
       }}
+      crop={cropFor}
       onRetry={() => setAttempt((a) => a + 1)}
       onBack={() => nav("/regions")}
     />

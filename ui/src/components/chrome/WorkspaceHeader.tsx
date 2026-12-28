@@ -22,7 +22,7 @@ export function WorkspaceHeader({ stamp, back, children, readOnly = false, resul
       </div>
       <nav aria-label="Primary" className="relative z-10 flex h-full shrink-0 items-center gap-5 text-[13px] font-medium">
         {(readOnly ? ([[resultTo ?? "/upload", "Result", !inCompare], ["/compare", "Compare", inCompare]] as const) : ([["/upload", "Analyse", !inCompare && !inDev], ["/compare", "Compare", inCompare], ["/developers", "Developers", inDev]] as const)).map(([to, label, on]) => (
-          <Link key={to} to={to} aria-current={on ? "page" : undefined} className={`relative h-full items-center ${to === "/developers" ? "hidden sm:flex" : "flex"} ${on ? "text-ink" : "text-ink-3 hover:text-ink"}`}>
+          <Link key={to} to={to} aria-current={on ? "page" : undefined} className={`relative h-full items-center ${to === "/developers" || (children && !readOnly) ? "hidden sm:flex" : "flex"} ${on ? "text-ink" : "text-ink-3 hover:text-ink"}`}>
             {label}
             {on && <span className="absolute inset-x-0 bottom-0 h-[1.5px] bg-ink" />}
           </Link>

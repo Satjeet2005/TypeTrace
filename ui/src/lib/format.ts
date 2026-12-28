@@ -43,7 +43,7 @@ export function weightName(w: number): string {
 
 export interface CssValues {
   family: string;
-  /** font-family stack: the canonical family name only (members of a group are listed on expand). */
+  /** font-family stack: the canonical family, or every member family for an equivalent set. */
   stack: string[];
   sizePx: number;
   /** CSS font-weight: the exact axis value snapped to the nearest 100 (MISSING_SCREENS B). */
@@ -69,7 +69,8 @@ export function cssValues(r: RegionResult, dpr: number, useAlternative = false, 
   const css = r.css[0];
   if (!best || !css) return null;
   const sizeDevice = picked || useAlternative ? best.params.size_px : (r.size_px ?? best.params.size_px);
-  const stack = [displayName(best)];
+  // an equivalent set is written as one stack of its identical-outline member families (engine css[].font_family)
+  const stack = !picked && !useAlternative && r.verdict === "equivalent_set" && best.members.length > 1 ? best.members : [displayName(best)];
   const exact = picked || useAlternative ? (best.params.weight ?? css.font_weight) : css.font_weight;
   return {
     family: displayName(best),
