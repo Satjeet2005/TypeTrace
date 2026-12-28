@@ -19,13 +19,15 @@ interface Props {
   onRegionChange?: (i: number) => void;
   onEditText?: (region: number) => void;
   onCompare?: (region: number, rank: number) => void;
+  /** font_id of the candidate the user chose on the proof sheet, per region index. */
+  picks?: Record<number, string>;
   /** Re-run the analysis at another DPR (needed when the matched font has an optical-size axis). */
   onRefit?: (dpr: number) => Promise<void> | void;
   backTo?: { to: string; label: string };
 }
 
 /** The Result screen for an analysis: every value on it comes from ``response`` (the API contract). */
-export function ResultView({ response, region: controlled, onRegionChange, onEditText, onCompare, onRefit, backTo }: Props) {
+export function ResultView({ response, region: controlled, onRegionChange, onEditText, onCompare, onRefit, backTo, picks }: Props) {
   const [inner, setInner] = useState(0);
   const idx = Math.min(controlled ?? inner, response.regions.length - 1);
   const r = response.regions[idx];
@@ -49,6 +51,7 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  const pick = r ? r.candidates.find((c) => c.font_id === picks?.[idx]) : undefined;
   const dpr = r ? (dprChoice[idx] ?? baseDpr(r)) : 1;
   const mode: Mode = r && (r.verdict === "approximate" || r.verdict === "unknown") ? "Difference" : "Slider";
   const copyAll = useMemo(
@@ -82,7 +85,7 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
             {refitting && <p role="status" data-testid="refitting" className="font-mono-tab text-[11px] uppercase tracking-[0.08em] text-ink-3">Re-fitting at the new DPR…</p>}
             <VerdictHeader result={r} onOpenCompare={() => onCompare?.(idx, 1)} alternativeChosen={alt} onChooseAlternative={() => setAlt((a) => !a)} />
             <WarningsArea result={r} dpr={dpr} onDpr={changeDpr} onEditText={onEditText && (() => onEditText(idx))} />
-            <CodeCard result={r} dpr={dpr} useAlternative={alt && r.verdict === "unknown"} copyKey={copyKey} />
+            <CodeCard result={r} dpr={dpr} useAlternative={alt && r.verdict === "unknown"} copyKey={copyKey} pick={pick} />
           </div>
           <div className="space-y-3.5 p-4 pt-0 max-lg:order-4">
             <section className="border-t border-hairline pt-1">

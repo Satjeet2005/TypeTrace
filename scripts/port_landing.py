@@ -116,12 +116,7 @@ m = rep(m, "npx -y @typetrace/mcp-server", "claude mcp add typetrace -- typetrac
 m = rep(m, "Claude Code &amp; Cursor</code>", "typetrace mcp (stdio)</code>")
 # nav: there is no benchmark yet; the item points at the CLI/MCP strip
 m = rep(m, "              Benchmark\n", "              CLI &amp; MCP\n")
-# footer: the "Proof sheet" link returns with the candidate compare screen (item 3a)
-m = rep(
-    m,
-    '          <a href="#compare-candidates" data-nav="compare-candidates" class="hover:text-[#111317] transition-colors">Proof sheet</a>\n',
-    "",
-)
+# footer: the "Proof sheet" link stays; scroll.ts routes data-nav=compare-candidates to the real proof sheet
 # the toast element is hosted by the app, not the landing markup
 m = re.sub(r"\n\s*<!-- =+\n\s*6\. ACCESSIBLE TOAST.*?-->\s*", "\n", m, flags=re.S)
 m = re.sub(r"\n\s*<!-- =+\n\s*7\. SCROLL-DRIVEN.*?-->\s*", "\n", m, flags=re.S)

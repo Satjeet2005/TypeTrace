@@ -569,7 +569,7 @@ export function mountScene(root: HTMLElement, params: SceneParams, hooks: SceneH
   });
 
   // Navigation: elements carrying data-nav go to routes; the strip link scrolls.
-  const routes: Record<string, string> = { upload: "/upload", compare: "/compare" };
+  const routes: Record<string, string> = { upload: "/upload", compare: "/compare", "compare-candidates": "/compare-candidates" };
   const onNav = (e: Event) => {
     const el = (e.target as Element).closest<HTMLElement>("[data-nav]");
     if (!el || !root.contains(el)) return;

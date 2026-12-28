@@ -13,9 +13,11 @@ export interface Session {
   prior: Prior;
   /** The request the Analyse route runs (built by Upload or Region select). */
   body: AnalyzeBody | null;
+  /** Candidate the user chose on the proof sheet, by `${analysisId}:${region}` -> font_id (client-side only). */
+  picks: Record<string, string>;
 }
 
-const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null };
+const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null, picks: {} };
 
 const Ctx = createContext<{ session: Session; set: (s: Partial<Session>) => void }>({ session: EMPTY, set: () => {} });
 export const useSession = () => useContext(Ctx);

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import type { RegionResult } from "../../api/types";
+import type { Candidate, RegionResult } from "../../api/types";
 import { cssValues, snippet, type SnippetFormat } from "../../lib/format";
 import { useToast } from "../chrome/Toast";
 
@@ -20,10 +20,10 @@ function Line({ text, fmt }: { text: string; fmt: SnippetFormat }) {
 }
 
 /** CSS / rem / Tailwind / JSON tabs + Copy. Values are derived from engine fields (size_px / dpr). */
-export function CodeCard({ result, dpr, useAlternative, copyKey }: { result: RegionResult; dpr: number; useAlternative?: boolean; copyKey?: number }) {
+export function CodeCard({ result, dpr, useAlternative, copyKey, pick }: { result: RegionResult; dpr: number; useAlternative?: boolean; copyKey?: number; pick?: Candidate | null }) {
   const [fmt, setFmt] = useState<SnippetFormat>("CSS");
   const toast = useToast();
-  const v = cssValues(result, dpr, useAlternative);
+  const v = cssValues(result, dpr, useAlternative, pick);
   const text = useMemo(() => (v ? snippet(result, v, fmt) : ""), [result, v, fmt]);
   const copy = () => {
     void navigator.clipboard?.writeText(text);
@@ -44,6 +44,9 @@ export function CodeCard({ result, dpr, useAlternative, copyKey }: { result: Reg
         </div>
         <button type="button" onClick={copy} title="Copy snippet (C)" className="pill-glossy rounded-full px-3.5 py-1 text-[11.5px] font-semibold tracking-[-0.01em]">Copy</button>
       </div>
+      {pick && pick.font_id !== result.best?.font_id && (
+        <p data-testid="user-selected" className="font-mono-tab border-b border-hairline bg-white px-3 py-1.5 text-[11px] text-ink-2">User-selected: {pick.canonical_family || pick.family} (engine best: {result.best?.canonical_family || result.best?.family})</p>
+      )}
       <pre className="font-mono-tab m-0 select-text overflow-x-auto p-3 text-[12px] leading-[1.6]" data-testid="code-output">
         {text.split("\n").map((l, i) => <Line key={i} text={l} fmt={fmt} />)}
       </pre>

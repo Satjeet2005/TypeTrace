@@ -63,20 +63,21 @@ export function baseDpr(r: RegionResult): number {
  * CSS values for ``dpr``, derived from engine values only: ``font-size = size_px / dpr``
  * (the engine's fitted device-pixel size); weight, spacing and family are the engine's own.
  */
-export function cssValues(r: RegionResult, dpr: number, useAlternative = false): CssValues | null {
-  const best: Candidate | null | undefined = useAlternative ? alternative(r) : r.best;
+export function cssValues(r: RegionResult, dpr: number, useAlternative = false, pick?: Candidate | null): CssValues | null {
+  const picked = pick && pick.font_id !== r.best?.font_id ? pick : null;
+  const best: Candidate | null | undefined = picked ?? (useAlternative ? alternative(r) : r.best);
   const css = r.css[0];
   if (!best || !css) return null;
-  const sizeDevice = useAlternative ? best.params.size_px : (r.size_px ?? best.params.size_px);
+  const sizeDevice = picked || useAlternative ? best.params.size_px : (r.size_px ?? best.params.size_px);
   const stack = [displayName(best)];
-  const exact = useAlternative ? (best.params.weight ?? css.font_weight) : css.font_weight;
+  const exact = picked || useAlternative ? (best.params.weight ?? css.font_weight) : css.font_weight;
   return {
     family: displayName(best),
     stack,
     sizePx: sizeDevice / dpr,
     weight: snapWeight(exact),
     weightExact: Math.round(exact),
-    letterSpacingEm: useAlternative ? best.params.tracking_px / sizeDevice : css.letter_spacing_em,
+    letterSpacingEm: picked || useAlternative ? best.params.tracking_px / sizeDevice : css.letter_spacing_em,
     dpr,
   };
 }

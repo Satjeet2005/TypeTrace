@@ -11,7 +11,7 @@ for proto in sorted(d.glob("*-proto.png")):
     if not react.exists():
         continue
     a, b = Image.open(proto).convert("RGB"), Image.open(react).convert("RGB")
-    out = Image.new("RGB", (a.width + b.width + 12, a.height + 22), "#111317")
+    out = Image.new("RGB", (a.width + b.width + 12, max(a.height, b.height) + 22), "#111317")
     out.paste(a, (0, 22))
     out.paste(b, (a.width + 12, 22))
     dr = ImageDraw.Draw(out)

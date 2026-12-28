@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeTrace — Mobile Result (Read-Only) · Specimen Lab</title>
+
+  <!-- Pairing C (Editorial Twist): Switzer, Instrument Serif, Commit Mono (+ IBM Plex Mono) & Specimen Fonts -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/700.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Manrope:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM TOKENS (DESIGN.md v4 — Strictly White / Light Theme)
+       ========================================================================= */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-panel: #FAFAFA;
+      --bg-bench: #F7F8FA;
+      --bg-canvas: #EBEEF2;
+      --border-hairline: #E4E6EB;
+      --border-subtle: #F0F1F4;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0062E6;
+      --evidence-reconstruct: #0066FF;
+      --verdict-match: #0E9F6E;
+      --warning-amber: #B45309;
+      --sky-wash: rgba(46, 164, 255, 0.08);
+
+      /* Syntax Highlighting (Swiss Light) */
+      --syn-prop: #0052CC;
+      --syn-val: #111317;
+      --syn-str: #0E7C56;
+      --syn-punct: #8A919E;
+
+      /* Kobayakawa Glossy Beveled Pill (Primary CTA ONLY) */
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #E6F1FF 100%);
+      --pill-text: #004EC2;
+      --pill-border: rgba(255, 255, 255, 0.96);
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.14),
+        0 3px 10px rgba(0, 62, 168, 0.16);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.2),
+        0 5px 16px rgba(0, 62, 168, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .font-mono-tab {
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* Desktop preview bench background (hidden on actual mobile < 768px) */
+    @media (min-width: 768px) {
+      .desktop-bench {
+        background-color: var(--bg-bench);
+        background-image:
+          linear-gradient(to right, rgba(17, 19, 23, 0.032) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(17, 19, 23, 0.032) 1px, transparent 1px);
+        background-size: 16px 16px;
+      }
+    }
+
+    /* 8px Subpixel Drafting Grid for Slider Evidence Canvas */
+    .subpixel-grid {
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.055) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+
+    /* Flat Swiss Hairline Tabs */
+    .hairline-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 140ms ease-out;
+      cursor: pointer;
+    }
+    .hairline-tab:hover { color: var(--ink-primary); }
+    .hairline-tab.is-active { color: var(--ink-primary); }
+    .hairline-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+    }
+
+    /* Kobayakawa Glossy Beveled Pill */
+    .pill-glossy {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .pill-glossy:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+    .pill-glossy:active {
+      transform: scale(0.985);
+    }
+
+    /* Frosted Glass Slider Handle */
+    .slider-handle {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid #0066FF;
+      box-shadow: 0 4px 14px rgba(0, 98, 230, 0.24);
+    }
+
+    /* Unified Dot-Free Toast */
+    .toast-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast-hidden { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col bg-white text-[#111317]">
+
+  <!-- =========================================================================
+       DESKTOP-ONLY PREVIEW BAR (Lets you inspect Mobile Result vs Compare Gate)
+       ========================================================================= -->
+  <nav
+    aria-label="Mobile screen preview controls"
+    class="hidden md:flex sticky top-0 z-40 h-9 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-4 items-center justify-between gap-4"
+  >
+    <div class="flex items-center divide-x divide-[#F0F1F4] h-full" role="tablist">
+      <button type="button" role="tab" data-mobile-view="match" class="hairline-tab h-full is-active">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#111317] bg-[#111317] text-white">01</span>
+        <span>Result · Match</span>
+      </button>
+      <button type="button" role="tab" data-mobile-view="set" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">02</span>
+        <span>Result · Equivalent set</span>
+      </button>
+      <button type="button" role="tab" data-mobile-view="compare" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">03</span>
+        <span>Compare Gate (&lt; 768 px)</span>
+      </button>
+    </div>
+
+    <span class="font-mono-tab text-[10px] uppercase tracking-[0.06em] text-[#8A919E]">
+      MOBILE READ-ONLY · 390 PX VIEWPORT
+    </span>
+  </nav>
+
+  <!-- =========================================================================
+       RESPONSIVE STAGE (Full-bleed on <768px; centered 390px frame on desktop)
+       ========================================================================= -->
+  <div class="desktop-bench flex-1 w-full flex justify-center md:py-8 md:px-4">
+    <!-- Mobile Viewport Container -->
+    <div
+      class="relative w-full md:w-[390px] md:min-h-[780px] bg-white md:border md:border-[#CBD0D8] md:shadow-[0_24px_60px_rgba(17,19,23,0.08)] flex flex-col overflow-x-hidden"
+    >
+      <!-- =====================================================================
+           COMPONENT 1: COMPACT MOBILE HEADER (48px)
+           ===================================================================== -->
+      <header class="relative sticky top-0 z-30 h-12 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-4 flex items-center justify-between overflow-hidden">
+        <div
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0"
+          style="background: linear-gradient(90deg, var(--sky-wash) 0%, transparent 38%, transparent 62%, var(--sky-wash) 100%);"
+        ></div>
+
+        <div class="relative z-10 flex items-center gap-2.5">
+          <span class="font-semibold tracking-[-0.03em] text-[15px] text-[#111317]">TypeTrace</span>
+          <span class="h-3 w-px bg-[#E4E6EB]"></span>
+          <span class="font-mono-tab text-[10px] uppercase tracking-[0.06em] text-[#8A919E]">READ-ONLY</span>
+        </div>
+
+        <nav aria-label="Mobile navigation" class="relative z-10 flex items-center gap-4 h-full text-[12.5px] font-medium">
+          <button id="mobNavResult" type="button" class="relative h-full flex items-center text-[#111317] cursor-pointer">
+            Result
+            <span id="mobNavResultLine" class="absolute bottom-0 inset-x-0 h-[1.5px] bg-[#111317]"></span>
+          </button>
+          <button id="mobNavCompare" type="button" class="relative h-full flex items-center text-[#5C626E] cursor-pointer">
+            Compare
+            <span id="mobNavCompareLine" class="hidden absolute bottom-0 inset-x-0 h-[1.5px] bg-[#111317]"></span>
+          </button>
+        </nav>
+      </header>
+
+      <!-- =====================================================================
+           VIEW A: MOBILE READ-ONLY RESULT (Exact Section H Component Order)
+           1. Specimen Header & Verdict -> 2. Warnings -> 3. Code Card ->
+           4. Full-Width Swipe Slider Canvas -> 5. Parameters -> 6. Candidates
+           ===================================================================== -->
+      <main id="mobileResultView" class="flex-1 flex flex-col pb-10">
+
+        <!-- 1. SPECIMEN HEADER & VERDICT -->
+        <section id="mobVerdictMount" class="px-4 pt-4 pb-3" aria-label="Specimen verdict"></section>
+
+        <!-- 2. FLUSH HAIRLINE WARNINGS (with native 1× / 2× / 3× DPR control) -->
+        <section id="mobWarningsMount" class="px-4" aria-label="Measurement warnings"></section>
+
+        <!-- 3. CODE CARD WITH PRIMARY ".pill-glossy" COPY -->
+        <section class="px-4 pt-3.5 pb-4" aria-label="Generated code">
+          <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden">
+            <div class="flex items-center justify-between px-2.5 py-2 border-b border-[#E4E6EB] bg-white">
+              <div class="flex items-center gap-1" role="tablist" aria-label="Code format">
+                <button type="button" data-fmt="CSS" role="tab" class="fmt-tab px-2 py-1 rounded-[3px] font-mono-tab text-[11px] font-medium cursor-pointer">CSS</button>
+                <button type="button" data-fmt="rem" role="tab" class="fmt-tab px-2 py-1 rounded-[3px] font-mono-tab text-[11px] font-medium cursor-pointer">rem</button>
+                <button type="button" data-fmt="Tailwind" role="tab" class="fmt-tab px-2 py-1 rounded-[3px] font-mono-tab text-[11px] font-medium cursor-pointer">Tailwind</button>
+                <button type="button" data-fmt="JSON" role="tab" class="fmt-tab px-2 py-1 rounded-[3px] font-mono-tab text-[11px] font-medium cursor-pointer">JSON</button>
+              </div>
+              <button
+                id="mobCopyBtn"
+                type="button"
+                class="pill-glossy px-4 py-1.5 rounded-full text-[12px] font-semibold tracking-[-0.01em] cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="m-0 p-3.5 font-mono-tab text-[12px] leading-[1.6] overflow-x-auto select-text"><code id="mobCodeOutput"></code></pre>
+          </div>
+        </section>
+
+        <!-- 4. FULL-WIDTH TOUCH-SWIPE EVIDENCE CANVAS (Slider Mode ONLY — No microscope / overlay / draw) -->
+        <section aria-label="Before and after comparison" class="border-y border-[#E4E6EB]">
+          <div class="px-4 py-2 bg-[#FAFAFA] border-b border-[#E4E6EB] flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#5C626E]">
+            <span>EVIDENCE / SLIDER</span>
+            <span class="text-[#8A919E]">SWIPE TO COMPARE</span>
+          </div>
+
+          <div
+            id="mobSliderStage"
+            class="subpixel-grid relative w-full h-[184px] flex items-center justify-center overflow-hidden touch-none select-none"
+          >
+            <!-- Dashed Cap-Height & Baseline Guides -->
+            <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 h-[38px] border-y border-dashed border-black/[0.10]"></div>
+
+            <!-- Specimen Text Stack (Original Ink vs Cobalt Reconstruction) -->
+            <div
+              id="mobSpecimenText"
+              class="relative text-[32px] leading-none font-semibold tracking-[-0.029em] whitespace-nowrap px-4"
+              style="font-family: 'Inter', sans-serif;"
+            >
+              <div id="mobOrigText" class="text-[#111317]">Ideas into reality.</div>
+              <div
+                id="mobReconText"
+                aria-hidden="true"
+                class="pointer-events-none absolute inset-0 px-4 text-[#0066FF]"
+                style="clip-path: inset(0 0 0 52%);"
+              >Ideas into reality.</div>
+            </div>
+
+            <!-- Tactile Swipe Divider with 44px Touch Target -->
+            <div
+              id="mobSliderDivider"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-y-0 z-10 w-[1.5px] bg-[#0066FF]"
+              style="left: 52%;"
+            >
+              <div class="slider-handle absolute top-1/2 -translate-x-1/2 -translate-y-1/2 h-9 w-9 rounded-full flex items-center justify-center font-mono-tab text-[12px] text-[#0066FF]">
+                ↔
+              </div>
+            </div>
+
+            <!-- Full-Stage Accessible Range Slider for Touch + Keyboard -->
+            <input
+              id="mobSliderInput"
+              type="range"
+              min="0"
+              max="100"
+              value="52"
+              aria-label="Swipe to compare original screenshot and reconstruction"
+              class="absolute inset-0 z-20 w-full h-full opacity-0 cursor-ew-resize"
+            />
+
+            <!-- Corner Stamps -->
+            <span class="pointer-events-none absolute bottom-2.5 left-3 font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">
+              ORIGINAL
+            </span>
+            <span id="mobReconStamp" class="pointer-events-none absolute bottom-2.5 right-3 font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#0066FF]">
+              INTER 600
+            </span>
+          </div>
+        </section>
+
+        <!-- 5. PARAMETERS (Uncertainty Ranges, Variable Axis, Zero Confidence Bars) -->
+        <section id="mobParamsMount" class="px-4 pt-4" aria-label="Measured parameters"></section>
+
+        <!-- 6. CANDIDATES (Read-Only Ranked Hairline Plate) -->
+        <section id="mobCandidatesMount" class="px-4 pt-4" aria-label="Ranked candidates"></section>
+      </main>
+
+      <!-- =====================================================================
+           VIEW B: MOBILE COMPARE GATE ("Open on a larger screen to compare screenshots")
+           ===================================================================== -->
+      <main id="mobileCompareGate" class="hidden flex-1 subpixel-grid p-5 items-center justify-center">
+        <div class="relative w-full bg-white border border-[#CBD0D8] p-6 shadow-[0_14px_36px_rgba(17,19,23,0.06)]">
+          <!-- Architectural Corner Crop Marks -->
+          <span aria-hidden="true" class="pointer-events-none absolute -top-2 -left-2 w-3 h-3 border-t-[1.5px] border-l-[1.5px] border-[#111317]/35"></span>
+          <span aria-hidden="true" class="pointer-events-none absolute -top-2 -right-2 w-3 h-3 border-t-[1.5px] border-r-[1.5px] border-[#111317]/35"></span>
+          <span aria-hidden="true" class="pointer-events-none absolute -bottom-2 -left-2 w-3 h-3 border-b-[1.5px] border-l-[1.5px] border-[#111317]/35"></span>
+          <span aria-hidden="true" class="pointer-events-none absolute -bottom-2 -right-2 w-3 h-3 border-b-[1.5px] border-r-[1.5px] border-[#111317]/35"></span>
+
+          <div class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+            COMPARE MODE / DESKTOP ONLY
+          </div>
+
+          <h1 class="mt-2 text-[22px] leading-[1.15] font-semibold tracking-[-0.025em] text-[#111317]">
+            Open on a <em class="font-editorial italic font-normal text-[1.16em]">larger</em> screen to compare screenshots.
+          </h1>
+
+          <p class="mt-2 text-[13px] leading-[1.5] text-[#5C626E]">
+            Synchronized side-by-side plates, region pairing, and ranked diff tables require a tablet or desktop viewport (≥ 768 px).
+          </p>
+
+          <div class="mt-5 pt-4 border-t border-[#E4E6EB] flex items-center justify-between">
+            <button
+              id="backToMobResultBtn"
+              type="button"
+              class="font-mono-tab text-[12px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              ← Back to Result
+            </button>
+            <button
+              id="copyShareLinkBtn"
+              type="button"
+              class="font-mono-tab text-[11.5px] text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Copy link
+            </button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       UNIFIED DOT-FREE ACCESSIBLE TOAST
+       ========================================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-hidden fixed bottom-5 left-1/2 z-50 px-4 py-2 rounded-[6px] border border-[#262C36] bg-[#111317] text-white text-[12.5px] font-medium shadow-lg transition-all duration-150 whitespace-nowrap"
+  >
+    <span id="toastText">CSS copied to clipboard</span>
+  </div>
+
+  <!-- =========================================================================
+       INTERACTIVE LOGIC
+       ========================================================================= -->
+  <script>
+    const SCENARIOS = {
+      match: {
+        verdict: 'match',
+        text: 'Ideas into reality.',
+        family: 'Inter',
+        cssFamily: "'Inter', sans-serif",
+        weightName: 'SemiBold',
+        weight: 600,
+        variableAxis: 612,
+        license: 'OFL',
+        score: 0.031,
+        margin: 0.018,
+        physicalPx: 96, // 48px @ 2x
+        sizeTolerance: '±0.5',
+        trackingEm: -0.029,
+        trackingRange: '−0.034 to −0.024',
+        candidates: [
+          { family: 'Inter', license: 'OFL', score: 0.031 },
+          { family: 'Manrope', license: 'OFL', score: 0.049 },
+          { family: 'Plus Jakarta Sans', license: 'OFL', score: 0.064 }
+        ]
+      },
+      set: {
+        verdict: 'equivalent_set',
+        text: 'SPECIMEN 2.4',
+        family: 'Inter',
+        cssFamily: "'Inter', sans-serif",
+        weightName: 'Medium',
+        weight: 500,
+        variableAxis: null,
+        license: 'OFL',
+        score: 0.028,
+        spread: 0.004,
+        physicalPx: 24, // 12px @ 2x
+        sizeRangeUnresolvable: '11–13 px',
+        trackingEm: 0.050,
+        trackingRange: '+0.042 to +0.058',
+        equivalentSet: [
+          { family: 'Inter', cssFamily: "'Inter', sans-serif", license: 'OFL', score: 0.028 },
+          { family: 'Plus Jakarta Sans', cssFamily: "'Plus Jakarta Sans', sans-serif", license: 'OFL', score: 0.030 },
+          { family: 'Manrope', cssFamily: "'Manrope', sans-serif", license: 'OFL', score: 0.032 }
+        ],
+        candidates: [
+          { family: 'Inter', license: 'OFL', score: 0.028, tied: true },
+          { family: 'Plus Jakarta Sans', license: 'OFL', score: 0.030, tied: true },
+          { family: 'Manrope', license: 'OFL', score: 0.032, tied: true }
+        ]
+      }
+    };
+
+    const state = {
+      view: 'match', // 'match' | 'set' | 'compare'
+      format: 'CSS',
+      dpr: 2,
+      dprUserSet: false,
+      split: 52
+    };
+
+    // DOM References
+    const mobileResultView = document.getElementById('mobileResultView');
+    const mobileCompareGate = document.getElementById('mobileCompareGate');
+    const mobNavResult = document.getElementById('mobNavResult');
+    const mobNavCompare = document.getElementById('mobNavCompare');
+    const mobNavResultLine = document.getElementById('mobNavResultLine');
+    const mobNavCompareLine = document.getElementById('mobNavCompareLine');
+
+    const mobVerdictMount = document.getElementById('mobVerdictMount');
+    const mobWarningsMount = document.getElementById('mobWarningsMount');
+    const mobCodeOutput = document.getElementById('mobCodeOutput');
+    const mobCopyBtn = document.getElementById('mobCopyBtn');
+    const mobOrigText = document.getElementById('mobOrigText');
+    const mobReconText = document.getElementById('mobReconText');
+    const mobSpecimenText = document.getElementById('mobSpecimenText');
+    const mobReconStamp = document.getElementById('mobReconStamp');
+    const mobSliderDivider = document.getElementById('mobSliderDivider');
+    const mobSliderInput = document.getElementById('mobSliderInput');
+    const mobParamsMount = document.getElementById('mobParamsMount');
+    const mobCandidatesMount = document.getElementById('mobCandidatesMount');
+
+    // Toast & Clipboard
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('toast-hidden');
+      toast.classList.add('toast-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-visible');
+        toast.classList.add('toast-hidden');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    function getScenario() {
+      return state.view === 'set' ? SCENARIOS.set : SCENARIOS.match;
+    }
+
+    function formatTrackingUI(val) {
+      const abs = Math.abs(val).toFixed(3);
+      if (val < -0.0005) return `−${abs} em`;
+      if (val > 0.0005) return `+${abs} em`;
+      return '0.000 em';
+    }
+
+    function getRawSnippet() {
+      const s = getScenario();
+      const px = Math.round(s.physicalPx / state.dpr);
+      const rem = (px / 16).toFixed(px % 16 === 0 ? 0 : 2);
+      const stack =
+        s.verdict === 'equivalent_set'
+          ? s.equivalentSet.map((f) => `'${f.family}'`).join(', ') + ', sans-serif'
+          : `'${s.family}', sans-serif`;
+
+      if (state.format === 'CSS') {
+        return `font-family: ${stack};\nfont-weight: ${s.weight};\nfont-size: ${px}px;\nletter-spacing: ${s.trackingEm.toFixed(3)}em;`;
+      }
+      if (state.format === 'rem') {
+        return `font-family: ${stack};\nfont-weight: ${s.weight};\nfont-size: ${rem}rem;\nletter-spacing: ${s.trackingEm.toFixed(3)}em;`;
+      }
+      if (state.format === 'Tailwind') {
+        const w = s.weight >= 600 ? 'font-semibold' : 'font-medium';
+        return `font-['${s.family}'] ${w} text-[${px}px] tracking-[${s.trackingEm.toFixed(3)}em]`;
+      }
+      return JSON.stringify(
+        {
+          verdict: s.verdict,
+          fontFamily: s.verdict === 'equivalent_set' ? s.equivalentSet.map((f) => f.family) : s.family,
+          fontWeight: s.weight,
+          fontSizePx: px,
+          letterSpacingEm: s.trackingEm,
+          dpr: state.dpr
+        },
+        null,
+        2
+      );
+    }
+
+    function renderCode() {
+      const s = getScenario();
+      const px = Math.round(s.physicalPx / state.dpr);
+      const rem = (px / 16).toFixed(px % 16 === 0 ? 0 : 2);
+      const p = (t) => `<span style="color:var(--syn-prop)">${t}</span>`;
+      const v = (t) => `<span style="color:var(--syn-val)">${t}</span>`;
+      const str = (t) => `<span style="color:var(--syn-str)">${t}</span>`;
+      const u = (t) => `<span style="color:var(--syn-punct)">${t}</span>`;
+      const famHtml =
+        s.verdict === 'equivalent_set'
+          ? s.equivalentSet.map((f) => str(`'${f.family}'`)).join(u(', ')) + u(', sans-serif;')
+          : `${str(`'${s.family}'`)}${u(', sans-serif;')}`;
+      const tr = s.trackingEm < 0 ? `−${Math.abs(s.trackingEm).toFixed(3)}em` : `${s.trackingEm.toFixed(3)}em`;
+
+      if (state.format === 'CSS') {
+        mobCodeOutput.innerHTML =
+          `${p('font-family')}${u(': ')}${famHtml}\n` +
+          `${p('font-weight')}${u(': ')}${v(s.weight)}${u(';')}\n` +
+          `${p('font-size')}${u(': ')}${v(px + 'px')}${u(';')}\n` +
+          `${p('letter-spacing')}${u(': ')}${v(tr)}${u(';')}`;
+      } else if (state.format === 'rem') {
+        mobCodeOutput.innerHTML =
+          `${p('font-family')}${u(': ')}${famHtml}\n` +
+          `${p('font-weight')}${u(': ')}${v(s.weight)}${u(';')}\n` +
+          `${p('font-size')}${u(': ')}${v(rem + 'rem')}${u(';')}\n` +
+          `${p('letter-spacing')}${u(': ')}${v(tr)}${u(';')}`;
+      } else if (state.format === 'Tailwind') {
+        const w = s.weight >= 600 ? 'font-semibold' : 'font-medium';
+        mobCodeOutput.innerHTML =
+          `${str(`font-['${s.family}']`)} ${p(w)}\n` +
+          `${p(`text-[${px}px]`)} ${p(`tracking-[${s.trackingEm.toFixed(3)}em]`)}`;
+      } else {
+        mobCodeOutput.textContent = getRawSnippet();
+      }
+    }
+
+    function renderMobile() {
+      const isCompare = state.view === 'compare';
+
+      // Desktop preview tabs
+      document.querySelectorAll('[data-mobile-view]').forEach((btn) => {
+        const active = btn.dataset.mobileView === state.view;
+        btn.classList.toggle('is-active', active);
+        const badge = btn.querySelector('span:first-child');
+        if (badge) {
+          badge.className = active
+            ? 'font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#111317] bg-[#111317] text-white'
+            : 'font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]';
+        }
+      });
+
+      // Mobile header active tab
+      mobNavResult.classList.toggle('text-[#111317]', !isCompare);
+      mobNavResult.classList.toggle('text-[#5C626E]', isCompare);
+      mobNavResultLine.classList.toggle('hidden', isCompare);
+      mobNavCompare.classList.toggle('text-[#111317]', isCompare);
+      mobNavCompare.classList.toggle('text-[#5C626E]', !isCompare);
+      mobNavCompareLine.classList.toggle('hidden', !isCompare);
+
+      mobileResultView.classList.toggle('hidden', isCompare);
+      mobileResultView.classList.toggle('flex', !isCompare);
+      mobileCompareGate.classList.toggle('hidden', !isCompare);
+      mobileCompareGate.classList.toggle('flex', isCompare);
+
+      if (isCompare) return;
+
+      const s = getScenario();
+      const cssPx = Math.round(s.physicalPx / state.dpr);
+
+      // 1. Specimen Header & Verdict
+      if (s.verdict === 'match') {
+        mobVerdictMount.innerHTML = `
+          <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+            <span>SPECIMEN MATCH</span>
+            <span class="px-1.5 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">${s.license}</span>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between gap-2">
+            <h1 class="text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#111317]" style="font-family:${s.cssFamily};">
+              ${s.family}
+            </h1>
+            <span class="font-mono-tab text-[12px] text-[#5C626E]">
+              ${s.weightName} <strong class="font-semibold text-[#111317]">${s.weight}</strong>
+            </span>
+          </div>
+          <div class="mt-2.5 grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+            <div class="py-2 pr-2">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]"><span class="text-[#0E9F6E] mr-1">✓</span>Match</div>
+            </div>
+            <div class="py-2 px-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Residual</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">${s.score.toFixed(3)}</div>
+            </div>
+            <div class="py-2 pl-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Margin</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#0E9F6E]">+${s.margin.toFixed(3)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        mobVerdictMount.innerHTML = `
+          <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+            <span>EQUIVALENT SET</span>
+            <span class="text-[#0062E6] font-semibold">${s.equivalentSet.length} TIED</span>
+          </div>
+          <h1 class="mt-1 text-[24px] leading-none font-semibold tracking-[-0.025em] text-[#111317]">
+            Equivalent <em class="font-editorial italic font-normal text-[1.18em]">set</em>
+          </h1>
+          <div class="mt-2.5 border-t border-[#E4E6EB] divide-y divide-[#F0F1F4]">
+            ${s.equivalentSet
+              .map(
+                (f) => `
+                  <div class="py-1.5 flex items-baseline justify-between gap-2">
+                    <div class="flex items-baseline gap-2 min-w-0">
+                      <span class="text-[17px] font-semibold text-[#111317] truncate" style="font-family:${f.cssFamily};">${f.family}</span>
+                      <span class="font-mono-tab text-[9px] px-1 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#8A919E]">${f.license}</span>
+                    </div>
+                    <span class="font-mono-tab text-[11.5px] text-[#5C626E]">${f.score.toFixed(3)}</span>
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+          <div class="grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+            <div class="py-2 pr-2">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]"><span class="text-[#0062E6] mr-1">=</span>Equivalent</div>
+            </div>
+            <div class="py-2 px-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Spread</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">${s.spread.toFixed(3)}</div>
+            </div>
+            <div class="py-2 pl-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Fonts</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">${s.equivalentSet.length}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Flush Hairline Warnings (DPR + optional Size range warning)
+      const dprLabel = state.dprUserSet ? `DPR set to ${state.dpr}×` : `DPR assumed ${state.dpr}×`;
+      mobWarningsMount.innerHTML = `
+        <div class="border-b border-[#E4E6EB] divide-y divide-[#F0F1F4]">
+          <div class="py-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[12px] font-semibold text-[#111317]">
+                <span class="font-mono-tab text-[#B45309] mr-1.5">§</span>${dprLabel}
+              </div>
+              <div class="text-[11.5px] text-[#5C626E] pl-4">Sizes depend on pixel density.</div>
+            </div>
+            <div class="shrink-0 flex items-center p-0.5 rounded-[4px] border border-[#CBD0D8] bg-[#FAFAFA]" role="group" aria-label="Device pixel ratio">
+              ${[1, 2, 3]
+                .map(
+                  (v) => `
+                    <button
+                      type="button"
+                      data-dpr="${v}"
+                      class="dpr-btn font-mono-tab text-[11px] px-2.5 py-1 rounded-[3px] cursor-pointer"
+                      style="background-color:${state.dpr === v ? '#111317' : 'transparent'}; color:${state.dpr === v ? '#FFFFFF' : '#5C626E'};"
+                    >${v}×</button>
+                  `
+                )
+                .join('')}
+            </div>
+          </div>
+          ${
+            s.sizeRangeUnresolvable
+              ? `
+                <div class="py-2">
+                  <div class="text-[12px] font-semibold text-[#111317]">
+                    <span class="font-mono-tab text-[#B45309] mr-1.5">§</span>Size range only
+                  </div>
+                  <div class="text-[11.5px] text-[#5C626E] pl-4">The text is too small to measure size exactly.</div>
+                </div>
+              `
+              : ''
+          }
+        </div>
+      `;
+
+      mobWarningsMount.querySelectorAll('.dpr-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dpr = Number(btn.dataset.dpr);
+          state.dprUserSet = true;
+          renderMobile();
+          showToast(`DPR set to ${state.dpr}×`);
+        });
+      });
+
+      // 3. Format Tabs & Code
+      document.querySelectorAll('.fmt-tab').forEach((t) => {
+        const active = t.dataset.fmt === state.format;
+        t.style.backgroundColor = active ? '#111317' : 'transparent';
+        t.style.color = active ? '#FFFFFF' : '#5C626E';
+      });
+      renderCode();
+
+      // 4. Evidence Slider Canvas
+      mobOrigText.textContent = s.text;
+      mobReconText.textContent = s.text;
+      mobSpecimenText.style.fontFamily = s.cssFamily;
+      mobSpecimenText.style.fontWeight = String(s.weight);
+      mobSpecimenText.style.letterSpacing = `${s.trackingEm}em`;
+      mobReconStamp.textContent = `${s.family.toUpperCase()} ${s.weight}`;
+      mobSliderDivider.style.left = `${state.split}%`;
+      mobReconText.style.clipPath = `inset(0 0 0 ${state.split}%)`;
+      mobSliderInput.value = state.split;
+
+      // 5. Parameters
+      const isSizeUnres = Boolean(s.sizeRangeUnresolvable);
+      mobParamsMount.innerHTML = `
+        <h2 class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E] mb-1.5">Parameters</h2>
+        <div class="border-y border-[#E4E6EB] divide-y divide-[#F0F1F4]">
+          <div class="py-2.5 grid grid-cols-[100px_1fr_auto] items-baseline gap-2">
+            <span class="text-[13px] text-[#5C626E]">Weight</span>
+            <span class="font-mono-tab text-[13px] font-medium text-[#111317]">${s.weight}</span>
+            <span class="font-mono-tab text-[11.5px] text-[#8A919E]">${s.variableAxis ? `wght ${s.variableAxis}` : s.weightName.toLowerCase()}</span>
+          </div>
+          <div class="py-2.5">
+            <div class="grid grid-cols-[100px_1fr_auto] items-baseline gap-2">
+              <span class="text-[13px] text-[#5C626E]">Size</span>
+              <span class="font-mono-tab text-[13px] font-medium ${isSizeUnres ? 'text-[#8A919E]' : 'text-[#111317]'}">
+                ${isSizeUnres ? s.sizeRangeUnresolvable : `${cssPx} px`}
+              </span>
+              <span class="font-mono-tab text-[11.5px] text-[#8A919E]">${isSizeUnres ? 'range only' : s.sizeTolerance}</span>
+            </div>
+            ${
+              isSizeUnres
+                ? `<div class="mt-1 text-[11px] text-[#5C626E]"><span class="font-mono-tab text-[#B45309] mr-1">§</span>Too small to measure exactly. Any value in this range looks the same.</div>`
+                : ''
+            }
+          </div>
+          <div class="py-2.5 grid grid-cols-[100px_1fr_auto] items-baseline gap-2">
+            <span class="text-[13px] text-[#5C626E]">Letter spacing</span>
+            <span class="font-mono-tab text-[13px] font-medium text-[#111317]">${formatTrackingUI(s.trackingEm)}</span>
+            <span class="font-mono-tab text-[11.5px] text-[#8A919E]">${s.trackingRange}</span>
+          </div>
+          <div class="py-2.5 grid grid-cols-[100px_1fr_auto] items-baseline gap-2">
+            <span class="text-[13px] text-[#5C626E]">Line height</span>
+            <span class="font-mono-tab text-[13px] text-[#8A919E]">—</span>
+            <span class="font-mono-tab text-[11.5px] text-[#8A919E]">one line only</span>
+          </div>
+        </div>
+      `;
+
+      // 6. Candidates
+      mobCandidatesMount.innerHTML = `
+        <h2 class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E] mb-1.5">Candidates</h2>
+        <div class="border-y border-[#E4E6EB] divide-y divide-[#F0F1F4]">
+          ${s.candidates
+            .map(
+              (c, idx) => `
+                <div class="py-2.5 flex items-center justify-between text-[13px] ${idx === 0 ? 'bg-[#FAFAFA] -mx-4 px-4' : ''}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="h-4 min-w-[20px] px-1 rounded-[2px] border ${
+                      idx === 0 ? 'border-[#CBD0D8] text-[#111317] font-semibold' : 'border-[#E4E6EB] text-[#5C626E]'
+                    } bg-white font-mono-tab text-[9.5px] flex items-center justify-center">0${idx + 1}</span>
+                    <span class="${idx === 0 ? 'font-semibold' : 'font-medium'} text-[#111317] truncate">${c.family}</span>
+                    <span class="font-mono-tab text-[9.5px] px-1 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#8A919E]">${c.license}</span>
+                  </div>
+                  <span class="font-mono-tab text-[12px] ${
+                    idx === 0 && s.verdict === 'match' ? 'font-semibold text-[#0E9F6E]' : c.tied ? 'text-[#0062E6]' : 'text-[#5C626E]'
+                  }">${c.score.toFixed(3)}</span>
+                </div>
+              `
+            )
+            .join('')}
+        </div>
+      `;
+    }
+
+    // Event Listeners
+    document.querySelectorAll('[data-mobile-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.view = btn.dataset.mobileView;
+        renderMobile();
+      });
+    });
+
+    mobNavResult.addEventListener('click', () => {
+      if (state.view === 'compare') state.view = 'match';
+      renderMobile();
+    });
+    mobNavCompare.addEventListener('click', () => {
+      state.view = 'compare';
+      renderMobile();
+    });
+    document.getElementById('backToMobResultBtn').addEventListener('click', () => {
+      state.view = 'match';
+      renderMobile();
+    });
+    document.getElementById('copyShareLinkBtn').addEventListener('click', () => {
+      copyText(window.location.href);
+      showToast('Comparison link copied for desktop');
+    });
+
+    document.querySelectorAll('.fmt-tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        state.format = tab.dataset.fmt;
+        renderMobile();
+      });
+    });
+
+    mobCopyBtn.addEventListener('click', () => {
+      copyText(getRawSnippet());
+      mobCopyBtn.textContent = 'Copied ✓';
+      showToast(`${state.format} copied to clipboard`);
+      setTimeout(() => { mobCopyBtn.textContent = 'Copy'; }, 1400);
+    });
+
+    mobSliderInput.addEventListener('input', (e) => {
+      state.split = Number(e.target.value);
+      mobSliderDivider.style.left = `${state.split}%`;
+      mobReconText.style.clipPath = `inset(0 0 0 ${state.split}%)`;
+    });
+
+    window.onload = function () {
+      renderMobile();
+    };
+  </script>
+</body>
+</html>

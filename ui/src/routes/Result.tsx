@@ -4,6 +4,7 @@ import { useAnalysis } from "../api/hooks";
 import { FontUrlContext } from "../lib/useFontFace";
 import { api } from "../api/client";
 import { useQueryClient } from "@tanstack/react-query";
+import { useSession } from "../state/session";
 import { ResultView } from "../components/result/ResultView";
 import { EngineOffline, ErrorDialog, ResultSkeleton } from "../components/system/SystemStates";
 
@@ -13,6 +14,7 @@ export function Result() {
   const [sp, setSp] = useSearchParams();
   const q = useAnalysis(id);
   const qc = useQueryClient();
+  const { session } = useSession();
   if (q.error instanceof ApiError && q.error.offline) return <EngineOffline />;
   if (q.error) return <ErrorDialog error={q.error} onRetry={() => void q.refetch()} onClose={() => nav("/upload")} />;
   if (!q.data) return <ResultSkeleton />;
@@ -24,6 +26,8 @@ export function Result() {
         region={region}
         onRegionChange={(i) => setSp({ r: String(i) }, { replace: true })}
         onEditText={() => nav("/upload")}
+        onCompare={(i, rank) => nav(`/compare-candidates/${q.data.id}?r=${i}&rank=${rank}`)}
+        picks={Object.fromEntries(q.data.regions.flatMap((_, i) => (session.picks[`${q.data.id}:${i}`] ? [[i, session.picks[`${q.data.id}:${i}`]!]] : [])))}
         onRefit={async (dpr) => {
           const res = await api.analyze({
             upload_id: q.data.upload_id,
