@@ -174,6 +174,9 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
         )
 
     def start(fn: Any, key: str) -> str:
+        known = jobs.get(key)
+        if known is not None and not known.cancelled and known.error is None:
+            return key  # identical request (same deterministic run id): queued, running or finished
         job = Job()
         jobs[key] = job
 

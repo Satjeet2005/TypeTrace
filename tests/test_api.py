@@ -72,11 +72,13 @@ class FakeEngine:
         self.index = SimpleNamespace(group_of={f"f{i}": "g" for i in range(298)})
         self.lines: dict[int, list[OcrLine]] = {}
         self.ocr = SimpleNamespace(detect_lines=self._detect)
+        self.fits = 0
 
     def _detect(self, rgb: Any) -> list[OcrLine]:
         return self.lines[int(rgb[0, 0, 0])]
 
     def analyze(self, req: AnalyzeRequest, on_event: Any = None, **_: Any) -> Fitted:
+        self.fits += 1
         shade = int(cv2.imread(req.image_path)[0, 0, 0])
         family, weight, size = {255: ("Inter", 600.0, 32.0), 254: ("Manrope", 400.0, 30.0)}[shade]
         out = Path(req.out_dir or ".")
@@ -369,3 +371,21 @@ def test_non_latin_known_text_is_refused_with_a_message(
     r = c.post("/v1/analyze", json=body)
     assert r.status_code == 422
     assert "Cyrillic" in r.text
+
+
+def test_identical_requests_share_one_job(client: tuple[TestClient, FakeEngine]) -> None:
+    """A repeated (or abandoned and retried) request must not queue a second fit behind the first."""
+    c, eng = client
+    eng.lines[255] = [_line("Hello", 10, 10, 100, 40)]
+    det = DetectResponse.model_validate(
+        c.post("/v1/detect", files={"image": ("a.png", _png(), "image/png")}).json()
+    )
+    body = {
+        "upload_id": det.upload_id,
+        "regions": [{"bbox_px": det.lines[0].bbox_px.model_dump(), "text": "Hello"}],
+    }
+    a = c.post("/v1/analyze?wait=false", json=body).json()["id"]
+    b = c.post("/v1/analyze?wait=false", json=body).json()["id"]
+    assert a == b
+    assert c.post("/v1/analyze", json=body).status_code == 200
+    assert eng.fits == 1
