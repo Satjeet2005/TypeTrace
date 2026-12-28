@@ -19,3 +19,11 @@ test("developers: endpoint table, MCP tools and field table come from the real O
   await page.getByRole("tab", { name: /Parameters/ }).click();
   expect(await page.getByTestId("schema-row").count()).toBeLessThan(all);
 });
+
+test("benchmark: until a bench report exists it shows 'not run yet' and is not in the navigation", async ({ page }) => {
+  await page.goto("/benchmark");
+  await expect(page.getByTestId("benchmark-empty")).toContainText("No frozen evaluation");
+  await expect(page.getByRole("link", { name: "Benchmark", exact: true })).toHaveCount(0);
+  await page.goto("/developers");
+  await expect(page.getByRole("link", { name: "Benchmark", exact: true })).toHaveCount(0);
+});

@@ -142,3 +142,6 @@ Below 768 px the Result follows `docs/ui/mobile-result.html`: header "TypeTrace 
 
 ## 2026-12-28: Developers page generated from the real API (UI)
 `ui/scripts/gen-docs.mjs` (run by `npm run build` / `npm run gen:docs`) writes `src/generated/developers.json` from `ui/api/openapi.json` (endpoint table, field table), `typetrace/mcp_server.py` (tool names), `typetrace/cli.py` (host/port), `pyproject.toml` (version) and a real recorded analysis (examples). Install tabs are uv and pip from a checkout (the project is not on npm, Homebrew or PyPI; the design's npm/brew/npx entries were dropped). MCP registration is `claude mcp add typetrace -- uv run --directory <path> typetrace mcp`. Engine version and family count are read live from `/v1/health`. Docs-only API change: added field descriptions to `RegionResult` and endpoint docstrings so the generated tables have meanings (no behaviour change, JSON output unchanged).
+
+## 2026-12-28: Benchmark page is the "not run yet" state (UI)
+`/benchmark` renders only from `/benchmark/report.json` (to be written by `typetrace bench report`, M5). No report exists, so it shows "Benchmark not run yet" and is not in the nav. The post-M5 report layout of `docs/ui/benchmark.html` is not built: the report's JSON schema does not exist yet and inventing one would mean hard-coded numbers.

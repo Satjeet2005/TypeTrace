@@ -7,6 +7,7 @@ import { Regions } from "./routes/Regions";
 import { Landing } from "./routes/Landing";
 import { Result } from "./routes/Result";
 import { BackgroundJob } from "./components/system/BackgroundJob";
+import { Benchmark } from "./routes/Benchmark";
 import { Developers } from "./routes/Developers";
 import { Upload } from "./routes/Upload";
 
@@ -21,6 +22,7 @@ export function App() {
         {import.meta.env.DEV && <Route path="/fixture/:name" element={<FixtureResult />} />}
         {import.meta.env.DEV && <Route path="/fixture-regions/:name" element={<FixtureRegions />} />}
         <Route path="/developers" element={<div className="h-auto w-full"><Developers /></div>} />
+        <Route path="/benchmark" element={<div className="h-auto w-full"><Benchmark /></div>} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/compare-candidates" element={<div className="h-auto w-full"><Candidates /></div>} />
         <Route path="/compare-candidates/:id" element={<div className="h-auto w-full"><Candidates /></div>} />
