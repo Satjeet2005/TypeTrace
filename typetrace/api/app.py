@@ -1,0 +1,272 @@
+"""FastAPI app: thin REST wrapper over :mod:`typetrace.api.service` (M6).
+
+Every JSON body is a model of :mod:`typetrace.models`. Errors are
+``{"error_id", "code", "message"}``. Analysis runs on a single worker thread (the engine owns a
+process pool and is CPU-bound); ``GET /v1/analyze/{id}/trace`` streams its progress as SSE.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import logging
+import threading
+import uuid
+from collections.abc import AsyncIterator
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from typing import Annotated, Any
+
+from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse
+from sse_starlette.sse import EventSourceResponse
+
+from typetrace import __version__
+from typetrace.api import service
+from typetrace.errors import TypeTraceError
+from typetrace.models import (
+    AnalyzeBody,
+    AnalyzeResponse,
+    CompareResponse,
+    DetectResponse,
+    ErrorBody,
+    RegionResult,
+    TraceEvent,
+)
+from typetrace.output.store import RunStore, StoreError
+from typetrace.pipeline import Engine
+
+log = logging.getLogger(__name__)
+
+ERRORS: dict[int | str, dict[str, Any]] = {
+    400: {"model": ErrorBody},
+    422: {"model": ErrorBody},
+    500: {"model": ErrorBody},
+}
+
+
+class Job:
+    """A running or finished analysis: its events (for SSE) and its result."""
+
+    def __init__(self) -> None:
+        self.events: list[TraceEvent] = []
+        self.result: AnalyzeResponse | CompareResponse | None = None
+        self.error: TraceEvent | None = None
+        self.done = threading.Event()
+        self.lock = threading.Lock()
+
+    def push(self, ev: TraceEvent) -> None:
+        with self.lock:
+            self.events.append(ev)
+
+
+_EVIDENCE_KEYS = (
+    "overlay_png",
+    "heatmap_png",
+    "original_png",
+    "reconstruction_png",
+    "trace_jsonl",
+)
+
+
+def _url(value: str | None) -> str | None:
+    """``.../runs/<run>/region-NN/<file>`` (as written by the store) -> API URL."""
+    if not value:
+        return None
+    p = Path(value)
+    return f"/v1/evidence/{p.parent.parent.name}/{int(p.parent.name.split('-')[1])}/{p.name}"
+
+
+def _localize_region(r: RegionResult) -> RegionResult:
+    ev = r.evidence
+    return r.model_copy(
+        update={"evidence": ev.model_copy(update={k: _url(getattr(ev, k)) for k in _EVIDENCE_KEYS})}
+    )
+
+
+def localize(resp: AnalyzeResponse) -> AnalyzeResponse:
+    """Replace evidence file paths by the URLs the API serves them at."""
+    return resp.model_copy(update={"regions": [_localize_region(r) for r in resp.regions]})
+
+
+def localize_compare(resp: CompareResponse) -> CompareResponse:
+    """Same for the regions of a compare result."""
+    pairs = [
+        p.model_copy(
+            update={
+                "design": _localize_region(p.design) if p.design else None,
+                "build": _localize_region(p.build) if p.build else None,
+            }
+        )
+        for p in resp.pairs
+    ]
+    return resp.model_copy(update={"pairs": pairs})
+
+
+def create_app(engine: Engine | None = None, store: RunStore | None = None) -> FastAPI:
+    """Build the app. ``engine`` / ``store`` can be injected (tests); defaults are lazy."""
+    app = FastAPI(title="TypeTrace", version=__version__)
+    state: dict[str, Any] = {"engine": engine, "store": store, "lock": threading.Lock()}
+    jobs: dict[str, Job] = {}
+    pool = ThreadPoolExecutor(max_workers=1)
+
+    def eng() -> Engine:
+        with state["lock"]:
+            if state["engine"] is None:
+                state["engine"] = Engine()
+            return state["engine"]  # type: ignore[no-any-return]
+
+    def st() -> RunStore:
+        with state["lock"]:
+            if state["store"] is None:
+                cfg = eng().cfg
+                state["store"] = RunStore(
+                    Path(cfg.api.data_dir), cfg.api.max_upload_mb * 1024 * 1024
+                )
+            return state["store"]  # type: ignore[no-any-return]
+
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=list(eng().cfg.api.cors_origins) if engine else ["http://localhost:5173"],
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    def err(status: int, code: str, message: str) -> JSONResponse:
+        return JSONResponse(
+            status_code=status,
+            content={"error_id": uuid.uuid4().hex[:12], "code": code, "message": message},
+        )
+
+    @app.exception_handler(StoreError)
+    async def _store_error(_: Request, exc: StoreError) -> JSONResponse:
+        return err(400, "bad_input", str(exc))
+
+    @app.exception_handler(TypeTraceError)
+    async def _engine_error(_: Request, exc: TypeTraceError) -> JSONResponse:
+        return err(422, type(exc).__name__, str(exc))
+
+    @app.exception_handler(Exception)
+    async def _unexpected(_: Request, exc: Exception) -> JSONResponse:
+        eid = uuid.uuid4().hex[:12]
+        log.exception("unhandled error %s", eid)
+        return JSONResponse(
+            status_code=500,
+            content={"error_id": eid, "code": "internal", "message": "internal error"},
+        )
+
+    @app.get("/v1/health")
+    def health() -> dict[str, Any]:
+        e = eng()
+        return {"status": "ok", "version": __version__, "index_families": len(e.index.group_of)}
+
+    @app.post("/v1/detect", response_model=DetectResponse, responses=ERRORS)
+    async def detect(image: Annotated[UploadFile, File()]) -> DetectResponse:
+        data = await image.read()
+        return await asyncio.get_running_loop().run_in_executor(
+            pool, service.detect, eng(), st(), data
+        )
+
+    def start(fn: Any, key: str) -> str:
+        job = Job()
+        jobs[key] = job
+
+        def run() -> None:
+            try:
+                job.result = fn(job.push)
+            except Exception as exc:
+                eid = uuid.uuid4().hex[:12]
+                log.exception("job %s failed (%s)", key, eid)
+                job.error = TraceEvent(type="error", message=str(exc), error_id=eid)
+                job.push(job.error)
+            finally:
+                if job.error is None:
+                    job.push(TraceEvent(type="done"))
+                job.done.set()
+
+        pool.submit(run)
+        return key
+
+    @app.post("/v1/analyze", response_model=AnalyzeResponse, responses=ERRORS)
+    async def analyze(body: AnalyzeBody, wait: bool = True) -> AnalyzeResponse | JSONResponse:
+        store = st()
+        store.upload_path(body.upload_id)  # fail early with 400 on an unknown upload
+        rid = service.run_id_for(body)
+        start(lambda sink: service.analyze(eng(), store, body, sink), rid)
+        if not wait:
+            return JSONResponse(status_code=202, content={"id": rid})
+        job = jobs[rid]
+        await asyncio.get_running_loop().run_in_executor(None, job.done.wait)
+        if job.error is not None:
+            return err(500, "analysis_failed", job.error.message or "analysis failed")
+        assert isinstance(job.result, AnalyzeResponse)
+        return localize(job.result)
+
+    @app.get("/v1/analyze/{run_id}", response_model=AnalyzeResponse, responses=ERRORS)
+    def analysis(run_id: str) -> AnalyzeResponse | JSONResponse:
+        job = jobs.get(run_id)
+        if job is not None and not job.done.is_set():
+            return JSONResponse(status_code=202, content={"id": run_id, "status": "running"})
+        if job is not None and job.error is not None:
+            return err(500, "analysis_failed", job.error.message or "analysis failed")
+        if job is not None and isinstance(job.result, AnalyzeResponse):
+            return localize(job.result)
+        text = st().read_text(run_id, "response.json")
+        if text is None:
+            return err(404, "not_found", "unknown analysis id")
+        return localize(AnalyzeResponse.model_validate_json(text))
+
+    @app.get("/v1/analyze/{run_id}/trace")
+    async def trace(run_id: str) -> EventSourceResponse:
+        job = jobs.get(run_id)
+        if job is None:
+            raise StoreError("unknown analysis id (trace is only kept while the server runs)")
+
+        async def gen() -> AsyncIterator[dict[str, str]]:
+            sent = 0
+            while True:
+                with job.lock:
+                    batch = job.events[sent:]
+                sent += len(batch)
+                for ev in batch:
+                    yield {"event": ev.type, "data": ev.model_dump_json(exclude_none=True)}
+                    if ev.type in ("done", "error"):
+                        return
+                await asyncio.sleep(0.05)
+
+        return EventSourceResponse(gen())
+
+    @app.get("/v1/evidence/{run_id}/{region}/{name}")
+    def evidence(run_id: str, region: int, name: str) -> FileResponse:
+        path = st().evidence_path(run_id, region, name)
+        return FileResponse(path, media_type="application/x-ndjson" if name.endswith("l") else None)
+
+    @app.get("/v1/fonts/{font_id}/file")
+    def font_file(font_id: str) -> FileResponse:
+        e = eng()
+        for inst in sorted(e.index.instances, key=lambda i: str(i.path)):
+            if Path(inst.path).name == font_id:
+                if inst.license not in e.cfg.licenses.accepted:
+                    raise StoreError("font licence does not allow serving the file")
+                return FileResponse(inst.path, media_type="font/ttf")
+        raise StoreError("unknown font")
+
+    @app.post("/v1/compare", response_model=CompareResponse, responses=ERRORS)
+    async def compare(
+        design: Annotated[UploadFile, File()],
+        build: Annotated[UploadFile, File()],
+        dpr_design: Annotated[float | None, Form()] = None,
+        dpr_build: Annotated[float | None, Form()] = None,
+    ) -> CompareResponse:
+        dd, bd = await design.read(), await build.read()
+
+        def run() -> CompareResponse:
+            e, s = eng(), st()
+            a = service.detect(e, s, dd)
+            b = service.detect(e, s, bd)
+            return service.compare(e, s, a, b, dpr_design, dpr_build)
+
+        resp: CompareResponse = await asyncio.get_running_loop().run_in_executor(pool, run)
+        return localize_compare(resp)
+
+    return app
