@@ -33,7 +33,7 @@ export function WarningsArea({ result, dpr, onDpr, onEditText, max = 3 }: { resu
     if (!w) continue;
     if (code === "dpr_guessed") {
       const g = result.dpr_guess;
-      notices.push({ key: code, label: `DPR guessed ${dpr}\u00d7${g ? ` (${g.width_px} px wide)` : ""}`, text: g && dpr === g.dpr ? `${g.reason}. Check it.` : "Sizes depend on the screen's pixel density.", action: <DprControl value={dpr} onChange={onDpr} /> });
+      notices.push({ key: code, label: `DPR guessed ${dpr}\u00d7${g ? ` (${g.width_px} px wide)` : ""}`, text: g && dpr === g.dpr ? `${g.reason.replace(/^\d+ px wide /, "")}. Check it.` : "Sizes depend on the screen's pixel density.", action: <DprControl value={dpr} onChange={onDpr} /> });
     } else if (code === "dpr_assumed") {
       notices.push({ key: code, label: `DPR assumed ${dpr}\u00d7`, text: "Sizes depend on the screen's pixel density.", action: <DprControl value={dpr} onChange={onDpr} /> });
     } else if (code === "low_ocr_confidence") {

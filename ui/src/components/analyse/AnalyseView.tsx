@@ -92,7 +92,7 @@ export function AnalyseView({ events, status, regions, elapsedS, slowAfterS = 8,
                 <li key={id} className="grid grid-cols-[1.5rem_1fr_3.5rem] items-center gap-2 text-[12.5px]">
                   <span className="font-mono-tab text-[10px] text-ink-3">{String(i + 1).padStart(2, "0")}</span>
                   <span className="truncate">
-                    <span className="text-ink">{id.replace(/\.(ttf|otf)$/i, "")}</span>
+                    <span className="text-ink">{id.replace(/\.(ttf|otf)$/i, "").replace(/\[.*\]/, "")}</span>
                     <span className="mt-0.5 block h-[3px] bg-subtle"><span className="block h-full bg-cobalt" style={{ width: `${Math.max(4, 100 - (d / max) * 90)}%` }} /></span>
                   </span>
                   <span className="font-mono-tab text-right text-[11.5px] text-ink">{d.toFixed(3)}</span>

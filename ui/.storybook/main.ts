@@ -1,8 +1,9 @@
 import type { StorybookConfig } from "@storybook/react-vite";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const FONTS = path.resolve(__dirname, "../../data/fonts");
+const FONTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../data/fonts");
 
 /** Find a font file by basename under data/fonts (the corpus is never committed). */
 function findFont(name: string): string | null {

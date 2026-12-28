@@ -74,7 +74,7 @@ export function RegionsView({ imageUrl, detect, drafts, onChange, onAnalyse, onB
       <main className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <section className="relative flex min-h-0 min-w-0 flex-1 flex-col">
           <div className="flex h-10 shrink-0 items-center gap-3 border-b border-hairline bg-white px-4 text-[12.5px]">
-            <div role="group" aria-label="Tool" className="flex">
+            <div role="group" aria-label="Tool" className="flex gap-1">
               {(["select", "draw"] as const).map((t) => (
                 <button key={t} type="button" aria-pressed={tool === t} onClick={() => setTool(t)} className={`hairline-tab px-2.5 py-1 capitalize ${tool === t ? "font-semibold text-ink" : "text-ink-3"}`}>{t}</button>
               ))}

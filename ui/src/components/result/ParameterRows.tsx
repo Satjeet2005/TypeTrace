@@ -5,7 +5,7 @@ const Row = ({ label, value, note, dim, children }: { label: string; value: stri
   <div className="py-1">
     <div className="flex min-h-7 items-center justify-between gap-3 text-[13px]">
       <span className="text-ink-2">{label}</span>
-      <div className="flex items-baseline gap-2.5">
+      <div className="flex flex-wrap items-baseline justify-end gap-x-2.5">
         <span className={`font-mono-tab text-[12px] ${dim ? "text-ink-3" : "text-ink"}`}>{value}</span>
         {note && <span className="font-mono-tab text-[11px] text-ink-3">{note}</span>}
       </div>
