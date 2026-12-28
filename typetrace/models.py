@@ -15,7 +15,9 @@ VerdictLabel = Literal["match", "equivalent_set", "approximate", "unknown"]
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(
+        frozen=True, extra="forbid", json_schema_serialization_defaults_required=True
+    )
 
 
 class BBox(_Model):
@@ -147,6 +149,7 @@ WarningCode = Literal[
     "size_unresolvable",
     "tracking_unresolvable",
     "low_ocr_confidence",
+    "degraded_image",  # reserved: the engine has no compression detector yet
     "thin_weight",
     "seed_disagreement",
     "ocr_failed",

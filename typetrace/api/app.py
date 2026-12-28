@@ -216,7 +216,10 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
             return err(404, "not_found", "unknown analysis id")
         return localize(AnalyzeResponse.model_validate_json(text))
 
-    @app.get("/v1/analyze/{run_id}/trace")
+    @app.get(
+        "/v1/analyze/{run_id}/trace",
+        responses={200: {"model": TraceEvent, "description": "text/event-stream of TraceEvent"}},
+    )
     async def trace(run_id: str) -> EventSourceResponse:
         job = jobs.get(run_id)
         if job is None:

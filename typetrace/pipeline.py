@@ -395,12 +395,23 @@ class Engine:
                 }
             )
         timing["total"] = (time.perf_counter() - t_all) * 1000
+        w_items = list(result.warning_items)
+        low = [c for c in (line.chars if line else []) if c.conf < cfg.verdict.low_ocr_conf]
+        if line is not None and line.source == "ocr" and low:
+            w_items.append(
+                WarningItem(
+                    code="low_ocr_confidence",
+                    text="low OCR confidence for: " + " ".join(f"'{c.char}'" for c in low),
+                )
+            )
         result = result.model_copy(
             update={
                 "timing_ms": {k2: round(v, 1) for k2, v in timing.items()},
                 "ocr": line,
                 "metrics": metrics,
                 "text": full_text,
+                "warning_items": w_items,
+                "warnings": [w.text for w in w_items],
             }
         )
         top10 = {h.slug for h in hits[: cfg.shortlist.k_default]}
