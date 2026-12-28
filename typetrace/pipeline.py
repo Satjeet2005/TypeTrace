@@ -656,7 +656,16 @@ class Engine:
             f = get_font(p.path)
             grp = by_path[p.path].group
             canonical, members = self.index.group_info(grp)
+            member_ids, member_lic = (
+                self.index.group_members(
+                    grp, members, "italic" if "italic" in f.style.lower() else "normal"
+                )
+                if len(members) > 1
+                else ([], [])
+            )
             return Candidate(
+                member_font_ids=member_ids,
+                member_licenses=member_lic,
                 group=grp,
                 canonical_family=canonical or f.family,
                 members=members if len(members) > 1 else [],
@@ -728,6 +737,19 @@ class Engine:
             )
             for i, p in enumerate(ordered[:5])
         ]
+        if dec.label == "equivalent_set" and cands[0].members:
+            css = [
+                css_for(
+                    font.family,
+                    best.size_px,
+                    best.tracking_px,
+                    best.weight,
+                    font.is_variable,
+                    d,
+                    stack=cands[0].members,
+                )
+                for d in dprs
+            ]
         return RegionResult(
             region=box,
             verdict=dec.label,

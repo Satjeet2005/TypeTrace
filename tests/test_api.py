@@ -44,7 +44,7 @@ REGION_FIELDS = {
 }  # fmt: skip
 CANDIDATE_FIELDS = {
     "font_id", "family", "style", "license", "params", "d_score", "rank", "margin_to_next",
-    "in_equivalent_set", "group", "canonical_family", "members",
+    "in_equivalent_set", "group", "canonical_family", "members", "member_font_ids", "member_licenses",
 }  # fmt: skip
 EVIDENCE_FIELDS = {
     "overlay_png", "heatmap_png", "original_png", "reconstruction_png", "trace_jsonl",
@@ -352,3 +352,20 @@ def test_cancel_stops_a_running_analysis(tmp_path: Path) -> None:
     assert "event: cancelled" in c.get(f"/v1/analyze/{rid}/trace").text
     assert c.post(f"/v1/analyze/{rid}/cancel").status_code == 409  # already over
     assert c.post("/v1/analyze/nope/cancel").status_code == 404
+
+
+def test_non_latin_known_text_is_refused_with_a_message(
+    client: tuple[TestClient, FakeEngine],
+) -> None:
+    c, eng = client
+    eng.lines[255] = [_line("Hello", 10, 10, 100, 40)]
+    det = DetectResponse.model_validate(
+        c.post("/v1/detect", files={"image": ("a.png", _png(), "image/png")}).json()
+    )
+    body = {
+        "upload_id": det.upload_id,
+        "regions": [{"bbox_px": det.lines[0].bbox_px.model_dump(), "text": "Привет"}],
+    }
+    r = c.post("/v1/analyze", json=body)
+    assert r.status_code == 422
+    assert "Cyrillic" in r.text

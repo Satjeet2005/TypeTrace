@@ -8,10 +8,14 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
+import cv2
+import numpy as np
+
 from typetrace.config import Config
-from typetrace.errors import CancelledError
+from typetrace.errors import CancelledError, UnsupportedScriptError
 from typetrace.ingest import load_image
 from typetrace.models import (
     AnalyzeBody,
@@ -25,6 +29,7 @@ from typetrace.models import (
     DetectResponse,
     DprGuess,
     Fix,
+    OcrLine,
     RegionResult,
     RegionSpec,
     TraceEvent,
@@ -33,6 +38,7 @@ from typetrace.models import (
 from typetrace.output.store import RunStore
 from typetrace.pipeline import Engine
 from typetrace.text.dpr import guess_dpr
+from typetrace.text.osd import osd_script
 from typetrace.text.script import is_latin_text, script_name
 
 EventSink = Callable[[TraceEvent], None]
@@ -46,6 +52,20 @@ def detect(engine: Engine, store: RunStore, data: bytes) -> DetectResponse:
     h, w = int(rgb.shape[0]), int(rgb.shape[1])
     found = [ln for ln in engine.ocr.detect_lines(rgb) if ln.text.strip() and ln.bbox_px]
     found.sort(key=lambda ln: (ln.bbox_px.y0, ln.bbox_px.x0))  # type: ignore[union-attr]
+    gray = np.asarray(cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY), dtype=np.uint8)
+    if float(np.mean(gray)) < 127:  # light-on-dark: OSD wants dark ink on light
+        gray = np.asarray(255 - gray, dtype=np.uint8)
+
+    def line_script(ln: OcrLine) -> str | None:
+        """Unsupported script of one line: Tesseract OSD on its crop (the English-only OCR text
+        of non-Latin writing is Latin-looking garbage), else the Unicode check of the text."""
+        assert ln.bbox_px is not None
+        b = ln.bbox_px
+        crop = gray[max(0, b.y0 - 3) : b.y1 + 3, max(0, b.x0 - 3) : b.x1 + 3]
+        return osd_script(crop, cfg) or (None if is_latin_text(ln.text) else script_name(ln.text))
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        scripts = list(pool.map(line_script, found))
     lines = []
     for i, ln in enumerate(found):
         assert ln.bbox_px is not None
@@ -55,8 +75,8 @@ def detect(engine: Engine, store: RunStore, data: bytes) -> DetectResponse:
                 bbox_px=ln.bbox_px,
                 ocr=ln,
                 too_small=(ln.bbox_px.y1 - ln.bbox_px.y0) < cfg.api.min_text_px,
-                script="latin" if is_latin_text(ln.text) else "other",
-                script_name=script_name(ln.text),
+                script="latin" if scripts[i] is None else "other",
+                script_name=scripts[i] or "Latin",
             )
         )
     guess = guess_dpr(w, [ln.bbox_px.y1 - ln.bbox_px.y0 for ln in found if ln.bbox_px])
@@ -100,6 +120,15 @@ def run_id_for(body: AnalyzeBody) -> str:
     return RunStore.run_id(body.upload_id, body.model_dump_json())
 
 
+def check_supported(body: AnalyzeBody) -> None:
+    """Raise `UnsupportedScriptError` when known text is not Latin (nothing to fit)."""
+    for spec in body.regions:
+        if spec.text is not None and not is_latin_text(spec.text):
+            raise UnsupportedScriptError(
+                f"{script_name(spec.text)} text is not supported: TypeTrace handles Latin only."
+            )
+
+
 def analyze(
     engine: Engine,
     store: RunStore,
@@ -109,6 +138,7 @@ def analyze(
 ) -> AnalyzeResponse:
     """Analyse each requested region of an uploaded image; evidence goes to the run store."""
     cfg = engine.cfg
+    check_supported(body)
     path = store.upload_path(body.upload_id)
     rid = run_id_for(body)
     results: list[RegionResult] = []

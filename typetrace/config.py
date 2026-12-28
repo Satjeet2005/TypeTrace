@@ -94,6 +94,10 @@ class OcrConfig(_Section):
     psm_page: int
     max_hypothesis_chars: int
     n_hypotheses: int
+    osd_line_height_px: int  # the line crop is rescaled to this height for OSD only
+    osd_tiles: int  # line crop repeated this many times so Tesseract OSD has enough text
+    osd_min_conf_confusable: float  # Cyrillic/Greek OSD labels below this are Latin look-alikes
+    osd_min_conf: float  # minimum OSD script confidence for the other accepted scripts
 
 
 class MetricsConfig(_Section):

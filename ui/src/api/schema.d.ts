@@ -302,6 +302,16 @@ export interface components {
              */
             margin_to_next: number | null;
             /**
+             * Member Font Ids
+             * @description Font file id (``/v1/fonts/{id}/file``) of each ``members`` entry, same order; the instance matching this candidate's style where the family has one.
+             */
+            member_font_ids: string[];
+            /**
+             * Member Licenses
+             * @description Licence of each ``members`` entry, same order.
+             */
+            member_licenses: (string | null)[];
+            /**
              * Members
              * @description Every family of the group, canonical first (more than one only for identical-outline groups).
              */

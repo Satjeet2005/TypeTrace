@@ -222,6 +222,29 @@
       "description": "D of the next candidate of a different design minus this D; None if last.",
       "title": "Margin To Next"
      },
+     "member_font_ids": {
+      "description": "Font file id (``/v1/fonts/{id}/file``) of each ``members`` entry, same order; the instance matching this candidate's style where the family has one.",
+      "items": {
+       "type": "string"
+      },
+      "title": "Member Font Ids",
+      "type": "array"
+     },
+     "member_licenses": {
+      "description": "Licence of each ``members`` entry, same order.",
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Member Licenses",
+      "type": "array"
+     },
      "members": {
       "description": "Every family of the group, canonical first (more than one only for identical-outline groups).",
       "items": {
@@ -256,7 +279,9 @@
      "in_equivalent_set",
      "group",
      "canonical_family",
-     "members"
+     "members",
+     "member_font_ids",
+     "member_licenses"
     ],
     "title": "Candidate",
     "type": "object"

@@ -59,3 +59,7 @@ class FitError(TypeTraceError):
 
 class CancelledError(TypeTraceError):
     """The caller cancelled the analysis (checked between candidates and between fit stages)."""
+
+
+class UnsupportedScriptError(TypeTraceError):
+    """The text is not in a script the engine supports (Latin only)."""

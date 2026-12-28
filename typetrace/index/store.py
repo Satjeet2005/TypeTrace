@@ -76,6 +76,28 @@ class FontIndex:
             return []
         return [self.instances[i] for i in self._by_group[g] if self.instances[i].slug == slug]
 
+    def group_members(
+        self, group: str, members: list[str], style: str, ext: str | None = None
+    ) -> tuple[list[str], list[str | None]]:
+        """``(font ids, licences)`` for ``members`` (family names): per family the instance whose
+        file stem matches ``style``'s file (same variable/static flavour) else the first by path."""
+        out_ids: list[str] = []
+        out_lic: list[str | None] = []
+        idx = self._by_group.get(group, [])
+        for fam in members:
+            insts = sorted(
+                (self.instances[i] for i in idx if self.instances[i].family == fam),
+                key=lambda x: str(x.path),
+            )
+            if not insts:
+                out_ids.append("")
+                out_lic.append(None)
+                continue
+            pick = next((x for x in insts if x.style == style), insts[0])
+            out_ids.append(pick.path.name)
+            out_lic.append(pick.license)
+        return out_ids, out_lic
+
     def group_info(self, group: str) -> tuple[str, list[str]]:
         """``(canonical family, member families)`` of an equivalence group (identical outlines).
 

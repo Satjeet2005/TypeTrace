@@ -117,6 +117,14 @@ class Candidate(_Model):
         description="Every family of the group, canonical first (more than one only for "
         "identical-outline groups).",
     )
+    member_font_ids: list[str] = Field(
+        default_factory=list,
+        description="Font file id (``/v1/fonts/{id}/file``) of each ``members`` entry, same order; "
+        "the instance matching this candidate's style where the family has one.",
+    )
+    member_licenses: list[str | None] = Field(
+        default_factory=list, description="Licence of each ``members`` entry, same order."
+    )
 
 
 class Evidence(_Model):

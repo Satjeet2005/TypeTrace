@@ -203,6 +203,7 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
         """
         store = st()
         store.upload_path(body.upload_id)  # fail early with 400 on an unknown upload
+        service.check_supported(body)  # 422 before any job exists
         rid = service.run_id_for(body)
         start(lambda sink, cancel: service.analyze(eng(), store, body, sink, cancel), rid)
         if not wait:

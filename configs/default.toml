@@ -57,6 +57,10 @@ psm_line = 7                 # single line crop
 psm_page = 11                # full screenshots (sparse text); 6 is the block alternative
 max_hypothesis_chars = 3     # keep top-N hypotheses only for strings this short
 n_hypotheses = 3
+osd_line_height_px = 64      # OSD-only rescale of the line crop (scripts/experiments/osd_script.py: 48 px -> 64 px improved recall)
+osd_tiles = 12               # line crop stacked this many times for Tesseract OSD (a single line is too little text)
+osd_min_conf_confusable = 3.5 # Cyrillic, Greek and Han labels below this are short Latin lines misread (scripts/experiments/osd_script.py)
+osd_min_conf = 0.0            # other accepted scripts (Arabic, Hebrew, Japanese, Korean, Han, Thai)
 
 [metrics]
 component_thresholds = [0.3, 0.5, 0.15, 0.7, 0.85]   # tried in order until components match the text
