@@ -43,7 +43,7 @@ export function weightName(w: number): string {
 
 export interface CssValues {
   family: string;
-  /** All tied families for an equivalent set, best first (font-family stack). */
+  /** font-family stack: the canonical family name only (members of a group are listed on expand). */
   stack: string[];
   sizePx: number;
   /** CSS font-weight: the exact axis value snapped to the nearest 100 (MISSING_SCREENS B). */
@@ -68,11 +68,10 @@ export function cssValues(r: RegionResult, dpr: number, useAlternative = false):
   const css = r.css[0];
   if (!best || !css) return null;
   const sizeDevice = useAlternative ? best.params.size_px : (r.size_px ?? best.params.size_px);
-  const tied = r.verdict === "equivalent_set" ? r.candidates.filter((c) => c.in_equivalent_set) : [];
-  const stack = [...new Set([best.family, ...tied.map((c) => c.family)])];
+  const stack = [displayName(best)];
   const exact = useAlternative ? (best.params.weight ?? css.font_weight) : css.font_weight;
   return {
-    family: best.family,
+    family: displayName(best),
     stack,
     sizePx: sizeDevice / dpr,
     weight: snapWeight(exact),
@@ -80,6 +79,11 @@ export function cssValues(r: RegionResult, dpr: number, useAlternative = false):
     letterSpacingEm: useAlternative ? best.params.tracking_px / sizeDevice : css.letter_spacing_em,
     dpr,
   };
+}
+
+/** One name per equivalence group (the engine's canonical family), else the file's family. */
+export function displayName(c: Candidate): string {
+  return c.canonical_family || c.family;
 }
 
 /** Nearest CSS weight step (100..900). */

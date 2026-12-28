@@ -14,11 +14,12 @@ const COPY: Partial<Record<WarningCode, { label: string; text: string }>> = {
   size_unresolvable: { label: "Size range only", text: "The text is too small to measure size exactly." },
   tracking_unresolvable: { label: "Letter spacing range only", text: "Too few or too small letters to measure spacing exactly." },
   degraded_image: { label: "Compressed image", text: "JPEG artefacts reduce accuracy." },
+  measurement_unreliable: { label: "Measurement unreliable", text: "The fit is poor, so size and spacing are rough guesses." },
   thin_weight: { label: "Very thin strokes", text: "Thin weights are hard to measure at small sizes." },
 };
 
 /** Codes shown to the user, most consequential first. ``verdict_note`` is engine detail (shown as a tooltip). */
-const ORDER: WarningCode[] = ["hinted_input", "low_ocr_confidence", "dpr_guessed", "dpr_assumed", "size_unresolvable", "tracking_unresolvable", "degraded_image", "thin_weight", "ocr_failed", "seed_disagreement"];
+const ORDER: WarningCode[] = ["hinted_input", "measurement_unreliable", "low_ocr_confidence", "dpr_guessed", "dpr_assumed", "size_unresolvable", "tracking_unresolvable", "degraded_image", "thin_weight", "ocr_failed", "seed_disagreement"];
 
 /** MISSING_SCREENS C: flush hairline notices under the specimen header, max 3 then "+N more". */
 export function WarningsArea({ result, dpr, onDpr, onEditText, max = 3 }: { result: RegionResult; dpr: number; onDpr: (d: number) => void; onEditText?: () => void; max?: number }) {

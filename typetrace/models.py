@@ -105,7 +105,17 @@ class Candidate(_Model):
         description="D of the next candidate of a different design minus this D; None if last.",
     )
     in_equivalent_set: bool = Field(
-        default=False, description="True for the best candidate and the designs tied with it."
+        default=False,
+        description="True for candidates of the best design when the verdict is equivalent_set.",
+    )
+    group: str = Field(default="", description="Equivalence group id (identical Latin outlines).")
+    canonical_family: str = Field(
+        default="", description="One display name per equivalence group (a real member family)."
+    )
+    members: list[str] = Field(
+        default_factory=list,
+        description="Every family of the group, canonical first (more than one only for "
+        "identical-outline groups).",
     )
 
 
@@ -155,6 +165,7 @@ WarningCode = Literal[
     "seed_disagreement",
     "ocr_failed",
     "verdict_note",
+    "measurement_unreliable",
 ]
 
 
@@ -349,10 +360,10 @@ class TraceEvent(_Model):
 
     ``stage``: a pipeline stage finished (``stage``, ``ms``); ``candidate``: the best D seen so
     far for a font (``font_id``, ``d``, ``step`` = evaluation counter); ``region``: region
-    ``index`` finished; ``done`` / ``error`` end the stream.
+    ``index`` finished; ``done`` / ``error`` / ``cancelled`` end the stream.
     """
 
-    type: Literal["stage", "candidate", "region", "done", "error"]
+    type: Literal["stage", "candidate", "region", "done", "error", "cancelled"]
     region: int = 0
     stage: Stage | None = None
     ms: float | None = None

@@ -23,7 +23,7 @@ from sse_starlette.sse import EventSourceResponse
 
 from typetrace import __version__
 from typetrace.api import service
-from typetrace.errors import TypeTraceError
+from typetrace.errors import CancelledError, TypeTraceError
 from typetrace.models import (
     AnalyzeBody,
     AnalyzeResponse,
@@ -53,6 +53,8 @@ class Job:
         self.result: AnalyzeResponse | CompareResponse | None = None
         self.error: TraceEvent | None = None
         self.done = threading.Event()
+        self.cancel = threading.Event()
+        self.cancelled = False
         self.lock = threading.Lock()
 
     def push(self, ev: TraceEvent) -> None:
@@ -173,14 +175,17 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
 
         def run() -> None:
             try:
-                job.result = fn(job.push)
+                job.result = fn(job.push, job.cancel.is_set)
+            except CancelledError:
+                job.cancelled = True
+                job.push(TraceEvent(type="cancelled", message="analysis cancelled"))
             except Exception as exc:
                 eid = uuid.uuid4().hex[:12]
                 log.exception("job %s failed (%s)", key, eid)
                 job.error = TraceEvent(type="error", message=str(exc), error_id=eid)
                 job.push(job.error)
             finally:
-                if job.error is None:
+                if job.error is None and not job.cancelled:
                     job.push(TraceEvent(type="done"))
                 job.done.set()
 
@@ -192,11 +197,13 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
         store = st()
         store.upload_path(body.upload_id)  # fail early with 400 on an unknown upload
         rid = service.run_id_for(body)
-        start(lambda sink: service.analyze(eng(), store, body, sink), rid)
+        start(lambda sink, cancel: service.analyze(eng(), store, body, sink, cancel), rid)
         if not wait:
             return JSONResponse(status_code=202, content={"id": rid})
         job = jobs[rid]
         await asyncio.get_running_loop().run_in_executor(None, job.done.wait)
+        if job.cancelled:
+            return err(409, "cancelled", "analysis was cancelled")
         if job.error is not None:
             return err(500, "analysis_failed", job.error.message or "analysis failed")
         assert isinstance(job.result, AnalyzeResponse)
@@ -207,6 +214,8 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
         job = jobs.get(run_id)
         if job is not None and not job.done.is_set():
             return JSONResponse(status_code=202, content={"id": run_id, "status": "running"})
+        if job is not None and job.cancelled:
+            return err(409, "cancelled", "analysis was cancelled")
         if job is not None and job.error is not None:
             return err(500, "analysis_failed", job.error.message or "analysis failed")
         if job is not None and isinstance(job.result, AnalyzeResponse):
@@ -233,7 +242,7 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
                 sent += len(batch)
                 for ev in batch:
                     yield {"event": ev.type, "data": ev.model_dump_json(exclude_none=True)}
-                    if ev.type in ("done", "error"):
+                    if ev.type in ("done", "error", "cancelled"):
                         return
                 await asyncio.sleep(0.05)
 
@@ -243,6 +252,17 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
     def evidence(run_id: str, region: int, name: str) -> FileResponse:
         path = st().evidence_path(run_id, region, name)
         return FileResponse(path, media_type="application/x-ndjson" if name.endswith("l") else None)
+
+    @app.post("/v1/analyze/{run_id}/cancel", status_code=202, responses=ERRORS)
+    def cancel(run_id: str) -> JSONResponse:
+        """Ask a running analysis to stop; it ends at the next candidate / stage boundary."""
+        job = jobs.get(run_id)
+        if job is None:
+            return err(404, "not_found", "unknown analysis id")
+        if job.done.is_set():
+            return err(409, "already_finished", "analysis already finished")
+        job.cancel.set()
+        return JSONResponse(status_code=202, content={"id": run_id, "status": "cancelling"})
 
     @app.get("/v1/fonts/{font_id}/file")
     def font_file(font_id: str) -> FileResponse:

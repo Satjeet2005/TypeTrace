@@ -265,6 +265,10 @@ def main(
     from typetrace.config import default_config
 
     labels, root = load_labels(suite)
+    if (
+        "family_slug" not in labels.columns
+    ):  # flat fixture-font suites (synth-hinted): slug = family
+        labels["family_slug"] = labels.family.str.lower().str.replace(" ", "", regex=False)
     stride = stride or max(1, len(labels) // n)
     sub = labels.iloc[::stride].head(n).reset_index(drop=True)
     engine = Engine(

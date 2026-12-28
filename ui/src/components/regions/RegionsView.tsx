@@ -27,6 +27,21 @@ export function draftsFrom(d: DetectResponse): RegionDraft[] {
   }));
 }
 
+/**
+ * Neutral client-side grouping by box height (the engine does not classify styles): lines whose
+ * heights differ by more than 35% start a new group. Labelled "Style A/B/C" (at most 3).
+ */
+export function clusterByHeight(drafts: RegionDraft[]): Map<string, string> {
+  const items = drafts.filter((d) => d.skip === null).map((d) => ({ key: d.key, h: d.bbox.y1 - d.bbox.y0 })).sort((a, b) => a.h - b.h);
+  const out = new Map<string, string>();
+  let g = 0;
+  items.forEach((it, i) => {
+    if (i > 0 && it.h / Math.max(1, items[i - 1]!.h) > 1.35) g += 1;
+    out.set(it.key, String.fromCharCode(65 + Math.min(g, 2)));
+  });
+  return out;
+}
+
 const SKIP_COPY = { too_small: "Too small to measure", non_latin: "Not Latin text" } as const;
 
 /** Per-character OCR text: characters under the API's confidence threshold get the wavy underline. */
@@ -58,6 +73,8 @@ export function RegionsView({ imageUrl, detect, drafts, onChange, onAnalyse, onB
   const [rubber, setRubber] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const n = drafts.filter((d) => d.included).length;
+  const styles = useMemo(() => clusterByHeight(drafts), [drafts]);
+  const styleNames = [...new Set(styles.values())].sort();
   const patch = (key: string, p: Partial<RegionDraft>) => onChange(drafts.map((d) => (d.key === key ? { ...d, ...p } : d)));
   const W = detect.width_px;
   const H = detect.height_px;
@@ -119,7 +136,16 @@ export function RegionsView({ imageUrl, detect, drafts, onChange, onAnalyse, onB
           </div>
         </section>
         <aside className="flex w-full shrink-0 flex-col border-t border-hairline bg-white lg:w-[380px] lg:border-l lg:border-t-0" aria-label="Lines">
-          <h2 className="font-mono-tab border-b border-hairline px-4 py-2 text-[10px] uppercase tracking-[0.08em] text-ink-3">Lines <span className="text-ink">{drafts.length}</span></h2>
+          <h2 className="font-mono-tab flex items-center justify-between border-b border-hairline px-4 py-2 text-[10px] uppercase tracking-[0.08em] text-ink-3">
+            <span>Lines <span className="text-ink">{drafts.length}</span></span>
+            {styleNames.length > 1 && (
+              <span className="flex items-center gap-2 normal-case tracking-normal" data-testid="style-filter">
+                {styleNames.map((nm) => (
+                  <button key={nm} type="button" className="text-[11px] font-medium text-cobalt hover:text-ink" title="Select only the lines of this style (grouped by text height)" onClick={() => onChange(drafts.map((d) => (d.skip ? d : { ...d, included: styles.get(d.key) === nm })))}>Only style {nm}</button>
+                ))}
+              </span>
+            )}
+          </h2>
           <ul className="min-h-0 flex-1 divide-y divide-subtle overflow-y-auto" data-testid="region-list">
             {drafts.length === 0 && <li className="p-4 text-[13px] text-ink-2">No lines. Use the Draw tool to box some text.</li>}
             {drafts.map((d, i) => (
@@ -127,6 +153,7 @@ export function RegionsView({ imageUrl, detect, drafts, onChange, onAnalyse, onB
                 <div className="flex items-center gap-2">
                   <input type="checkbox" aria-label={`Include line ${i + 1}`} checked={d.included} disabled={d.skip !== null} onChange={(e) => patch(d.key, { included: e.target.checked })} />
                   <span className="font-mono-tab text-[10px] text-ink-3">{String(i + 1).padStart(2, "0")}</span>
+                  {styles.has(d.key) && styleNames.length > 1 && <span data-testid="style-chip" className="font-mono-tab rounded-[2px] border border-hairline px-1 text-[10px] text-ink-2">Style {styles.get(d.key)}</span>}
                   <span className="font-mono-tab ml-auto text-[10.5px] text-ink-3">{d.bbox.x1 - d.bbox.x0} × {d.bbox.y1 - d.bbox.y0}</span>
                 </div>
                 {d.skip ? (

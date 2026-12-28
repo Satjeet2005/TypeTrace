@@ -38,6 +38,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/analyze/{run_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel
+         * @description Ask a running analysis to stop; it ends at the next candidate / stage boundary.
+         */
+        post: operations["cancel_v1_analyze__run_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/analyze/{run_id}/trace": {
         parameters: {
             query?: never;
@@ -219,6 +239,12 @@ export interface components {
          */
         Candidate: {
             /**
+             * Canonical Family
+             * @description One display name per equivalence group (a real member family).
+             * @default
+             */
+            canonical_family: string;
+            /**
              * D Score
              * @description Objective D at the best θ; lower is better.
              */
@@ -228,8 +254,14 @@ export interface components {
             /** Font Id */
             font_id: string;
             /**
+             * Group
+             * @description Equivalence group id (identical Latin outlines).
+             * @default
+             */
+            group: string;
+            /**
              * In Equivalent Set
-             * @description True for the best candidate and the designs tied with it.
+             * @description True for candidates of the best design when the verdict is equivalent_set.
              * @default false
              */
             in_equivalent_set: boolean;
@@ -240,6 +272,11 @@ export interface components {
              * @description D of the next candidate of a different design minus this D; None if last.
              */
             margin_to_next: number | null;
+            /**
+             * Members
+             * @description Every family of the group, canonical first (more than one only for identical-outline groups).
+             */
+            members: string[];
             params: components["schemas"]["RenderParams"];
             /**
              * Rank
@@ -757,7 +794,7 @@ export interface components {
          *
          *     ``stage``: a pipeline stage finished (``stage``, ``ms``); ``candidate``: the best D seen so
          *     far for a font (``font_id``, ``d``, ``step`` = evaluation counter); ``region``: region
-         *     ``index`` finished; ``done`` / ``error`` end the stream.
+         *     ``index`` finished; ``done`` / ``error`` / ``cancelled`` end the stream.
          */
         TraceEvent: {
             /** D */
@@ -783,7 +820,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "stage" | "candidate" | "region" | "done" | "error";
+            type: "stage" | "candidate" | "region" | "done" | "error" | "cancelled";
         };
         /** ValidationError */
         ValidationError: {
@@ -807,7 +844,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "dpr_assumed" | "dpr_guessed" | "hinted_input" | "size_unresolvable" | "tracking_unresolvable" | "low_ocr_confidence" | "degraded_image" | "thin_weight" | "seed_disagreement" | "ocr_failed" | "verdict_note";
+            code: "dpr_assumed" | "dpr_guessed" | "hinted_input" | "size_unresolvable" | "tracking_unresolvable" | "low_ocr_confidence" | "degraded_image" | "thin_weight" | "seed_disagreement" | "ocr_failed" | "verdict_note" | "measurement_unreliable";
             /**
              * Severity
              * @default warn
@@ -897,6 +934,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AnalyzeResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    cancel_v1_analyze__run_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Bad Request */

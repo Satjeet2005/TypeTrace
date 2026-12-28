@@ -115,3 +115,9 @@ Added the "project → UI" rule and the UI doc pointers to CLAUDE.md. Reason: th
 
 ## 2026-12-28 — Verdict thresholds calibrated; unknown gate uses retrieval similarity
 `unknown` is now `D + 8.0*(1 - top_sim) > 3.924` (`unknown_sim_weight`, `unknown_max_score`; replaces `approximate_max_d`). Reason: D alone flags only 8.5% of held-out-family lines at <= 3% in-index false-unknown; adding the retrieval similarity gives 54%. Tuned on synth-tune + synth-unknown only. Alternatives: D-only gate (rejected, see `docs/reports/verdict-calibration.md`), logistic on more features (similar gain, less interpretable). `match_max_d` 0.15 and `equivalent_delta` 0.02 confirmed by sweep. Also added `synth-unknown` (300 lines, seed 5001, held-out families) as a calibration-only suite.
+
+## 2026-12-28 — Verdict rework (owner follow-up)
+The retrieval-similarity unknown rule is **owner-approved**. `equivalent_set` is now only an M3 identical-outline group (a different design within epsilon is `approximate`); `match_max_d` 0.6 (Wilson-95% precision bound, not the plain 95% rule, which degenerates to D <= 2.0 and fails on synth-val); `equivalent_delta` 0.1 (containment 96.4% on synth-tune). One canonical family name per group (`Candidate.canonical_family`, `members`). Approximate copy changed to "best guess". See `docs/reports/verdict-calibration.md`.
+
+## 2026-12-28 — Honest ranges, cancellation, DPR re-fit
+Reported size/tracking intervals use calibrated half-widths (90% containment on reliable synth-tune lines) and are withheld (`measurement_unreliable`) when D > match_max_d; unknown DPR widens the size interval to 1x/2x/3x. Cooperative cancellation in the engine and `POST /v1/analyze/{id}/cancel`. DPR changes re-fit fonts with an `opsz` axis. Details in `docs/reports/ui-engine-followups.md`.

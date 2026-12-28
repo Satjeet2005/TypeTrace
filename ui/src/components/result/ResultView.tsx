@@ -5,6 +5,7 @@ import { baseDpr, regionCssBlock } from "../../lib/format";
 import { useToast } from "../chrome/Toast";
 import { WorkspaceHeader } from "../chrome/WorkspaceHeader";
 import { VerdictHeader } from "../verdict/VerdictHeader";
+import { DprControl } from "./DprControl";
 import { CandidateList } from "./CandidateList";
 import { CodeCard } from "./CodeCard";
 import { EvidenceStage, type Mode } from "./EvidenceStage";
@@ -18,11 +19,13 @@ interface Props {
   onRegionChange?: (i: number) => void;
   onEditText?: (region: number) => void;
   onCompare?: (region: number, rank: number) => void;
+  /** Re-run the analysis at another DPR (needed when the matched font has an optical-size axis). */
+  onRefit?: (dpr: number) => Promise<void> | void;
   backTo?: { to: string; label: string };
 }
 
 /** The Result screen for an analysis: every value on it comes from ``response`` (the API contract). */
-export function ResultView({ response, region: controlled, onRegionChange, onEditText, onCompare, backTo }: Props) {
+export function ResultView({ response, region: controlled, onRegionChange, onEditText, onCompare, onRefit, backTo }: Props) {
   const [inner, setInner] = useState(0);
   const idx = Math.min(controlled ?? inner, response.regions.length - 1);
   const r = response.regions[idx];
@@ -33,6 +36,7 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
   const [copyKey, setCopyKey] = useState(0);
   const toast = useToast();
   const mobile = useIsMobile();
+  const [refitting, setRefitting] = useState(false);
 
   useEffect(() => setAlt(false), [idx]);
   useEffect(() => {
@@ -55,6 +59,15 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
     [response, dprChoice, toast],
   );
 
+  const changeDpr = (d: number) => {
+    setDprChoice((c) => ({ ...c, [idx]: d }));
+    // opsz = size / DPR changes the glyph shapes, so those fonts must be fitted again
+    if (onRefit && r && "opsz" in (r.best?.params.axes ?? {})) {
+      setRefitting(true);
+      void Promise.resolve(onRefit(d)).finally(() => setRefitting(false));
+    }
+  };
+
   if (!r) return null;
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="result" data-verdict={r.verdict}>
@@ -65,14 +78,18 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
           <EvidenceStage result={r} initialMode={mode} guide={guide} compact={mobile} />
         </div>
         <div className="flex w-full shrink-0 flex-col border-t border-hairline bg-white lg:w-[380px] lg:overflow-y-auto lg:border-l lg:border-t-0 max-lg:contents">
-          <div className="space-y-3.5 p-4 max-lg:order-1">
+          <div className="space-y-3.5 p-4 max-lg:order-1" aria-busy={refitting}>
+            {refitting && <p role="status" data-testid="refitting" className="font-mono-tab text-[11px] uppercase tracking-[0.08em] text-ink-3">Re-fitting at the new DPR…</p>}
             <VerdictHeader result={r} onOpenCompare={() => onCompare?.(idx, 1)} alternativeChosen={alt} onChooseAlternative={() => setAlt((a) => !a)} />
-            <WarningsArea result={r} dpr={dpr} onDpr={(d) => setDprChoice((c) => ({ ...c, [idx]: d }))} onEditText={onEditText && (() => onEditText(idx))} />
+            <WarningsArea result={r} dpr={dpr} onDpr={changeDpr} onEditText={onEditText && (() => onEditText(idx))} />
             <CodeCard result={r} dpr={dpr} useAlternative={alt && r.verdict === "unknown"} copyKey={copyKey} />
           </div>
           <div className="space-y-3.5 p-4 pt-0 max-lg:order-4">
             <section className="border-t border-hairline pt-1">
-              <h2 className="font-mono-tab mb-1.5 text-[10px] uppercase tracking-[0.08em] text-ink-3">Parameters</h2>
+              <div className="mb-1.5 flex items-center justify-between">
+                <h2 className="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-ink-3">Parameters</h2>
+                {!r.warning_items.some((w) => w.code === "dpr_assumed" || w.code === "dpr_guessed") && <DprControl value={dpr} onChange={changeDpr} />}
+              </div>
               <ParameterRows result={r} dpr={dpr} onHover={setGuide} />
             </section>
             <section className="border-t border-hairline pt-2">

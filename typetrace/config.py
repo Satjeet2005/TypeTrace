@@ -207,6 +207,9 @@ class IdentifiabilityConfig(_Section):
     """Resolution limits: parameters whose step moves the image by less are unidentifiable."""
 
     tol_px: float
+    size_range_px: float  # half-width of the reported size interval (device px of ink height)
+    tracking_range_px: float  # half-width of the tracking interval (device px of line width)
+    plausible_dprs: tuple[float, ...]  # size interval covers all of these when DPR is unknown
 
 
 class ResearchConfig(_Section):

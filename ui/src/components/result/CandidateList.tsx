@@ -1,5 +1,5 @@
 import type { RegionResult } from "../../api/types";
-import { num } from "../../lib/format";
+import { displayName, num } from "../../lib/format";
 import { FontName } from "../verdict/FontName";
 import { LicenseTag } from "../verdict/LicenseTag";
 
@@ -12,7 +12,7 @@ export function CandidateList({ result, onCompare }: { result: RegionResult; onC
           <span className="font-mono-tab flex h-5 w-6 items-center justify-center rounded-[2px] border border-hairline text-[10px] text-ink-2">{String(i + 1).padStart(2, "0")}</span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <FontName fontId={c.font_id} name={c.family} className="truncate text-[13.5px] font-medium text-ink" />
+              <FontName fontId={c.font_id} name={displayName(c)} className="truncate text-[13.5px] font-medium text-ink" />
               <LicenseTag license={c.license} />
             </div>
             <div className="font-mono-tab text-[10.5px] text-ink-3">{c.style}{c.params.weight != null ? ` / wght ${Math.round(c.params.weight)}` : ""}</div>

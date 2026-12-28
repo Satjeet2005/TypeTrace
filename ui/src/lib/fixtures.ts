@@ -1,7 +1,7 @@
 // Real `typetrace analyze` results (scripts/make_ui_fixtures.py) for Storybook, tests and the
 // dev-only /fixture routes. Nothing here is hand-written: results, evidence images and trace
 // events are engine output; this module only maps file names to asset URLs.
-import type { AnalyzeResponse, DetectResponse, RegionResult, TraceEvent } from "../api/types";
+import type { AnalyzeResponse, CompareResponse, DetectResponse, RegionResult, TraceEvent } from "../api/types";
 
 const results = import.meta.glob("../../fixtures/*/region-*/result.json", { eager: true, import: "default" }) as Record<string, RegionResult>;
 const detects = import.meta.glob("../../fixtures/*/detect.json", { eager: true, import: "default" }) as Record<string, Omit<DetectResponse, "upload_id" | "min_text_px"> & { image: { width: number; height: number }; dpr: number | null }>;
@@ -57,5 +57,26 @@ export function sampleLabel(name: string): string {
   const b = r.best;
   if (!b) return "";
   const css = r.css[0];
-  return `${b.family}${css ? ` ${css.font_weight} / ${Math.round(css.font_size_px)}px` : ""}`;
+  return `${b.canonical_family || b.family}${css ? ` ${css.font_weight} / ${Math.round(css.font_size_px)}px` : ""}`;
+}
+
+// ---- compare mode (scripts/make_compare_fixture.py; absent until generated) ----
+const cmpJson = import.meta.glob("../../fixtures/compare/response.json", { eager: true, import: "default" }) as Record<string, CompareResponse>;
+const cmpSizes = import.meta.glob("../../fixtures/compare/sizes.json", { eager: true, import: "default" }) as Record<string, { design: { w: number; h: number }; build: { w: number; h: number } }>;
+
+export function fixtureCompare() {
+  const raw = Object.values(cmpJson)[0];
+  const sizes = Object.values(cmpSizes)[0];
+  if (!raw || !sizes) return null;
+  const fix = (r: RegionResult | null | undefined) => {
+    if (!r) return r;
+    const c = structuredClone(r);
+    for (const k of EV_KEYS) {
+      const f = c.evidence[k];
+      if (f) c.evidence[k] = asset(`compare/${f}`);
+    }
+    return c;
+  };
+  const result: CompareResponse = { ...raw, pairs: raw.pairs.map((p) => ({ ...p, design: fix(p.design) ?? null, build: fix(p.build) ?? null })) };
+  return { result, designUrl: asset("compare/design.png"), buildUrl: asset("compare/build.png"), designSize: sizes.design, buildSize: sizes.build };
 }

@@ -17,21 +17,21 @@ The Result screen (Screen 4) currently has only the Match state. The engine retu
 - **CTA:** `.pill-glossy` `Copy` (code card) as now.
 
 ### A2. Equivalent set
-- **When:** `verdict = "equivalent_set"`: several fonts reproduce the visible characters equally well (often near-identical designs, or text too short to separate them).
-- **Data:** `candidates[]` where `in_equivalent_set = true` (2–6 fonts), each with family, weight, licence, residual; `disambiguating_chars` (up to 5).
-- **Specimen header:** title "Equivalent *set*" (Instrument Serif accent on *set*); beneath, a flush hairline list of the tied fonts, each name set in its own font at 18 px with its licence tag (`2px` radius) and residual in Commit Mono.
-- **Metric plate:** `= Equivalent` | `Spread 0.004` (max − min residual in the set) | `Fonts 3`.
-- **Explanation line (13 px, ink-secondary):** "These fonts draw your text identically. Any of them reproduces the screenshot."
+- **When:** `verdict = "equivalent_set"`: the best design is an identical-outline group (M3 equivalence group: several families whose Latin outlines are identical, e.g. the Noto script variants), so the screenshot cannot tell them apart. Different designs that merely score close are `approximate`, not a set.
+- **Data:** `best.canonical_family` (one display name per group), `best.members` (every family of the group, canonical first), licence, residual.
+- **Specimen header:** the canonical name at 28 px in its own font; the member families are listed on expand ("Show the N families").
+- **Metric plate:** `= Equivalent` | `Residual 0.052` | `Families 3`.
+- **Explanation line (13 px, ink-secondary):** "N families draw these letters with identical outlines, so the screenshot cannot tell them apart. Any of them reproduces it."
 - **Disambiguation strip:** "A sample containing" + the characters as small keycaps (`a G R t 1`) + "would separate them." Clicking the strip opens Candidate compare (Screen 5) in N-way mode (see F).
-- **Code card:** shows CSS for the first font in the set, with a font-family stack listing all tied fonts (`font-family: 'Inter', 'Inter Display', sans-serif;`).
+- **Code card:** CSS with the canonical family name only (a real member, so the CSS works).
 - **CTA:** `.pill-glossy` `Copy` stays; secondary text link `Compare the set →`.
 
 ### A3. Approximate
-- **When:** `verdict = "approximate"`: the best font gets close but doesn't match exactly (the true font is probably not in the index, or the image is heavily degraded).
+- **When:** `verdict = "approximate"`: the fit is less certain: the best font's residual is above the match threshold, or a different design scores almost as well. Measured on synth-tune, the named family is right on about 72% of these lines (69% on synth-val), so the copy is a best guess, not "not in the index" (that wording is for Unknown only).
 - **Data:** best candidate as in Match; `best.score` higher than the match threshold; `warnings[]` explaining why if known.
 - **Specimen header:** label `CLOSEST REPRODUCIBLE` (micro-stamp) instead of `SPECIMEN MATCH`; font name as usual.
 - **Metric plate:** `≈ Approximate` (amber `#B45309` mark) | `Residual 0.084` | `Margin +0.006`.
-- **Explanation line:** "No font in the index matches exactly. This is the closest font that reproduces the screenshot."
+- **Explanation line:** "Best guess: <font>. The fit is less certain, so treat the family as likely rather than confirmed. This is the closest font that reproduces the screenshot."
 - **Evidence canvas:** opens in Difference mode by default so the user sees where it differs.
 - **Code card:** a comment line at the top of the CSS: `/* closest match, not exact */`.
 - **CTA:** `Copy` stays. Secondary link (later, when the paid-font fallback exists): `Try identifying the original →`.
@@ -59,6 +59,7 @@ Replace the confidence bars in the Parameters block.
 - **Row anatomy (flush, 1px dividers):** label (13 px ink-secondary) · value (Commit Mono 13 px, tabular) · range or note (11.5 px ink-tertiary).
 - **Resolved value:** `Size   48 px   ±0.5`.
 - **Value with a range:** `Letter spacing   −0.029 em   −0.034 to −0.024`.
+- **Ranges:** calibrated so the interval contains the true value on about 90% of reliable lines (synth-tune: size 90.7%, tracking 90.3%; synth-val read-only: 91.3% / 89.1%). With an unknown DPR the size range covers 1×, 2× and 3×. When the fit is poor (best residual above the match threshold) there is no range: the engine returns `measurement_unreliable` and the rows show "§ Measurement unreliable: the fit is poor, so this value may be well off."
 - **Unresolvable value:** value shown in ink-tertiary with the range, plus a `§` marginalia line under the row: "§ Too small to measure exactly. Any value in this range looks the same."
 - **Not applicable:** `Line height   —   one line only`.
 - **Weight on a variable font:** show the exact axis value (`wght 612`) and the CSS value (`600`) side by side.
@@ -78,6 +79,7 @@ Replace the confidence bars in the Parameters block.
 | Hinted input | Linux-style rendering | Letter spacing looks rounded to whole pixels, so values are approximate. | none |
 | Size unresolvable | Size range only | The text is too small to measure size exactly. | none |
 | Tracking unresolvable | Letter spacing range only | Too few or too small letters to measure spacing exactly. | none |
+| Measurement unreliable | Measurement unreliable | The fit is poor, so size and spacing are rough guesses. | none |
 | Low OCR confidence | Text may be misread | Check the text; a wrong letter changes the match. | `Edit text →` (re-runs with known text) |
 | Degraded image | Compressed image | JPEG artefacts reduce accuracy. | none |
 | Thin weight | Very thin strokes | Thin weights are hard to measure at small sizes. | none |

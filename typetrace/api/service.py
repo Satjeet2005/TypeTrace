@@ -11,6 +11,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from typetrace.config import Config
+from typetrace.errors import CancelledError
 from typetrace.ingest import load_image
 from typetrace.models import (
     AnalyzeBody,
@@ -99,7 +100,11 @@ def run_id_for(body: AnalyzeBody) -> str:
 
 
 def analyze(
-    engine: Engine, store: RunStore, body: AnalyzeBody, on_event: EventSink | None = None
+    engine: Engine,
+    store: RunStore,
+    body: AnalyzeBody,
+    on_event: EventSink | None = None,
+    cancel: Callable[[], bool] | None = None,
 ) -> AnalyzeResponse:
     """Analyse each requested region of an uploaded image; evidence goes to the run store."""
     cfg = engine.cfg
@@ -112,6 +117,8 @@ def analyze(
         guess = guess_dpr(width, [r.bbox_px.y1 - r.bbox_px.y0 for r in body.regions])
     dpr = body.dpr if body.dpr is not None else (guess.dpr if guess else None)
     for i, spec in enumerate(body.regions):
+        if cancel is not None and cancel():
+            raise CancelledError("analysis cancelled")
 
         def sink(ev: TraceEvent, i: int = i) -> None:
             if on_event is not None:
@@ -125,7 +132,9 @@ def analyze(
             out_dir=str(store.region_dir(rid, i)),
             hinting_prior=body.hinting_prior,
         )
-        results.append(_with_guess(engine.analyze(req, on_event=sink).result, guess))
+        res = engine.analyze(req, on_event=sink, cancel=cancel).result
+        # report the box the caller asked for (the engine analysed it plus a pad)
+        results.append(_with_guess(res.model_copy(update={"region": spec.bbox_px}), guess))
         if on_event is not None:
             on_event(TraceEvent(type="region", region=i))
     resp = AnalyzeResponse(id=rid, upload_id=body.upload_id, regions=results)

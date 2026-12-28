@@ -3,6 +3,7 @@ import { ApiError } from "../api/client";
 import { useAnalysis } from "../api/hooks";
 import { FontUrlContext } from "../lib/useFontFace";
 import { api } from "../api/client";
+import { useQueryClient } from "@tanstack/react-query";
 import { ResultView } from "../components/result/ResultView";
 import { EngineOffline, ErrorDialog, ResultSkeleton } from "../components/system/SystemStates";
 
@@ -11,6 +12,7 @@ export function Result() {
   const nav = useNavigate();
   const [sp, setSp] = useSearchParams();
   const q = useAnalysis(id);
+  const qc = useQueryClient();
   if (q.error instanceof ApiError && q.error.offline) return <EngineOffline />;
   if (q.error) return <ErrorDialog error={q.error} onRetry={() => void q.refetch()} onClose={() => nav("/upload")} />;
   if (!q.data) return <ResultSkeleton />;
@@ -22,6 +24,16 @@ export function Result() {
         region={region}
         onRegionChange={(i) => setSp({ r: String(i) }, { replace: true })}
         onEditText={() => nav("/upload")}
+        onRefit={async (dpr) => {
+          const res = await api.analyze({
+            upload_id: q.data.upload_id,
+            dpr,
+            hinting_prior: "auto",
+            regions: q.data.regions.map((r) => ({ bbox_px: r.region, text: r.ocr?.source === "user" ? r.text : null })),
+          });
+          qc.setQueryData(["analysis", res.id], res);
+          nav(`/result/${res.id}?r=${region}`, { replace: true });
+        }}
         backTo={{ to: "/upload", label: "← New image" }}
       />
     </FontUrlContext.Provider>

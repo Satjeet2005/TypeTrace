@@ -23,3 +23,6 @@ export type TraceEvent = S["TraceEvent"];
 export type ErrorBody = S["ErrorBody"];
 export type Verdict = RegionResult["verdict"];
 export type WarningCode = WarningItem["code"];
+export type ComparePair = S["ComparePair"];
+export type Fix = S["Fix"];
+export type CompareStatus = S["ComparePair"]["status"];

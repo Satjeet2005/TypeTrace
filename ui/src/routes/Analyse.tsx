@@ -18,6 +18,7 @@ export function Analyse() {
   const [attempt, setAttempt] = useState(0);
   const started = useRef<number | null>(null);
   const source = useRef<EventSource | null>(null);
+  const runId = useRef<string | null>(null);
   const elapsed = useElapsed(started.current, status === "running");
   const body = session.body;
 
@@ -29,6 +30,7 @@ export function Analyse() {
     (async () => {
       try {
         const { id } = await api.analyzeStart(body);
+        runId.current = id;
         if (!alive) return;
         const es = new EventSource(api.traceUrl(id));
         source.current = es;
@@ -38,6 +40,10 @@ export function Analyse() {
           es.close();
           void qc.invalidateQueries({ queryKey: ["analysis", id] });
           nav(`/result/${id}`, { replace: true });
+        });
+        es.addEventListener("cancelled", () => {
+          es.close();
+          setStatus("cancelled");
         });
         es.addEventListener("error", ((m: MessageEvent) => {
           es.close();
@@ -67,7 +73,10 @@ export function Analyse() {
       regions={body.regions.length}
       elapsedS={elapsed}
       error={error}
-      onCancel={() => { source.current?.close(); setStatus("cancelled"); }}
+      onCancel={() => {
+        // ask the engine to stop (it ends at the next candidate / stage); the SSE "cancelled" event flips the view
+        if (runId.current) void api.cancel(runId.current).catch(() => { source.current?.close(); setStatus("cancelled"); });
+      }}
       onRetry={() => setAttempt((a) => a + 1)}
       onBack={() => nav("/regions")}
     />

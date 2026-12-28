@@ -24,6 +24,7 @@ class Ranked:
     slug: str
     group: str
     d: float
+    members: int = 1  # families sharing this design's identical Latin outlines
 
 
 @dataclass(frozen=True)
@@ -47,10 +48,12 @@ def decide(
       in the corpus). ``top_sim`` is the best retrieval similarity; a large D alone mostly means a
       failed fit, so the retrieval similarity carries most of the weight. ``None`` (no
       retrieval) drops the similarity term.
-    * ``equivalent_set``: another *design* (different equivalence group) is within
-      ``equivalent_delta`` of the best D, or the best design has several member families
-      (identical Latin outlines): the data cannot choose.
-    * ``match``: best D at most ``match_max_d`` and no rival; otherwise ``approximate``.
+    * ``approximate``: another *design* (different equivalence group) is within
+      ``equivalent_delta`` of the best D (the data cannot choose between designs), or the best D
+      is above ``match_max_d``.
+    * ``equivalent_set``: the best design is an identical-outline group of several families
+      (``Ranked.members > 1``): the fit cannot tell them apart, and they are one design.
+    * ``match``: a single-family design, best D at most ``match_max_d``, no rival design.
     * ``integer_win`` (hinted integer advances) caps the label at ``approximate``.
     """
     vc = (config or default_config()).verdict
@@ -69,14 +72,13 @@ def decide(
     rivals = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
     label: VerdictLabel
     if rivals:
-        label, reason = (
-            "equivalent_set",
-            f"{len(rivals)} other design(s) within {vc.equivalent_delta}",
-        )
-    elif best.d <= vc.match_max_d:
-        label, reason = "match", ""
-    else:
+        label, reason = "approximate", f"{len(rivals)} other design(s) within {vc.equivalent_delta}"
+    elif best.d > vc.match_max_d:
         label, reason = "approximate", f"best D {best.d:.3f} above match threshold {vc.match_max_d}"
+    elif best.members > 1:
+        label, reason = "equivalent_set", f"{best.members} families share these outlines"
+    else:
+        label, reason = "match", ""
     if integer_win and label in ("match", "equivalent_set"):
         label, reason = "approximate", "capped: hinted integer advances won"
     return Decision(label, rivals, reason)

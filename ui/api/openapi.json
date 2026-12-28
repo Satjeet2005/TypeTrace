@@ -168,6 +168,12 @@
     "additionalProperties": false,
     "description": "One font candidate with its best-fit parameters (``params``: size, weight, tracking, ...).",
     "properties": {
+     "canonical_family": {
+      "default": "",
+      "description": "One display name per equivalence group (a real member family).",
+      "title": "Canonical Family",
+      "type": "string"
+     },
      "d_score": {
       "description": "Objective D at the best \u03b8; lower is better.",
       "title": "D Score",
@@ -181,9 +187,15 @@
       "title": "Font Id",
       "type": "string"
      },
+     "group": {
+      "default": "",
+      "description": "Equivalence group id (identical Latin outlines).",
+      "title": "Group",
+      "type": "string"
+     },
      "in_equivalent_set": {
       "default": false,
-      "description": "True for the best candidate and the designs tied with it.",
+      "description": "True for candidates of the best design when the verdict is equivalent_set.",
       "title": "In Equivalent Set",
       "type": "boolean"
      },
@@ -210,6 +222,14 @@
       "description": "D of the next candidate of a different design minus this D; None if last.",
       "title": "Margin To Next"
      },
+     "members": {
+      "description": "Every family of the group, canonical first (more than one only for identical-outline groups).",
+      "items": {
+       "type": "string"
+      },
+      "title": "Members",
+      "type": "array"
+     },
      "params": {
       "$ref": "#/components/schemas/RenderParams"
      },
@@ -233,7 +253,10 @@
      "d_score",
      "rank",
      "margin_to_next",
-     "in_equivalent_set"
+     "in_equivalent_set",
+     "group",
+     "canonical_family",
+     "members"
     ],
     "title": "Candidate",
     "type": "object"
@@ -1427,7 +1450,7 @@
    },
    "TraceEvent": {
     "additionalProperties": false,
-    "description": "One server-sent event of ``GET /v1/analyze/{id}/trace``.\n\n``stage``: a pipeline stage finished (``stage``, ``ms``); ``candidate``: the best D seen so\nfar for a font (``font_id``, ``d``, ``step`` = evaluation counter); ``region``: region\n``index`` finished; ``done`` / ``error`` end the stream.",
+    "description": "One server-sent event of ``GET /v1/analyze/{id}/trace``.\n\n``stage``: a pipeline stage finished (``stage``, ``ms``); ``candidate``: the best D seen so\nfar for a font (``font_id``, ``d``, ``step`` = evaluation counter); ``region``: region\n``index`` finished; ``done`` / ``error`` / ``cancelled`` end the stream.",
     "properties": {
      "d": {
       "anyOf": [
@@ -1528,7 +1551,8 @@
        "candidate",
        "region",
        "done",
-       "error"
+       "error",
+       "cancelled"
       ],
       "title": "Type",
       "type": "string"
@@ -1604,7 +1628,8 @@
        "thin_weight",
        "seed_disagreement",
        "ocr_failed",
-       "verdict_note"
+       "verdict_note",
+       "measurement_unreliable"
       ],
       "title": "Code",
       "type": "string"
@@ -1766,6 +1791,64 @@
      }
     },
     "summary": "Analysis"
+   }
+  },
+  "/v1/analyze/{run_id}/cancel": {
+   "post": {
+    "description": "Ask a running analysis to stop; it ends at the next candidate / stage boundary.",
+    "operationId": "cancel_v1_analyze__run_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Internal Server Error"
+     }
+    },
+    "summary": "Cancel"
    }
   },
   "/v1/analyze/{run_id}/trace": {

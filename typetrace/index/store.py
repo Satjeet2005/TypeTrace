@@ -76,6 +76,33 @@ class FontIndex:
             return []
         return [self.instances[i] for i in self._by_group[g] if self.instances[i].slug == slug]
 
+    def group_info(self, group: str) -> tuple[str, list[str]]:
+        """``(canonical family, member families)`` of an equivalence group (identical outlines).
+
+        The canonical name is a real member (its CSS family name works): the member whose name
+        mentions ``Latin``, else the one named like the common word prefix, else the member whose
+        slug is the group id. Members are sorted with the canonical one first.
+        """
+        idx = self._by_group.get(group, [])
+        fams = sorted({self.instances[i].family for i in idx})
+        if not fams:
+            return group, []
+        prefix: list[str] = []
+        for words in zip(*(f.split() for f in fams), strict=False):
+            if len(set(words)) != 1:
+                break
+            prefix.append(words[0])
+        by_slug = next(
+            (self.instances[i].family for i in idx if self.instances[i].slug == group), ""
+        )
+        canonical = (
+            next((f for f in fams if "Latin" in f.split()), "")
+            or next((f for f in fams if f == " ".join(prefix)), "")
+            or by_slug
+            or fams[0]
+        )
+        return canonical, [canonical, *[f for f in fams if f != canonical]]
+
     def check_embedder(self, adapter_sha256: str) -> None:
         """Raise unless the index was built with the embedder that now queries it."""
         if self.meta.get("adapter_sha256", "") != adapter_sha256:

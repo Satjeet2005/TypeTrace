@@ -24,8 +24,8 @@ lambda_ssim = 1.0            # PLACEHOLDER
 
 [verdict]
 # Calibrated by scripts/calibrate_verdict.py on synth-tune + synth-unknown (docs/reports/verdict-calibration.md)
-match_max_d = 0.15           # sweep 0.10-0.25: 0.15 keeps 'match' family precision at 97.9%
-equivalent_delta = 0.02      # sweep 0.01-0.05: marginal; kept
+match_max_d = 0.6            # max match coverage with Wilson-95% lower bound on family precision >= 95%
+equivalent_delta = 0.1       # a different design within this D makes the line 'approximate'; sets contain the truth 96% (tune)
 unknown_sim_weight = 8.0     # unknown when D + w * (1 - top retrieval similarity) > unknown_max_score
 unknown_max_score = 3.924    # 3% of in-index synth-tune lines; flags 54% of held-out-family lines
 n_disambiguating_chars = 5
@@ -157,6 +157,13 @@ refine_retrieval_top = 2
 # below this many device px cannot be resolved: such lines are excluded from the tracking / size
 # gates, reported separately, and carry a warning and a resolution interval.
 tol_px = 0.5
+# Reported intervals: half-widths calibrated so the interval contains the true value on 90% of
+# synth-tune lines whose fit is reliable (D <= match_max_d): q90 of |error| in device px
+# (size 0.71 px of ink height, tracking 4.22 px of line width). Read-only check on synth-val:
+# 90.8% / 89.1%. The gate tolerance above is NOT an accuracy claim; these are.
+size_range_px = 0.75
+tracking_range_px = 4.25
+plausible_dprs = [1.0, 2.0, 3.0]
 
 [research]
 # Experiments swap the objective ("scorer") or the rasteriser ("renderer") by name. Plugin modules

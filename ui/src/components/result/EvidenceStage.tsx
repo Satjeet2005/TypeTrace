@@ -111,7 +111,7 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
   const baseY = m ? m.baseline_px - origin[1] : null;
   const xhY = m && m.x_height_px != null && baseY != null ? baseY - m.x_height_px : null;
   const capY = m && m.cap_height_px != null && baseY != null ? baseY - m.cap_height_px : null;
-  const label = r.best ? `${r.best.family}${r.best.params.weight != null ? ` ${Math.round(r.best.params.weight)}` : ""}` : "";
+  const label = r.best ? `${r.best.canonical_family || r.best.family}${r.best.params.weight != null ? ` ${Math.round(r.best.params.weight)}` : ""}` : "";
   const active = hover ?? selected;
 
   return (

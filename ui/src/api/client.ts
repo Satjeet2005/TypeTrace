@@ -1,4 +1,4 @@
-import type { AnalyzeBody, AnalyzeResponse, DetectResponse, ErrorBody } from "./types";
+import type { AnalyzeBody, AnalyzeResponse, CompareResponse, DetectResponse, ErrorBody } from "./types";
 
 /** An API failure. ``errorId`` is the server's id to quote in bug reports. */
 export class ApiError extends Error {
@@ -57,6 +57,15 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     }),
+  cancel: (id: string) => request<{ id: string; status: string }>(`/v1/analyze/${id}/cancel`, { method: "POST" }),
+  compare: (design: Blob, build: Blob, dprDesign?: number, dprBuild?: number) => {
+    const form = new FormData();
+    form.append("design", design, "design");
+    form.append("build", build, "build");
+    if (dprDesign) form.append("dpr_design", String(dprDesign));
+    if (dprBuild) form.append("dpr_build", String(dprBuild));
+    return request<CompareResponse>("/v1/compare", { method: "POST", body: form });
+  },
   traceUrl: (id: string) => `/v1/analyze/${id}/trace`,
   analysis: (id: string) => request<AnalyzeResponse>(`/v1/analyze/${id}`),
   fontUrl: (fontId: string) => `/v1/fonts/${encodeURIComponent(fontId)}/file`,

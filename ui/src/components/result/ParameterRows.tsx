@@ -22,26 +22,29 @@ const Marginalia = ({ children }: { children: string }) => (
 export function ParameterRows({ result: r, dpr, onHover }: { result: RegionResult; dpr: number; onHover?: (p: "size" | "tracking" | null) => void }) {
   const v = cssValues(r, dpr);
   if (!v || !r.best) return null;
+  const unreliable = r.warning_items.some((w) => w.code === "measurement_unreliable");
   const sizeBad = r.warning_items.some((w) => w.code === "size_unresolvable");
   const trackBad = r.warning_items.some((w) => w.code === "tracking_unresolvable");
   // the engine's range is for the fitted DPR; rescale if the user changed DPR
   const k = baseDpr(r) / dpr;
   const sr = r.size_css_range;
   const tr = r.tracking_em_range;
-  const sizeNote = sr ? (sizeBad ? `${trim(sr[0] * k, 2)} to ${trim(sr[1] * k, 2)}` : `\u00b1${trim(((sr[1] - sr[0]) / 2) * k, 2)}`) : undefined;
+  const sizeNote = sr ? `${trim(sr[0] * k, 2)} to ${trim(sr[1] * k, 2)}` : undefined;
   const trackNote = tr ? `${num(tr[0], 3)} to ${num(tr[1], 3)}` : undefined;
   const w = r.best.params.weight;
   return (
     <div className="divide-y divide-subtle" data-testid="parameters">
       <Row label="Weight" value={`CSS ${v.weight}`} note={w != null ? `wght ${v.weightExact}` : "static"} />
       <div onMouseEnter={() => onHover?.("size")} onMouseLeave={() => onHover?.(null)}>
-        <Row label="Size" value={`${trim(v.sizePx, 2)} px`} note={sizeNote} dim={sizeBad}>
+        <Row label="Size" value={`${trim(v.sizePx, 2)} px`} note={sizeNote} dim={sizeBad || unreliable}>
+          {unreliable && <Marginalia>Measurement unreliable: the fit is poor, so this value may be well off.</Marginalia>}
           {sizeBad && <Marginalia>Too small to measure exactly. Any value in this range looks the same.</Marginalia>}
         </Row>
       </div>
       <div onMouseEnter={() => onHover?.("tracking")} onMouseLeave={() => onHover?.(null)}>
-        {tr ? (
-          <Row label="Letter spacing" value={em(v.letterSpacingEm)} note={trackNote} dim={trackBad}>
+        {tr || unreliable ? (
+          <Row label="Letter spacing" value={em(v.letterSpacingEm)} note={trackNote} dim={trackBad || unreliable}>
+            {unreliable && <Marginalia>Measurement unreliable: the fit is poor, so this value may be well off.</Marginalia>}
             {trackBad && <Marginalia>Too small to measure exactly. Any value in this range looks the same.</Marginalia>}
           </Row>
         ) : (

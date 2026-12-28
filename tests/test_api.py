@@ -44,7 +44,7 @@ REGION_FIELDS = {
 }  # fmt: skip
 CANDIDATE_FIELDS = {
     "font_id", "family", "style", "license", "params", "d_score", "rank", "margin_to_next",
-    "in_equivalent_set",
+    "in_equivalent_set", "group", "canonical_family", "members",
 }  # fmt: skip
 EVIDENCE_FIELDS = {
     "overlay_png", "heatmap_png", "original_png", "reconstruction_png", "trace_jsonl",
@@ -313,3 +313,41 @@ def test_auto_dpr_is_guessed_from_width_and_reported(
     # an explicit DPR is never overridden
     r1 = c.post("/v1/analyze", json={**body, "dpr": 1}).json()["regions"][0]
     assert r1["dpr_guess"] is None
+
+
+def test_cancel_stops_a_running_analysis(tmp_path: Path) -> None:
+    import threading
+    import time
+
+    from typetrace.errors import CancelledError
+
+    started = threading.Event()
+
+    class Slow(FakeEngine):
+        def analyze(
+            self, req: AnalyzeRequest, on_event: Any = None, cancel: Any = None, **_: Any
+        ) -> Fitted:
+            started.set()
+            for _i in range(200):  # a long fit that polls the flag between candidates
+                if cancel is not None and cancel():
+                    raise CancelledError("analysis cancelled")
+                time.sleep(0.02)
+            return super().analyze(req, on_event)
+
+    eng = Slow()
+    eng.lines[255] = [_line("Hello", 10, 10, 100, 40)]
+    c = TestClient(create_app(eng, RunStore(tmp_path)))  # type: ignore[arg-type]
+    up = c.post("/v1/detect", files={"image": ("a.png", _png(), "image/png")}).json()
+    body = {"upload_id": up["upload_id"], "regions": [{"bbox_px": up["lines"][0]["bbox_px"]}]}
+    rid = c.post("/v1/analyze?wait=false", json=body).json()["id"]
+    assert started.wait(5)
+    assert c.post(f"/v1/analyze/{rid}/cancel").status_code == 202
+    for _i in range(100):
+        r = c.get(f"/v1/analyze/{rid}")
+        if r.status_code != 202:
+            break
+        time.sleep(0.05)
+    assert r.status_code == 409 and r.json()["code"] == "cancelled"
+    assert "event: cancelled" in c.get(f"/v1/analyze/{rid}/trace").text
+    assert c.post(f"/v1/analyze/{rid}/cancel").status_code == 409  # already over
+    assert c.post("/v1/analyze/nope/cancel").status_code == 404
