@@ -101,10 +101,11 @@ test("a DPR guess is shown before analysis and the options bar sets the DPR and 
   await expect(page.locator("#optionsSummary")).toContainText("DPR: Auto");
 });
 
-test("text that is too small is flagged and cannot be analysed", async ({ page }) => {
+test("text that is too small shows the small state with Continue anyway / Choose another", async ({ page }) => {
   await page.getByTestId("file-input").setInputFiles(asset("tiny-text.png"));
-  await expect(page.getByTestId("detect-notes")).toContainText("Text is under 8 px tall: too small to measure.", { timeout: 60_000 });
-  await expect(page.getByTestId("analyse")).toBeDisabled();
+  await expect(page.getByTestId("small-notice")).toContainText("smaller than 8 px", { timeout: 60_000 });
+  await expect(page.getByTestId("continue-anyway")).toBeVisible();
+  await expect(page.getByTestId("choose-another")).toBeVisible();
 });
 
 test("sample specimens load a real fixture and quote the engine's real result", async ({ page }) => {

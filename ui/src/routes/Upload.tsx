@@ -17,14 +17,15 @@ const LOW_RES_PX = 40;
 const DPRS = [["", "Auto"], ["1", "1×"], ["2", "2×"], ["3", "3×"]] as const;
 const PRIORS: [Prior, string][] = [["auto", "Auto"], ["mac_win", "macOS / Win"], ["linux", "Linux"]];
 
-/** Detection notices (MISSING_SCREENS E): every one is derived from the /v1/detect response. */
+/**
+ * Detection notices (MISSING_SCREENS E), all derived from the /v1/detect response. Nothing here blocks the
+ * Analyse button: no text, only non-Latin text and many lines are handled on the Region select screen; the
+ * all-too-small case has its own design state ("Continue anyway" / "Choose another screenshot").
+ */
 function notices(d: DetectResponse): { text: string; fatal: boolean }[] {
   const out: { text: string; fatal: boolean }[] = [];
   const usable = d.lines.filter((l) => !l.too_small && l.script === "latin");
-  if (d.lines.length === 0) out.push({ text: "No text found in this image.", fatal: true });
-  else if (usable.length === 0 && d.lines.every((l) => l.script !== "latin")) out.push({ text: "Only Latin text is supported.", fatal: true });
-  else if (usable.length === 0) out.push({ text: `Text is under ${d.min_text_px} px tall: too small to measure.`, fatal: true });
-  else {
+  if (usable.length > 0) {
     const small = d.lines.filter((l) => l.too_small).length;
     if (small) out.push({ text: `${small} line${small > 1 ? "s" : ""} under ${d.min_text_px} px tall will be skipped.`, fatal: false });
     const non = d.lines.filter((l) => l.script !== "latin").length;
@@ -170,8 +171,11 @@ export function Upload() {
     toast(`Loaded sample: ${s.title}`);
   };
 
+  /** Every line is Latin but under min_text_px: the design's "text too small" state (Continue anyway / Choose another). */
+  const smallOnly = !!detect && detect.lines.length > 0 && detect.lines.every((l) => l.script === "latin" && l.too_small);
+  const maxH = smallOnly && detect ? Math.max(...detect.lines.map((l) => l.bbox_px.y1 - l.bbox_px.y0)) : 0;
   const notes = detect ? notices(detect) : [];
-  const fatal = notes.some((n) => n.fatal);
+  const fatal = false;
   const lowRes = dims !== null && dims.h < LOW_RES_PX;
   const loaded = !!preview;
   const busy = phase === "uploading" || phase === "detecting";
@@ -239,15 +243,15 @@ export function Upload() {
             <input ref={input} id="fileInput" data-testid="file-input" type="file" accept={TYPES.join(",")} className="sr-only" aria-label="Choose a screenshot file" onChange={(e) => { const f = e.target.files?.[0]; if (f) void take(f); }} />
 
             <div className="optical-aperture relative flex flex-1 flex-col items-center justify-center rounded-[9px] px-6 py-8 text-center">
-              <span aria-hidden="true" className="crop-mark crop-tl pointer-events-none absolute top-3 left-3 h-3.5 w-3.5 border-t-[1.5px] border-l-[1.5px] border-[#111317]/35"></span>
-              <span aria-hidden="true" className="crop-mark crop-tr pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 border-t-[1.5px] border-r-[1.5px] border-[#111317]/35"></span>
-              <span aria-hidden="true" className="crop-mark crop-bl pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 border-b-[1.5px] border-l-[1.5px] border-[#111317]/35"></span>
-              <span aria-hidden="true" className="crop-mark crop-br pointer-events-none absolute right-3 bottom-3 h-3.5 w-3.5 border-r-[1.5px] border-b-[1.5px] border-[#111317]/35"></span>
+              <span aria-hidden="true" className="crop-mark crop-tl pointer-events-none absolute top-3 left-3 h-3.5 w-3.5 border-t-[1.5px] border-l-[1.5px] border-[#111317]/35" style={smallOnly ? { borderColor: "rgba(217,119,6,0.75)" } : undefined}></span>
+              <span aria-hidden="true" className="crop-mark crop-tr pointer-events-none absolute top-3 right-3 h-3.5 w-3.5 border-t-[1.5px] border-r-[1.5px] border-[#111317]/35" style={smallOnly ? { borderColor: "rgba(217,119,6,0.75)" } : undefined}></span>
+              <span aria-hidden="true" className="crop-mark crop-bl pointer-events-none absolute bottom-3 left-3 h-3.5 w-3.5 border-b-[1.5px] border-l-[1.5px] border-[#111317]/35" style={smallOnly ? { borderColor: "rgba(217,119,6,0.75)" } : undefined}></span>
+              <span aria-hidden="true" className="crop-mark crop-br pointer-events-none absolute right-3 bottom-3 h-3.5 w-3.5 border-r-[1.5px] border-b-[1.5px] border-[#111317]/35" style={smallOnly ? { borderColor: "rgba(217,119,6,0.75)" } : undefined}></span>
 
-              <span aria-hidden="true" className="font-mono-tab pointer-events-none absolute top-3.5 left-8 text-[9.5px] tracking-[0.08em] uppercase" style={{ color: loaded ? "#0062E6" : "#8A919E" }}>
-                {loaded ? "PLATE 01 / LOADED" : "PLATE 01 / READY"}
+              <span aria-hidden="true" className="font-mono-tab pointer-events-none absolute top-3.5 left-8 text-[9.5px] tracking-[0.08em] uppercase" style={{ color: smallOnly ? "#B45309" : loaded ? "#0062E6" : "#8A919E" }}>
+                {smallOnly && detect ? `PLATE 01 / DETECTED ${detect.lines.length} ${detect.lines.length === 1 ? "LINE" : "LINES"}` : loaded ? "PLATE 01 / LOADED" : "PLATE 01 / READY"}
               </span>
-              <span aria-hidden="true" className="font-mono-tab pointer-events-none absolute top-3.5 right-8 text-[9.5px] tracking-[0.08em] text-[#8A919E] uppercase">PNG / JPEG / WEBP</span>
+              <span aria-hidden="true" className="font-mono-tab pointer-events-none absolute top-3.5 right-8 text-[9.5px] tracking-[0.08em] text-[#8A919E] uppercase">{smallOnly ? `MAX H: ${maxH} PX` : "PNG / JPEG / WEBP"}</span>
 
               {!loaded && (
                 <div className="flex w-full flex-col items-center py-2">
@@ -306,7 +310,19 @@ export function Upload() {
                     </div>
                   )}
 
-                  {!busy && (
+                  {!busy && smallOnly && detect && (
+                    <>
+                      <div role="alert" data-testid="small-notice" className="mt-5 flex w-full max-w-[540px] items-start gap-2.5 border-y border-[#D97706]/40 bg-[#FFFBEB] px-4 py-3 text-left">
+                        <span aria-hidden="true" className="font-mono-tab shrink-0 text-[13px] leading-[1.35] font-semibold text-[#B45309]">§</span>
+                        <p className="m-0 text-[13px] leading-[1.45] text-[#111317]">The text in this image is smaller than <span className="font-mono-tab font-semibold text-[#B45309]">{detect.min_text_px} px</span>. Results will be unreliable guesses, not exact values.</p>
+                      </div>
+                      <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                        <button type="button" data-testid="continue-anyway" onClick={() => { set({ includeSmall: true }); nav("/regions"); }} className="cursor-pointer rounded-[4px] border border-[#CBD0D8] bg-white px-4 py-2 text-[12.5px] font-medium text-[#111317] transition-colors duration-150 hover:border-[#111317]">Continue anyway</button>
+                        <button type="button" data-testid="choose-another" onClick={replace} className="pill-glossy cursor-pointer rounded-full px-5 py-2 text-[13px] font-semibold tracking-[-0.01em]">Choose another screenshot</button>
+                      </div>
+                    </>
+                  )}
+                  {!busy && !smallOnly && (
                     <div className="mt-4 flex items-center gap-2.5">
                       <button id="replaceBtn" type="button" onClick={replace} className="cursor-pointer rounded-[4px] border border-[#CBD0D8] bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-[#5C626E] transition-colors duration-150 hover:border-[#8A919E] hover:text-[#111317]">
                         Replace
@@ -319,11 +335,11 @@ export function Upload() {
                 </div>
               )}
 
-              {(invalid || lowRes || notes.length > 0) && (
+              {(invalid || lowRes || (notes.length > 0 && !smallOnly)) && (
                 <div data-testid="detect-notes" className="mt-4 flex flex-col items-center gap-1.5">
                   {invalid && <div id="alertBanner" role="alert" className="font-mono-tab rounded-[5px] border border-[#D97706]/35 bg-[#FFFBEB] px-3 py-1.5 text-[11.5px] text-[#92400E]">{invalid}</div>}
                   {lowRes && <div role="alert" className="font-mono-tab rounded-[5px] border border-[#D97706]/35 bg-[#FFFBEB] px-3 py-1.5 text-[11.5px] text-[#92400E]">Low resolution detected (&lt; {LOW_RES_PX} px tall): results may be approximate</div>}
-                  {notes.map((n) => (
+                  {!smallOnly && notes.map((n) => (
                     <div key={n.text} role={n.fatal ? "alert" : "status"} className="font-mono-tab rounded-[5px] border border-[#D97706]/35 bg-[#FFFBEB] px-3 py-1.5 text-[11.5px] text-[#92400E]">{n.text}</div>
                   ))}
                 </div>

@@ -16,6 +16,7 @@ export default defineConfig({
     { name: "upload", testMatch: "upload.spec.ts", use: { baseURL: "http://localhost:5174" } },
     { name: "candidates", testMatch: "candidates.spec.ts", use: { baseURL: "http://localhost:5174" } },
     { name: "result", testMatch: "result.spec.ts", use: { baseURL: "http://localhost:5174" } },
+    { name: "detection", testMatch: "detection.spec.ts", use: { baseURL: "http://localhost:5174" } },
     { name: "landing", testMatch: "landing.spec.ts", use: { baseURL: "http://localhost:5174" } },
   ],
   webServer: [

@@ -15,9 +15,11 @@ export interface Session {
   body: AnalyzeBody | null;
   /** Candidate the user chose on the proof sheet, by `${analysisId}:${region}` -> font_id (client-side only). */
   picks: Record<string, string>;
+  /** "Continue anyway" on the too-small notice: include lines under min_text_px (unreliable results). */
+  includeSmall: boolean;
 }
 
-const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null, picks: {} };
+const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null, picks: {}, includeSmall: false };
 
 const Ctx = createContext<{ session: Session; set: (s: Partial<Session>) => void }>({ session: EMPTY, set: () => {} });
 export const useSession = () => useContext(Ctx);

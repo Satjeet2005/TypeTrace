@@ -5,6 +5,7 @@ import { api, ApiError } from "../api/client";
 import type { TraceEvent } from "../api/types";
 import { AnalyseView, useElapsed, type RunStatus } from "../components/analyse/AnalyseView";
 import { EngineOffline } from "../components/system/SystemStates";
+import { recordLatency } from "../lib/latency";
 import { useSession } from "../state/session";
 
 export function Analyse() {
@@ -38,6 +39,7 @@ export function Analyse() {
         for (const t of ["stage", "candidate", "region"]) es.addEventListener(t, push as EventListener);
         es.addEventListener("done", () => {
           es.close();
+          if (started.current) recordLatency(body.regions.length, Date.now() - started.current);
           void qc.invalidateQueries({ queryKey: ["analysis", id] });
           nav(`/result/${id}`, { replace: true });
         });

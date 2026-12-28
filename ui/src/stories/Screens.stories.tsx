@@ -24,6 +24,30 @@ export const RegionSelect_EditedText: S = {
   render: () => <Regions name="hero" tweak={(d) => d.map((r) => ({ ...r, text: "Ideas into reality!", edited: true }))} />,
 };
 /** A line excluded by the engine's rule (too small to measure). */
+function RegionsDetect({ detect: base, name }: { detect: Parameters<typeof RegionsView>[0]["detect"]; name: string }) {
+  const [drafts, setDrafts] = useState<RegionDraft[]>(() => draftsFrom(base));
+  return <RegionsView imageUrl={fixtureScreenshotUrl(name)} detect={base} drafts={drafts} onChange={setDrafts} onAnalyse={() => {}} onBack={() => {}} onChooseAnother={() => {}} fileName="screenshot.png" />;
+}
+const realDetect = (name: string) => fixtureDetect(name)!;
+/** E "No text found": a real detection with its lines removed (the engine returns no lines for a blank image). */
+export const Detect_NoText: S = { render: () => <RegionsDetect name="saas-hero" detect={{ ...realDetect("saas-hero"), lines: [] }} /> };
+/** E "Too many lines": the real pricing-table detection repeated to 40 lines (synthetic count, real boxes). */
+export const Detect_ManyLines: S = {
+  render: () => {
+    const d = realDetect("pricing-table");
+    const lines = Array.from({ length: 40 }, (_, i) => ({ ...d.lines[i % d.lines.length]!, id: i }));
+    return <RegionsDetect name="pricing-table" detect={{ ...d, lines }} />;
+  },
+};
+/** E "Non-Latin": SYNTHETIC. The engine's English-only OCR cannot produce this on real text, so a real detection is relabelled. */
+export const Detect_NonLatin: S = {
+  render: () => {
+    const d = realDetect("saas-hero");
+    const names = ["Cyrillic", "Greek", "Arabic"];
+    return <RegionsDetect name="saas-hero" detect={{ ...d, lines: d.lines.map((l, i) => ({ ...l, script: "other" as const, script_name: names[i % 3]! })) }} />;
+  },
+};
+
 export const RegionSelect_SkippedLine: S = {
   render: () => <Regions name="saas-hero" tweak={(d) => d.map((r, i) => (i === 0 ? { ...r, included: false, skip: "too_small" as const } : r))} />,
 };
