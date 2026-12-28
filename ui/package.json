@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run gen:docs && tsc -b && vite build",
     "typecheck": "tsc -b --noEmit",
     "gen:api": "openapi-typescript api/openapi.json -o src/api/schema.d.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "gen:docs": "node scripts/gen-docs.mjs"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^6.0.1",

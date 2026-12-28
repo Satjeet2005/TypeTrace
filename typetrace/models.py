@@ -188,15 +188,33 @@ class WarningItem(_Model):
 class RegionResult(_Model):
     """Result for one text region."""
 
-    region: BBox
-    verdict: VerdictLabel
-    assumed_dpr: list[float] | None = None
-    best: Candidate | None = None
-    candidates: list[Candidate] = Field(default_factory=list)
-    disambiguating_chars: list[str] = Field(default_factory=list)
-    css: list[CssResult] = Field(default_factory=list)
-    evidence: Evidence = Field(default_factory=Evidence)
-    timing_ms: dict[str, float] = Field(default_factory=dict)
+    region: BBox = Field(description="The analysed box in image pixels (origin top-left).")
+    verdict: VerdictLabel = Field(
+        description="match, equivalent_set, approximate or unknown (see the verdict thresholds)."
+    )
+    assumed_dpr: list[float] | None = Field(
+        default=None, description="DPRs the CSS was written for when the caller gave none."
+    )
+    best: Candidate | None = Field(
+        default=None, description="Top candidate with its fitted parameters; null when unknown."
+    )
+    candidates: list[Candidate] = Field(
+        default_factory=list, description="Ranked candidates, best (lowest residual D) first."
+    )
+    disambiguating_chars: list[str] = Field(
+        default_factory=list,
+        description="Characters that would best separate the top two candidates.",
+    )
+    css: list[CssResult] = Field(
+        default_factory=list, description="CSS declarations per DPR hypothesis."
+    )
+    evidence: Evidence = Field(
+        default_factory=Evidence,
+        description="Original, reconstruction, overlay and heatmap images.",
+    )
+    timing_ms: dict[str, float] = Field(
+        default_factory=dict, description="Wall time per pipeline stage in milliseconds."
+    )
     size_css_range: tuple[float, float] | None = Field(
         default=None,
         description="Resolution interval of font-size in CSS px (+-0.5 device px of ink height).",
@@ -210,7 +228,7 @@ class RegionResult(_Model):
         description="'unhinted_linear_advances' or 'hinted_integer_advances' "
         "(the latter caps the verdict at approximate).",
     )
-    warnings: list[str] = Field(default_factory=list)
+    warnings: list[str] = Field(default_factory=list, description="Human-readable warnings.")
     warning_items: list[WarningItem] = Field(
         default_factory=list, description="Structured form of ``warnings`` (same order)."
     )

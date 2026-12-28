@@ -13,7 +13,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Analyze */
+        /**
+         * Analyze
+         * @description Fit the chosen regions; `wait=false` returns 202 with a run id to follow via
+         *     `/trace` and `GET /v1/analyze/{id}`.
+         */
         post: operations["analyze_v1_analyze_post"];
         delete?: never;
         options?: never;
@@ -28,7 +32,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Analysis */
+        /**
+         * Analysis
+         * @description Fetch a finished analysis (202 while it is still running).
+         */
         get: operations["analysis_v1_analyze__run_id__get"];
         put?: never;
         post?: never;
@@ -65,7 +72,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Trace */
+        /**
+         * Trace
+         * @description Server-sent events for a run: stage timings, candidate residuals, then done, error
+         *     or cancelled.
+         */
         get: operations["trace_v1_analyze__run_id__trace_get"];
         put?: never;
         post?: never;
@@ -84,7 +95,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Compare */
+        /**
+         * Compare
+         * @description Pair the text lines of a design and a build screenshot and list the CSS fixes ranked
+         *     by impact.
+         */
         post: operations["compare_v1_compare_post"];
         delete?: never;
         options?: never;
@@ -101,7 +116,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Detect */
+        /**
+         * Detect
+         * @description Find text lines in an uploaded screenshot (multipart field `image`); returns an
+         *     upload id, DPR guess and one OCR line per box.
+         */
         post: operations["detect_v1_detect_post"];
         delete?: never;
         options?: never;
@@ -116,7 +135,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Evidence */
+        /**
+         * Evidence
+         * @description One evidence file of a region: overlay, heatmap, original, reconstruction or the
+         *     optimiser trace.
+         */
         get: operations["evidence_v1_evidence__run_id___region___name__get"];
         put?: never;
         post?: never;
@@ -133,7 +156,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Font File */
+        /**
+         * Font File
+         * @description The font file of an indexed, openly licensed font (for browser previews).
+         */
         get: operations["font_file_v1_fonts__font_id__file_get"];
         put?: never;
         post?: never;
@@ -150,7 +176,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Health */
+        /**
+         * Health
+         * @description Engine status: version and number of indexed font families.
+         */
         get: operations["health_v1_health_get"];
         put?: never;
         post?: never;
@@ -654,14 +683,27 @@ export interface components {
          * @description Result for one text region.
          */
         RegionResult: {
-            /** Assumed Dpr */
+            /**
+             * Assumed Dpr
+             * @description DPRs the CSS was written for when the caller gave none.
+             */
             assumed_dpr: number[] | null;
+            /** @description Top candidate with its fitted parameters; null when unknown. */
             best: components["schemas"]["Candidate"] | null;
-            /** Candidates */
+            /**
+             * Candidates
+             * @description Ranked candidates, best (lowest residual D) first.
+             */
             candidates: components["schemas"]["Candidate"][];
-            /** Css */
+            /**
+             * Css
+             * @description CSS declarations per DPR hypothesis.
+             */
             css: components["schemas"]["CssResult"][];
-            /** Disambiguating Chars */
+            /**
+             * Disambiguating Chars
+             * @description Characters that would best separate the top two candidates.
+             */
             disambiguating_chars: string[];
             /**
              * Dpr
@@ -670,6 +712,7 @@ export interface components {
             dpr: number | null;
             /** @description DPR inferred from the image width when the caller gave none. */
             dpr_guess: components["schemas"]["DprGuess"] | null;
+            /** @description Original, reconstruction, overlay and heatmap images. */
             evidence: components["schemas"]["Evidence"];
             /**
              * Index Families
@@ -680,6 +723,7 @@ export interface components {
             metrics: components["schemas"]["LineMetrics"] | null;
             /** @description Per-character OCR confidence. */
             ocr: components["schemas"]["OcrLine"] | null;
+            /** @description The analysed box in image pixels (origin top-left). */
             region: components["schemas"]["BBox"];
             /**
              * Rendering Profile
@@ -706,7 +750,10 @@ export interface components {
              * @default
              */
             text: string;
-            /** Timing Ms */
+            /**
+             * Timing Ms
+             * @description Wall time per pipeline stage in milliseconds.
+             */
             timing_ms: {
                 [key: string]: number;
             };
@@ -720,6 +767,7 @@ export interface components {
             ] | null;
             /**
              * Verdict
+             * @description match, equivalent_set, approximate or unknown (see the verdict thresholds).
              * @enum {string}
              */
             verdict: "match" | "equivalent_set" | "approximate" | "unknown";
@@ -728,7 +776,10 @@ export interface components {
              * @description Structured form of ``warnings`` (same order).
              */
             warning_items: components["schemas"]["WarningItem"][];
-            /** Warnings */
+            /**
+             * Warnings
+             * @description Human-readable warnings.
+             */
             warnings: string[];
         };
         /**

@@ -159,11 +159,15 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
 
     @app.get("/v1/health")
     def health() -> dict[str, Any]:
+        """Engine status: version and number of indexed font families."""
         e = eng()
         return {"status": "ok", "version": __version__, "index_families": len(e.index.group_of)}
 
     @app.post("/v1/detect", response_model=DetectResponse, responses=ERRORS)
     async def detect(image: Annotated[UploadFile, File()]) -> DetectResponse:
+        """Find text lines in an uploaded screenshot (multipart field `image`); returns an
+        upload id, DPR guess and one OCR line per box.
+        """
         data = await image.read()
         return await asyncio.get_running_loop().run_in_executor(
             pool, service.detect, eng(), st(), data
@@ -194,6 +198,9 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
 
     @app.post("/v1/analyze", response_model=AnalyzeResponse, responses=ERRORS)
     async def analyze(body: AnalyzeBody, wait: bool = True) -> AnalyzeResponse | JSONResponse:
+        """Fit the chosen regions; `wait=false` returns 202 with a run id to follow via
+        `/trace` and `GET /v1/analyze/{id}`.
+        """
         store = st()
         store.upload_path(body.upload_id)  # fail early with 400 on an unknown upload
         rid = service.run_id_for(body)
@@ -211,6 +218,7 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
 
     @app.get("/v1/analyze/{run_id}", response_model=AnalyzeResponse, responses=ERRORS)
     def analysis(run_id: str) -> AnalyzeResponse | JSONResponse:
+        """Fetch a finished analysis (202 while it is still running)."""
         job = jobs.get(run_id)
         if job is not None and not job.done.is_set():
             return JSONResponse(status_code=202, content={"id": run_id, "status": "running"})
@@ -230,6 +238,9 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
         responses={200: {"model": TraceEvent, "description": "text/event-stream of TraceEvent"}},
     )
     async def trace(run_id: str) -> EventSourceResponse:
+        """Server-sent events for a run: stage timings, candidate residuals, then done, error
+        or cancelled.
+        """
         job = jobs.get(run_id)
         if job is None:
             raise StoreError("unknown analysis id (trace is only kept while the server runs)")
@@ -250,6 +261,9 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
 
     @app.get("/v1/evidence/{run_id}/{region}/{name}")
     def evidence(run_id: str, region: int, name: str) -> FileResponse:
+        """One evidence file of a region: overlay, heatmap, original, reconstruction or the
+        optimiser trace.
+        """
         path = st().evidence_path(run_id, region, name)
         return FileResponse(path, media_type="application/x-ndjson" if name.endswith("l") else None)
 
@@ -266,6 +280,7 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
 
     @app.get("/v1/fonts/{font_id}/file")
     def font_file(font_id: str) -> FileResponse:
+        """The font file of an indexed, openly licensed font (for browser previews)."""
         e = eng()
         for inst in sorted(e.index.instances, key=lambda i: str(i.path)):
             if Path(inst.path).name == font_id:
@@ -281,6 +296,9 @@ def create_app(engine: Engine | None = None, store: RunStore | None = None) -> F
         dpr_design: Annotated[float | None, Form()] = None,
         dpr_build: Annotated[float | None, Form()] = None,
     ) -> CompareResponse:
+        """Pair the text lines of a design and a build screenshot and list the CSS fixes ranked
+        by impact.
+        """
         dd, bd = await design.read(), await build.read()
 
         def run() -> CompareResponse:

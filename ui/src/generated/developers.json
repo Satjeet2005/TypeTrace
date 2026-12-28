@@ -1,0 +1,381 @@
+{
+  "version": "0.1.0",
+  "host": "127.0.0.1",
+  "port": "8765",
+  "endpoints": [
+    {
+      "method": "POST",
+      "path": "/v1/analyze",
+      "purpose": "Fit the chosen regions; `wait=false` returns 202 with a run id to follow via `/trace` and `GET /v1/analyze/{id}`.",
+      "requestType": "application/json",
+      "responseType": "application/json",
+      "requestSchema": "AnalyzeBody",
+      "responseSchema": "AnalyzeResponse",
+      "request": "curl -X POST http://127.0.0.1:8765/v1/analyze \\\n  -H 'content-type: application/json' \\\n  -d '{\"upload_id\":\"<id from POST /v1/detect>\",\"dpr\":2,\"regions\":[{\"bbox_px\":{\"x0\":82,\"y0\":78,\"x1\":987,\"y1\":210},\"text\":\"Ideas into reality.\"}]}'",
+      "response": "{\n  \"id\": \"<run id>\",\n  \"upload_id\": \"<id from POST /v1/detect>\",\n  \"regions\": [\n    {\n      \"region\": {\n        \"x0\": 82,\n        \"y0\": 78,\n        \"x1\": 987,\n        \"y1\": 210\n      },\n      \"verdict\": \"match\",\n      \"assumed_dpr\": null,\n      \"best\": {\n        \"font_id\": \"Inter[opsz,wght].ttf\",\n        \"family\": \"Inter\",\n        \"style\": \"Regular\",\n        \"license\": \"OFL-1.1\",\n        \"params\": {\n          \"size_px\": 127.32472237790958,\n          \"weight\": 592.536030016594,\n          \"tracking_px\": -3.5048339805693587,\n          \"offset_x_px\": 0.66357421875,\n          \"offset_y_px\": -0.16699600219726562,\n          \"hinting\": \"none\",\n          \"dpr\": 2,\n          \"advance_mode\": \"linear\",\n          \"axes\": \"…\"\n        },\n        \"d_score\": 0.10188,\n        \"rank\": 0,\n        \"margin_to_next\": 0.56788,\n        \"in_equivalent_set\": false,\n        \"group\": \"inter\",\n        \"canonical_family\": \"Inter\",\n        \"members\": []\n      },\n      \"candidates\": [\n        {\n          \"font_id\": \"Inter[opsz,wght].ttf\",\n          \"family\": \"Inter\",\n          \"style\": \"Regular\",\n          \"license\": \"OFL-1.1\",\n          \"params\": {\n            \"size_px\": 127.32472237790958,\n            \"weight\": 592.536030016594,\n            \"tracking_px\": -3.5048339805693587,\n            \"offset_x_px\": 0.66357421875,\n            \"offset_y_px\": -0.16699600219726562,\n            \"hinting\": \"none\",\n            \"dpr\": 2,\n            \"advance_mode\": \"linear\",\n            \"axes\": {}\n          },\n          \"d_score\": 0.10188,\n          \"rank\": 0,\n          \"margin_to_next\": 0.56788,\n          \"in_equivalent_set\": false,\n          \"group\": \"inter\",\n          \"canonical_family\": \"Inter\",\n          \"members\": []\n        },\n        \"…\"\n      ],\n      \"disambiguating_chars\": [\n        \"1\",\n        \"K\",\n        \"@\",\n        \"X\",\n        \"Z\"\n      ],\n      \"css\": [\n        {\n          \"font_family\": \"Inter\",\n          \"font_size_px\": 63.66,\n          \"font_weight\": 593,\n          \"letter_spacing_em\": -0.028,\n          \"line_height_px\": null,\n          \"css\": \"font-family: \\\"Inter\\\";\\nfont-size: 63.66px;\\nfont-weight: 593;\\nletter-spacing: -0.028em;\"\n        }\n      ],\n      \"evidence\": {\n        \"overlay_png\": \"…\",\n        \"heatmap_png\": \"…\",\n        \"original_png\": \"…\",\n        \"reconstruction_png\": \"…\",\n        \"trace_jsonl\": \"…\",\n        \"per_glyph_error\": \"…\",\n        \"glyph_boxes\": \"…\",\n        \"crop_origin_px\": \"…\",\n        \"crop_size_px\": \"…\",\n        \"glyph_error_ok\": \"…\",\n        \"glyph_error_warn\": \"…\"\n      },\n      \"timing_ms\": \"…\",\n      \"size_css_range\": [\n        63.264,\n        64.06\n      ],\n      \"tracking_em_range\": [\n        -0.0294,\n        -0.0257\n      ],\n      \"rendering_profile\": \"unhinted_linear_advances\",\n      \"warnings\": [],\n      \"warning_items\": [],\n      \"text\": \"Ideas into reality.\",\n      \"ocr\": \"…\",\n      \"metrics\": \"…\",\n      \"size_px\": 127.325,\n      \"dpr\": 2,\n      \"index_families\": 298,\n      \"dpr_guess\": null\n    }\n  ]\n}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/analyze/{run_id}",
+      "purpose": "Fetch a finished analysis (202 while it is still running).",
+      "requestType": "—",
+      "responseType": "application/json",
+      "requestSchema": null,
+      "responseSchema": "AnalyzeResponse",
+      "request": "curl http://127.0.0.1:8765/v1/analyze/<run id>",
+      "response": "{\n  \"id\": \"<run id>\",\n  \"upload_id\": \"<id from POST /v1/detect>\",\n  \"regions\": [\n    {\n      \"region\": {\n        \"x0\": 82,\n        \"y0\": 78,\n        \"x1\": 987,\n        \"y1\": 210\n      },\n      \"verdict\": \"match\",\n      \"assumed_dpr\": null,\n      \"best\": {\n        \"font_id\": \"Inter[opsz,wght].ttf\",\n        \"family\": \"Inter\",\n        \"style\": \"Regular\",\n        \"license\": \"OFL-1.1\",\n        \"params\": {\n          \"size_px\": 127.32472237790958,\n          \"weight\": 592.536030016594,\n          \"tracking_px\": -3.5048339805693587,\n          \"offset_x_px\": 0.66357421875,\n          \"offset_y_px\": -0.16699600219726562,\n          \"hinting\": \"none\",\n          \"dpr\": 2,\n          \"advance_mode\": \"linear\",\n          \"axes\": \"…\"\n        },\n        \"d_score\": 0.10188,\n        \"rank\": 0,\n        \"margin_to_next\": 0.56788,\n        \"in_equivalent_set\": false,\n        \"group\": \"inter\",\n        \"canonical_family\": \"Inter\",\n        \"members\": []\n      },\n      \"candidates\": [\n        {\n          \"font_id\": \"Inter[opsz,wght].ttf\",\n          \"family\": \"Inter\",\n          \"style\": \"Regular\",\n          \"license\": \"OFL-1.1\",\n          \"params\": {\n            \"size_px\": 127.32472237790958,\n            \"weight\": 592.536030016594,\n            \"tracking_px\": -3.5048339805693587,\n            \"offset_x_px\": 0.66357421875,\n            \"offset_y_px\": -0.16699600219726562,\n            \"hinting\": \"none\",\n            \"dpr\": 2,\n            \"advance_mode\": \"linear\",\n            \"axes\": {}\n          },\n          \"d_score\": 0.10188,\n          \"rank\": 0,\n          \"margin_to_next\": 0.56788,\n          \"in_equivalent_set\": false,\n          \"group\": \"inter\",\n          \"canonical_family\": \"Inter\",\n          \"members\": []\n        },\n        \"…\"\n      ],\n      \"disambiguating_chars\": [\n        \"1\",\n        \"K\",\n        \"@\",\n        \"X\",\n        \"Z\"\n      ],\n      \"css\": [\n        {\n          \"font_family\": \"Inter\",\n          \"font_size_px\": 63.66,\n          \"font_weight\": 593,\n          \"letter_spacing_em\": -0.028,\n          \"line_height_px\": null,\n          \"css\": \"font-family: \\\"Inter\\\";\\nfont-size: 63.66px;\\nfont-weight: 593;\\nletter-spacing: -0.028em;\"\n        }\n      ],\n      \"evidence\": {\n        \"overlay_png\": \"…\",\n        \"heatmap_png\": \"…\",\n        \"original_png\": \"…\",\n        \"reconstruction_png\": \"…\",\n        \"trace_jsonl\": \"…\",\n        \"per_glyph_error\": \"…\",\n        \"glyph_boxes\": \"…\",\n        \"crop_origin_px\": \"…\",\n        \"crop_size_px\": \"…\",\n        \"glyph_error_ok\": \"…\",\n        \"glyph_error_warn\": \"…\"\n      },\n      \"timing_ms\": \"…\",\n      \"size_css_range\": [\n        63.264,\n        64.06\n      ],\n      \"tracking_em_range\": [\n        -0.0294,\n        -0.0257\n      ],\n      \"rendering_profile\": \"unhinted_linear_advances\",\n      \"warnings\": [],\n      \"warning_items\": [],\n      \"text\": \"Ideas into reality.\",\n      \"ocr\": \"…\",\n      \"metrics\": \"…\",\n      \"size_px\": 127.325,\n      \"dpr\": 2,\n      \"index_families\": 298,\n      \"dpr_guess\": null\n    }\n  ]\n}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/analyze/{run_id}/cancel",
+      "purpose": "Ask a running analysis to stop; it ends at the next candidate / stage boundary.",
+      "requestType": "—",
+      "responseType": "application/json",
+      "requestSchema": null,
+      "responseSchema": null,
+      "request": "curl -X POST http://127.0.0.1:8765/v1/analyze/<run id>/cancel",
+      "response": "{\n  \"id\": \"<run id>\",\n  \"status\": \"cancelling\"\n}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/analyze/{run_id}/trace",
+      "purpose": "Server-sent events for a run: stage timings, candidate residuals, then done, error or cancelled.",
+      "requestType": "—",
+      "responseType": "application/json",
+      "requestSchema": null,
+      "responseSchema": "TraceEvent",
+      "request": "curl http://127.0.0.1:8765/v1/analyze/<run id>/trace",
+      "response": "{\n  \"d\": 0,\n  \"error_id\": \"…\",\n  \"font_id\": \"…\",\n  \"message\": \"…\",\n  \"ms\": 0,\n  \"region\": 0,\n  \"stage\": \"…\",\n  \"step\": 0,\n  \"type\": \"…\"\n}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/compare",
+      "purpose": "Pair the text lines of a design and a build screenshot and list the CSS fixes ranked by impact.",
+      "requestType": "multipart/form-data",
+      "responseType": "application/json",
+      "requestSchema": "form fields",
+      "responseSchema": "CompareResponse",
+      "request": "curl -F design=@design.png -F build=@build.png http://127.0.0.1:8765/v1/compare",
+      "response": "{\n  \"fixes\": [\n    {\n      \"build\": \"…\",\n      \"css\": \"…\",\n      \"design\": \"…\",\n      \"impact\": 0,\n      \"prop\": \"…\",\n      \"region_index\": 0\n    }\n  ],\n  \"id\": \"…\",\n  \"pairs\": [\n    {\n      \"build\": \"…\",\n      \"build_text\": \"\",\n      \"design\": \"…\",\n      \"design_text\": \"\",\n      \"fixes\": [\n        \"…\"\n      ],\n      \"index\": 0,\n      \"status\": \"…\"\n    }\n  ],\n  \"summary\": \"…\"\n}"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/detect",
+      "purpose": "Find text lines in an uploaded screenshot (multipart field `image`); returns an upload id, DPR guess and one OCR line per box.",
+      "requestType": "multipart/form-data",
+      "responseType": "application/json",
+      "requestSchema": "form fields",
+      "responseSchema": "DetectResponse",
+      "request": "curl -F image=@hero.png http://127.0.0.1:8765/v1/detect",
+      "response": "{\n  \"upload_id\": \"<upload id>\",\n  \"image\": {\n    \"width\": 1440,\n    \"height\": 300\n  },\n  \"dpr\": 2,\n  \"dpr_guess\": null,\n  \"lines\": [\n    {\n      \"id\": 0,\n      \"bbox_px\": {\n        \"x0\": 88,\n        \"y0\": 84,\n        \"x1\": 981,\n        \"y1\": 204\n      },\n      \"ocr\": {\n        \"text\": \"Ideas into reality.\",\n        \"conf\": 0.9927176435294117,\n        \"chars\": \"…\",\n        \"bbox_px\": {\n          \"x0\": 88,\n          \"y0\": 84,\n          \"x1\": 981,\n          \"y1\": 204\n        },\n        \"hypotheses\": [\n          [\n            \"Ideas into reality.\",\n            0.9927176435294117\n          ]\n        ],\n        \"source\": \"ocr\"\n      },\n      \"too_small\": false,\n      \"script\": \"latin\"\n    },\n    \"…\"\n  ]\n}"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/evidence/{run_id}/{region}/{name}",
+      "purpose": "One evidence file of a region: overlay, heatmap, original, reconstruction or the optimiser trace.",
+      "requestType": "—",
+      "responseType": "application/json",
+      "requestSchema": null,
+      "responseSchema": null,
+      "request": "curl http://127.0.0.1:8765/v1/evidence/<run id>/0/overlay.png",
+      "response": "\"binary file\""
+    },
+    {
+      "method": "GET",
+      "path": "/v1/fonts/{font_id}/file",
+      "purpose": "The font file of an indexed, openly licensed font (for browser previews).",
+      "requestType": "—",
+      "responseType": "application/json",
+      "requestSchema": null,
+      "responseSchema": null,
+      "request": "curl http://127.0.0.1:8765/v1/fonts/Inter[opsz,wght].ttf/file",
+      "response": "\"binary file\""
+    },
+    {
+      "method": "GET",
+      "path": "/v1/health",
+      "purpose": "Engine status: version and number of indexed font families.",
+      "requestType": "—",
+      "responseType": "application/json",
+      "requestSchema": null,
+      "responseSchema": "Record<string, any>",
+      "request": "curl http://127.0.0.1:8765/v1/health",
+      "response": "{\n  \"status\": \"ok\",\n  \"version\": \"0.1.0\",\n  \"index_families\": 298\n}"
+    }
+  ],
+  "fields": [
+    {
+      "name": "assumed_dpr",
+      "type": "number[] | null",
+      "meaning": "DPRs the CSS was written for when the caller gave none.",
+      "group": "params"
+    },
+    {
+      "name": "best",
+      "type": "Candidate | null",
+      "meaning": "Top candidate with its fitted parameters; null when unknown.",
+      "group": "verdict"
+    },
+    {
+      "name": "candidates",
+      "type": "Candidate[]",
+      "meaning": "Ranked candidates, best (lowest residual D) first.",
+      "group": "evidence"
+    },
+    {
+      "name": "css",
+      "type": "CssResult[]",
+      "meaning": "CSS declarations per DPR hypothesis.",
+      "group": "params"
+    },
+    {
+      "name": "disambiguating_chars",
+      "type": "string[]",
+      "meaning": "Characters that would best separate the top two candidates.",
+      "group": "evidence"
+    },
+    {
+      "name": "dpr",
+      "type": "number | null",
+      "meaning": "DPR used for CSS (given or first assumed).",
+      "group": "params"
+    },
+    {
+      "name": "dpr_guess",
+      "type": "DprGuess | null",
+      "meaning": "DPR inferred from the image width when the caller gave none.",
+      "group": "params"
+    },
+    {
+      "name": "evidence",
+      "type": "Evidence",
+      "meaning": "Original, reconstruction, overlay and heatmap images.",
+      "group": "evidence"
+    },
+    {
+      "name": "index_families",
+      "type": "integer | null",
+      "meaning": "Families in the font index.",
+      "group": "verdict"
+    },
+    {
+      "name": "metrics",
+      "type": "LineMetrics | null",
+      "meaning": "Line metrics in region coordinates (device px).",
+      "group": "params"
+    },
+    {
+      "name": "ocr",
+      "type": "OcrLine | null",
+      "meaning": "Per-character OCR confidence.",
+      "group": "verdict"
+    },
+    {
+      "name": "region",
+      "type": "BBox",
+      "meaning": "The analysed box in image pixels (origin top-left).",
+      "group": "verdict"
+    },
+    {
+      "name": "rendering_profile",
+      "type": "string",
+      "meaning": "'unhinted_linear_advances' or 'hinted_integer_advances' (the latter caps the verdict at approximate).",
+      "group": "verdict"
+    },
+    {
+      "name": "size_css_range",
+      "type": "[number, number] | null",
+      "meaning": "Resolution interval of font-size in CSS px (+-0.5 device px of ink height).",
+      "group": "params"
+    },
+    {
+      "name": "size_px",
+      "type": "number | null",
+      "meaning": "Fitted font size in device px.",
+      "group": "params"
+    },
+    {
+      "name": "text",
+      "type": "string",
+      "meaning": "The text that was fitted (OCR or user-supplied).",
+      "group": "verdict"
+    },
+    {
+      "name": "timing_ms",
+      "type": "Record<string, number>",
+      "meaning": "Wall time per pipeline stage in milliseconds.",
+      "group": "evidence"
+    },
+    {
+      "name": "tracking_em_range",
+      "type": "[number, number] | null",
+      "meaning": "Resolution interval of letter-spacing in em (+-0.5 device px of line width).",
+      "group": "params"
+    },
+    {
+      "name": "verdict",
+      "type": "\"match\" | \"equivalent_set\" | \"approximate\" | \"unknown\"",
+      "meaning": "match, equivalent_set, approximate or unknown (see the verdict thresholds).",
+      "group": "verdict"
+    },
+    {
+      "name": "warning_items",
+      "type": "WarningItem[]",
+      "meaning": "Structured form of ``warnings`` (same order).",
+      "group": "evidence"
+    },
+    {
+      "name": "warnings",
+      "type": "string[]",
+      "meaning": "Human-readable warnings.",
+      "group": "evidence"
+    }
+  ],
+  "tools": [
+    {
+      "name": "analyze_typography",
+      "doc": "Identify the font, weight, size, letter spacing and CSS of one text line in an image."
+    },
+    {
+      "name": "compare_typography",
+      "doc": "Compare the typography of a design screenshot with a build screenshot."
+    },
+    {
+      "name": "explain_ambiguity",
+      "doc": "Explain which fonts tie for a text line and which characters would tell them apart."
+    }
+  ],
+  "example": {
+    "request": {
+      "upload_id": "<id from POST /v1/detect>",
+      "dpr": 2,
+      "regions": [
+        {
+          "bbox_px": {
+            "x0": 82,
+            "y0": 78,
+            "x1": 987,
+            "y1": 210
+          },
+          "text": "Ideas into reality."
+        }
+      ]
+    },
+    "response": {
+      "id": "<run id>",
+      "upload_id": "<id from POST /v1/detect>",
+      "regions": [
+        {
+          "region": {
+            "x0": 82,
+            "y0": 78,
+            "x1": 987,
+            "y1": 210
+          },
+          "verdict": "match",
+          "assumed_dpr": null,
+          "best": {
+            "font_id": "Inter[opsz,wght].ttf",
+            "family": "Inter",
+            "style": "Regular",
+            "license": "OFL-1.1",
+            "params": {
+              "size_px": 127.32472237790958,
+              "weight": 592.536030016594,
+              "tracking_px": -3.5048339805693587,
+              "offset_x_px": 0.66357421875,
+              "offset_y_px": -0.16699600219726562,
+              "hinting": "none",
+              "dpr": 2,
+              "advance_mode": "linear",
+              "axes": "…"
+            },
+            "d_score": 0.10188,
+            "rank": 0,
+            "margin_to_next": 0.56788,
+            "in_equivalent_set": false,
+            "group": "inter",
+            "canonical_family": "Inter",
+            "members": []
+          },
+          "candidates": [
+            {
+              "font_id": "Inter[opsz,wght].ttf",
+              "family": "Inter",
+              "style": "Regular",
+              "license": "OFL-1.1",
+              "params": {
+                "size_px": 127.32472237790958,
+                "weight": 592.536030016594,
+                "tracking_px": -3.5048339805693587,
+                "offset_x_px": 0.66357421875,
+                "offset_y_px": -0.16699600219726562,
+                "hinting": "none",
+                "dpr": 2,
+                "advance_mode": "linear",
+                "axes": {}
+              },
+              "d_score": 0.10188,
+              "rank": 0,
+              "margin_to_next": 0.56788,
+              "in_equivalent_set": false,
+              "group": "inter",
+              "canonical_family": "Inter",
+              "members": []
+            },
+            "…"
+          ],
+          "disambiguating_chars": [
+            "1",
+            "K",
+            "@",
+            "X",
+            "Z"
+          ],
+          "css": [
+            {
+              "font_family": "Inter",
+              "font_size_px": 63.66,
+              "font_weight": 593,
+              "letter_spacing_em": -0.028,
+              "line_height_px": null,
+              "css": "font-family: \"Inter\";\nfont-size: 63.66px;\nfont-weight: 593;\nletter-spacing: -0.028em;"
+            }
+          ],
+          "evidence": {
+            "overlay_png": "…",
+            "heatmap_png": "…",
+            "original_png": "…",
+            "reconstruction_png": "…",
+            "trace_jsonl": "…",
+            "per_glyph_error": "…",
+            "glyph_boxes": "…",
+            "crop_origin_px": "…",
+            "crop_size_px": "…",
+            "glyph_error_ok": "…",
+            "glyph_error_warn": "…"
+          },
+          "timing_ms": "…",
+          "size_css_range": [
+            63.264,
+            64.06
+          ],
+          "tracking_em_range": [
+            -0.0294,
+            -0.0257
+          ],
+          "rendering_profile": "unhinted_linear_advances",
+          "warnings": [],
+          "warning_items": [],
+          "text": "Ideas into reality.",
+          "ocr": "…",
+          "metrics": "…",
+          "size_px": 127.325,
+          "dpr": 2,
+          "index_families": 298,
+          "dpr_guess": null
+        }
+      ]
+    }
+  }
+}

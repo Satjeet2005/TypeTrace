@@ -1122,6 +1122,7 @@
         "type": "null"
        }
       ],
+      "description": "DPRs the CSS was written for when the caller gave none.",
       "title": "Assumed Dpr"
      },
      "best": {
@@ -1132,9 +1133,11 @@
        {
         "type": "null"
        }
-      ]
+      ],
+      "description": "Top candidate with its fitted parameters; null when unknown."
      },
      "candidates": {
+      "description": "Ranked candidates, best (lowest residual D) first.",
       "items": {
        "$ref": "#/components/schemas/Candidate"
       },
@@ -1142,6 +1145,7 @@
       "type": "array"
      },
      "css": {
+      "description": "CSS declarations per DPR hypothesis.",
       "items": {
        "$ref": "#/components/schemas/CssResult"
       },
@@ -1149,6 +1153,7 @@
       "type": "array"
      },
      "disambiguating_chars": {
+      "description": "Characters that would best separate the top two candidates.",
       "items": {
        "type": "string"
       },
@@ -1179,7 +1184,8 @@
       "description": "DPR inferred from the image width when the caller gave none."
      },
      "evidence": {
-      "$ref": "#/components/schemas/Evidence"
+      "$ref": "#/components/schemas/Evidence",
+      "description": "Original, reconstruction, overlay and heatmap images."
      },
      "index_families": {
       "anyOf": [
@@ -1216,7 +1222,8 @@
       "description": "Per-character OCR confidence."
      },
      "region": {
-      "$ref": "#/components/schemas/BBox"
+      "$ref": "#/components/schemas/BBox",
+      "description": "The analysed box in image pixels (origin top-left)."
      },
      "rendering_profile": {
       "default": "unhinted_linear_advances",
@@ -1268,6 +1275,7 @@
       "additionalProperties": {
        "type": "number"
       },
+      "description": "Wall time per pipeline stage in milliseconds.",
       "title": "Timing Ms",
       "type": "object"
      },
@@ -1294,6 +1302,7 @@
       "title": "Tracking Em Range"
      },
      "verdict": {
+      "description": "match, equivalent_set, approximate or unknown (see the verdict thresholds).",
       "enum": [
        "match",
        "equivalent_set",
@@ -1312,6 +1321,7 @@
       "type": "array"
      },
      "warnings": {
+      "description": "Human-readable warnings.",
       "items": {
        "type": "string"
       },
@@ -1673,6 +1683,7 @@
  "paths": {
   "/v1/analyze": {
    "post": {
+    "description": "Fit the chosen regions; `wait=false` returns 202 with a run id to follow via\n`/trace` and `GET /v1/analyze/{id}`.",
     "operationId": "analyze_v1_analyze_post",
     "parameters": [
      {
@@ -1743,6 +1754,7 @@
   },
   "/v1/analyze/{run_id}": {
    "get": {
+    "description": "Fetch a finished analysis (202 while it is still running).",
     "operationId": "analysis_v1_analyze__run_id__get",
     "parameters": [
      {
@@ -1860,6 +1872,7 @@
   },
   "/v1/analyze/{run_id}/trace": {
    "get": {
+    "description": "Server-sent events for a run: stage timings, candidate residuals, then done, error\nor cancelled.",
     "operationId": "trace_v1_analyze__run_id__trace_get",
     "parameters": [
      {
@@ -1899,6 +1912,7 @@
   },
   "/v1/compare": {
    "post": {
+    "description": "Pair the text lines of a design and a build screenshot and list the CSS fixes ranked\nby impact.",
     "operationId": "compare_v1_compare_post",
     "requestBody": {
      "content": {
@@ -1957,6 +1971,7 @@
   },
   "/v1/detect": {
    "post": {
+    "description": "Find text lines in an uploaded screenshot (multipart field `image`); returns an\nupload id, DPR guess and one OCR line per box.",
     "operationId": "detect_v1_detect_post",
     "requestBody": {
      "content": {
@@ -2015,6 +2030,7 @@
   },
   "/v1/evidence/{run_id}/{region}/{name}": {
    "get": {
+    "description": "One evidence file of a region: overlay, heatmap, original, reconstruction or the\noptimiser trace.",
     "operationId": "evidence_v1_evidence__run_id___region___name__get",
     "parameters": [
      {
@@ -2070,6 +2086,7 @@
   },
   "/v1/fonts/{font_id}/file": {
    "get": {
+    "description": "The font file of an indexed, openly licensed font (for browser previews).",
     "operationId": "font_file_v1_fonts__font_id__file_get",
     "parameters": [
      {
@@ -2107,6 +2124,7 @@
   },
   "/v1/health": {
    "get": {
+    "description": "Engine status: version and number of indexed font families.",
     "operationId": "health_v1_health_get",
     "responses": {
      "200": {
