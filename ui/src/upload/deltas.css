@@ -1,0 +1,10 @@
+/* Hand-written differences from the prototype (everything else in upload.css is generated). */
+.tt-upload .pill-glossy:disabled { opacity: 0.5; pointer-events: none; }
+/* real detect has no percentage: a sweeping bar while the engine works */
+@keyframes ttIndeterminate { 0% { transform: translateX(-60%); } 100% { transform: translateX(160%); } }
+.tt-upload .tt-indeterminate { width: 45% !important; animation: ttIndeterminate 1.1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tt-upload .tt-indeterminate { animation: none; width: 100% !important; } }
+/* Tailwind v4 stacks translate utilities with inline transforms; none of this view's elements need that */
+/* The prototype's body background paints the canvas, behind the fixed sky (z -10). Scoped to a div it
+   would cover the sky, so it is dropped here (the document background is already white). */
+.tt-upload { background-color: transparent; }

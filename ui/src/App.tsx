@@ -12,7 +12,7 @@ export function App() {
       <Routes>
         {/* the landing page scrolls the window (sticky stage), so it sits outside the fixed-height shell */}
         <Route path="/" element={<div className="h-auto w-full"><Landing /></div>} />
-        <Route path="/upload" element={<Upload />} />
+        <Route path="/upload" element={<div className="h-auto w-full"><Upload /></div>} />
         <Route path="/compare" element={<Compare />} />
         <Route path="/regions" element={<Regions />} />
         <Route path="/analyse" element={<Analyse />} />

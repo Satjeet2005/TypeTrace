@@ -13,6 +13,7 @@ export default defineConfig({
   projects: [
     { name: "stories", testMatch: "stories.spec.ts", use: { baseURL: "http://127.0.0.1:6107" } },
     { name: "app", testMatch: "app.spec.ts", use: { baseURL: "http://localhost:5174" } },
+    { name: "upload", testMatch: "upload.spec.ts", use: { baseURL: "http://localhost:5174" } },
     { name: "landing", testMatch: "landing.spec.ts", use: { baseURL: "http://localhost:5174" } },
   ],
   webServer: [

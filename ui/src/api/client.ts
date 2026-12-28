@@ -39,10 +39,26 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
 
 export const api = {
   health: () => request<{ status: string; version: string; index_families: number }>("/v1/health"),
-  detect: (file: Blob, name = "screenshot") => {
+  /**
+   * ``onProgress`` (0..1) reports the real upload progress (XHR; fetch cannot); the call resolves when
+   * the engine has answered, so the caller shows "detecting" once progress reaches 1.
+   */
+  detect: (file: Blob, name = "screenshot", onProgress?: (fraction: number) => void) => {
     const form = new FormData();
     form.append("image", file, name);
-    return request<DetectResponse>("/v1/detect", { method: "POST", body: form });
+    if (!onProgress) return request<DetectResponse>("/v1/detect", { method: "POST", body: form });
+    return new Promise<DetectResponse>((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/v1/detect");
+      xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(e.loaded / e.total);
+      xhr.upload.onload = () => onProgress(1); // small bodies may finish without a progress event
+      xhr.onerror = () => reject(new ApiError(0, "offline", "TypeTrace engine isn't running.", null));
+      xhr.onload = () => {
+        const res = new Response(xhr.responseText, { status: xhr.status, statusText: xhr.statusText });
+        parse<DetectResponse>(res).then(resolve, reject);
+      };
+      xhr.send(form);
+    });
   },
   analyze: (body: AnalyzeBody) =>
     request<AnalyzeResponse>("/v1/analyze", {

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import type { RegionResult } from "../api/types";
 import { useToast } from "../components/chrome/Toast";
 import { useSession } from "../state/session";
@@ -101,6 +101,7 @@ function buildScene() {
 export function Landing() {
   const ref = useRef<HTMLDivElement>(null);
   const nav = useNavigate();
+  const { hash } = useLocation();
   const toast = useToast();
   const { set } = useSession();
   const scene = useMemo(buildScene, []);
@@ -123,6 +124,11 @@ export function Landing() {
       document.documentElement.classList.remove("tt-landing-root");
     };
   }, [scene, nav, toast, set]);
+
+  // a link from another route (e.g. the upload header's "CLI & MCP") lands on its section
+  useEffect(() => {
+    if (hash) requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView());
+  }, [hash]);
 
   return <div ref={ref} className="tt-landing bg-white text-[#111317]" data-testid="landing" dangerouslySetInnerHTML={{ __html: scene.html }} />;
 }
