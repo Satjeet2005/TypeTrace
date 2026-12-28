@@ -160,6 +160,9 @@ class SearchConfig(_Section):
     size_tol_confident: float
     seed_conf_spread: float
     seed_conf_min_glyphs: int
+    seed_fallback: bool
+    seed_spread_max: float
+    seed_line_disagree: float
     slant_filter: bool
     slant_tol_deg: float
     slant_min_ink_px: float

@@ -223,14 +223,23 @@ def size_seed(
             rh = glyph_height(r, i, ch)
             if rh is not None and rh >= 0.3 * line_h and oh > 0:
                 vals.append(oh / rh)
+        line_ratio = facts.ink_h / max(line_h, 1e-6)
         if len(vals) >= 3:
             med = float(np.median(vals))
-            stats["spread"] = float(np.median(np.abs(np.array(vals) - med)) / med)
+            spread = float(np.median(np.abs(np.array(vals) - med)) / med)
+            stats["spread"] = spread
             stats["n"] = float(len(vals))
-            return at * med, "glyph_median", rx1 - rx0
+            # Per-glyph matches are unreliable when the ratios scatter or the median contradicts
+            # the whole-line ink height: fall back to the line seed (needs no glyph matching).
+            reliable = spread <= sc.seed_spread_max and (
+                abs(med / line_ratio - 1.0) <= sc.seed_line_disagree
+            )
+            if reliable or not sc.seed_fallback:
+                return at * med, "glyph_median", rx1 - rx0
+            return at * line_ratio, "line_fallback", rx1 - rx0
         stats.pop("spread", None)
         stats["n"] = 0.0
-        return at * facts.ink_h / max(line_h, 1e-6), "line", rx1 - rx0
+        return at * line_ratio, "line", rx1 - rx0
 
     size0, method, ref_w = ratio(ren, ref)
     ref_at = ref

@@ -75,6 +75,20 @@ def test_size_seed_close_to_truth(font_dir: Path) -> None:
     assert seed.stroke_ratio is None or seed.stroke_ratio > 0
 
 
+def test_size_seed_falls_back_to_line_when_glyph_matches_are_wrong(font_dir: Path) -> None:
+    import dataclasses
+
+    true = RenderParams(size_px=40.0, weight=400)
+    font, _, _, facts, _ = _obs(font_dir / "Roboto-Variable.ttf", "Notifications", true)
+    # Corrupt the per-glyph heights (as a wrong component match would): scattered and too small.
+    bad = tuple((i, ch, h * (0.2 + 0.15 * (k % 5))) for k, (i, ch, h) in enumerate(facts.glyphs))
+    seed, _ = size_seed(
+        font, "Notifications", dataclasses.replace(facts, glyphs=bad), 400, 1.0, CFG
+    )
+    assert seed.method == "line_fallback"
+    assert abs(seed.size_px - 40.0) / 40.0 < 0.06
+
+
 def test_screen_finds_true_size(font_dir: Path) -> None:
     true = RenderParams(size_px=34.0, weight=400, tracking_px=0.8)
     path = font_dir / "Manrope-Variable.ttf"

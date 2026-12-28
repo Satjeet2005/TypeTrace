@@ -112,6 +112,9 @@ stroke_keep = 3              # weights per variable file that get evaluated
 size_tol_confident = 0.0     # 0 = keep fit.size_bound_rel (the +-5% bound hurt, step 3)
 seed_conf_spread = 0.03      # a seed is confident when per-glyph ratios spread less than this
 seed_conf_min_glyphs = 4
+seed_fallback = true
+seed_spread_max = 0.12
+seed_line_disagree = 0.5
 slant_filter = false         # drop instances whose stroke slant disagrees with the observation
 slant_tol_deg = 6.0
 slant_min_ink_px = 20.0      # slant is only measured reliably on lines at least this tall ...
