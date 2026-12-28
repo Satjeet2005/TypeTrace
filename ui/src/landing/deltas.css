@@ -1,0 +1,38 @@
+/* Hand-written differences from the prototype (everything else in landing.css is generated). */
+
+/* DESIGN.md 7.2 delta 1: contrast flip once the light specimen lab takes over (p > 0.34). The
+   scroll code sets data-light on #topNav and #focusRuler; the navbar condenses into glass. */
+.tt-landing #navInner { max-width: 100%; transition: max-width 200ms ease-out, padding 200ms ease-out, background 200ms, box-shadow 200ms, border-color 200ms; }
+.tt-landing #topNav[data-light] #navInner {
+  max-width: 720px; padding: 6px 18px; border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 8px 28px rgba(0, 35, 95, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+.tt-landing #topNav[data-light] #navWordmark,
+.tt-landing #topNav[data-light] .nav-item { color: #111317; }
+.tt-landing #topNav[data-light] .nav-item { opacity: 0.8; }
+.tt-landing #topNav[data-light] .nav-item:hover { opacity: 1; }
+.tt-landing #focusRuler { transition: color 200ms ease-out; }
+.tt-landing #focusRuler[data-light] { color: #111317; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-landing * { transition-duration: 0.001ms !important; }
+  html.tt-landing-root { scroll-behavior: auto !important; }
+}
+
+/* Tailwind v4 applies -translate-* through the `translate` property, which stacks with the inline
+   `transform` the scroll code writes on this element (v3 overrode it). Keep one source of truth. */
+.tt-landing #aperturePreview { translate: none; }
+
+/* Prototype parity: utilities that Tailwind v3 (the prototype's CDN build) silently dropped because
+   their opacity modifier is not on its scale (/12 /22 /28 /42 /92) and the default Preflight
+   border colour. v4 honours them; these rules restore what the prototype actually renders.
+   To render the declared intent instead (white ghost card, three leader lines, fringe at 42%),
+   delete this block. */
+.tt-landing .subpixel-grid { background-color: transparent; }
+.tt-landing #aperturePreview .border-dashed { border-color: #e5e7eb; }
+.tt-landing #aperturePreview .opacity-42 { opacity: 1; }
+.tt-landing #ghostContext { background-color: transparent; border-color: #e5e7eb; }
+.tt-landing #finaleCallout .grid > div:not(:last-child) .finale-leader { background-color: transparent; }

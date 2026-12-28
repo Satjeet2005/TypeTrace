@@ -1,0 +1,22 @@
+{
+  "prototype": {
+    "frames": 103,
+    "fps_mean": 10.3,
+    "frame_ms_p50": 100,
+    "frame_ms_p95": 133.3,
+    "frame_ms_max": 183.4,
+    "pct_frames_over_20ms": 99,
+    "layouts_per_frame": 2.06,
+    "style_recalcs_per_frame": 2.29
+  },
+  "react": {
+    "frames": 92,
+    "fps_mean": 9,
+    "frame_ms_p50": 100,
+    "frame_ms_p95": 166.7,
+    "frame_ms_max": 383.3,
+    "pct_frames_over_20ms": 98.9,
+    "layouts_per_frame": 2.07,
+    "style_recalcs_per_frame": 2.22
+  }
+}

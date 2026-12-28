@@ -59,6 +59,14 @@ export function Upload() {
     }
   }, [session.imageUrl, set]);
 
+  // A file handed over by the landing page (no preview yet) is detected on arrival.
+  const handedOver = useRef(false);
+  useEffect(() => {
+    if (handedOver.current) return;
+    handedOver.current = true;
+    if (session.file && !session.imageUrl && !session.detect) void take(session.file);
+  }, [session.file, session.imageUrl, session.detect, take]);
+
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
       const f = [...(e.clipboardData?.files ?? [])][0];

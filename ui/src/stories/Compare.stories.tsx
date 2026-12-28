@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { CompareView } from "../components/compare/CompareView";
 import { Landing } from "../routes/Landing";
 import { fixtureCompare } from "../lib/fixtures";
+import { SessionProvider } from "../state/session";
 
 const meta: Meta = { title: "Compare mode and Landing" };
 export default meta;
@@ -17,4 +18,5 @@ export const Compare_Result: S = {
 export const Compare_NoDifferences: S = {
   render: () => (f ? <CompareView {...f} result={{ ...f.result, fixes: [], pairs: f.result.pairs.map((p) => ({ ...p, status: "match" as const, fixes: [] })), summary: { match: f.result.pairs.length } }} /> : <p className="p-6">Run scripts/make_compare_fixture.py first.</p>),
 };
-export const Landing_Page: S = { render: () => <Landing /> };
+/** The prototype's scroll scene (640vh track), driven by the hero fixture. Scroll inside the story to play it. */
+export const Landing_Page: S = { render: () => <SessionProvider><Landing /></SessionProvider> };
