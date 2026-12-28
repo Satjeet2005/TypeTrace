@@ -95,7 +95,7 @@ test("a DPR guess is shown before analysis and the options bar sets the DPR and 
   await page.getByTestId("dpr-3×").click();
   await page.getByTestId("prior-linux").click();
   await page.getByTestId("known-text").fill("Hello");
-  await expect(page.locator("#optionsSummary")).toHaveText("DPR: 3× / Rendered on: Linux / Known text set");
+  await expect(page.locator("#optionsSummary")).toHaveText("DPR: 3× / Render: Linux / Known text set");
   await expect(page.getByTestId("dpr-3×")).toHaveAttribute("aria-pressed", "true");
   await page.getByTestId("dpr-Auto").click();
   await expect(page.locator("#optionsSummary")).toContainText("DPR: Auto");
@@ -109,8 +109,8 @@ test("text that is too small is flagged and cannot be analysed", async ({ page }
 
 test("sample specimens load a real fixture and quote the engine's real result", async ({ page }) => {
   const card = page.getByTestId("sample-saas-hero");
-  await expect(card).toContainText("Inter 698 / 56px"); // fixture region-01 of the real saas-hero analysis
-  await expect(page.getByTestId("sample-hero")).toContainText("Inter 593 / 63.7px");
+  await expect(card).toContainText("Inter 700 / 56 px"); // fixture region-01 of the real saas-hero analysis
+  await expect(page.getByTestId("sample-hero")).toContainText("Inter 600 / 63.7 px");
   await card.click();
   await expect(page.getByText("PLATE 01 / LOADED")).toBeVisible();
   await expect(page.getByText("saas-hero.png")).toBeVisible();

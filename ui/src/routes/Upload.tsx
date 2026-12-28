@@ -338,7 +338,7 @@ export function Upload() {
               <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                 <span className="text-[12.5px] font-medium text-[#111317]">Analysis options</span>
                 <span id="optionsSummary" className="font-mono-tab text-[11px] text-[#5C626E]">
-                  DPR: {dprLabel} / Rendered on: {priorLabel}{text.trim() ? " / Known text set" : ""}
+                  DPR: {dprLabel} / Render: {priorLabel}{text.trim() ? " / Known text set" : ""}
                 </span>
               </div>
               <span id="optionsIcon" className="font-mono-tab pl-2 text-[13px] text-[#5C626E]">{optionsOpen ? "−" : "+"}</span>

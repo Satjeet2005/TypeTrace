@@ -13,7 +13,7 @@ export interface Sample {
   /** Fixture region whose result is quoted on the card (the largest text on the screenshot). */
   region: string;
   url: string;
-  /** e.g. `Inter 698 / 56px`, prefixed `≈` when the engine's verdict was not a match. */
+  /** e.g. `Inter 700 / 56 px`, prefixed `≈` when the engine's verdict was not a match. */
   subtitle: string;
 }
 
@@ -29,7 +29,7 @@ function subtitle(r: RegionResult | undefined): string {
   if (!r || !r.best || !css) return "no result";
   const px = Number.isInteger(css.font_size_px) ? css.font_size_px : Math.round(css.font_size_px * 10) / 10;
   const name = r.best.canonical_family || r.best.family;
-  return `${r.verdict === "match" ? "" : "≈ "}${name} ${Math.round(css.font_weight)} / ${px}px`;
+  return `${r.verdict === "match" ? "" : "≈ "}${name} ${Math.round(css.font_weight / 100) * 100} / ${px} px`;
 }
 
 export const SAMPLES: Sample[] = SPECS.map(([slug, title, region]) => ({
