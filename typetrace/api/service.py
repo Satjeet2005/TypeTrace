@@ -22,13 +22,16 @@ from typetrace.models import (
     CompareStatus,
     DetectedLine,
     DetectResponse,
+    DprGuess,
     Fix,
     RegionResult,
     RegionSpec,
     TraceEvent,
+    WarningItem,
 )
 from typetrace.output.store import RunStore
 from typetrace.pipeline import Engine
+from typetrace.text.dpr import guess_dpr
 from typetrace.text.script import is_latin_text
 
 EventSink = Callable[[TraceEvent], None]
@@ -54,13 +57,39 @@ def detect(engine: Engine, store: RunStore, data: bytes) -> DetectResponse:
                 script="latin" if is_latin_text(ln.text) else "other",
             )
         )
+    guess = guess_dpr(w, [ln.bbox_px.y1 - ln.bbox_px.y0 for ln in found if ln.bbox_px])
     return DetectResponse(
-        upload_id=uid, width_px=w, height_px=h, lines=lines, min_text_px=cfg.api.min_text_px
+        upload_id=uid,
+        width_px=w,
+        height_px=h,
+        lines=lines,
+        min_text_px=cfg.api.min_text_px,
+        dpr_guess=guess,
     )
 
 
 def _pad(box: BBox, pad: int) -> BBox:
     return BBox(x0=max(0, box.x0 - pad), y0=max(0, box.y0 - pad), x1=box.x1 + pad, y1=box.y1 + pad)
+
+
+def _with_guess(result: RegionResult, guess: DprGuess | None) -> RegionResult:
+    """Attach the DPR guess: the 'assumed' warning becomes a 'guessed' one carrying its evidence."""
+    if guess is None:
+        return result
+    items = [w for w in result.warning_items if w.code != "dpr_assumed"]
+    items.insert(
+        0,
+        WarningItem(
+            code="dpr_guessed", severity="info", text=f"DPR guessed {guess.dpr:g}x ({guess.reason})"
+        ),
+    )
+    return result.model_copy(
+        update={
+            "dpr_guess": guess,
+            "warning_items": items,
+            "warnings": [w.text for w in items],
+        }
+    )
 
 
 def run_id_for(body: AnalyzeBody) -> str:
@@ -76,6 +105,11 @@ def analyze(
     path = store.upload_path(body.upload_id)
     rid = run_id_for(body)
     results: list[RegionResult] = []
+    guess: DprGuess | None = None
+    if body.dpr is None:  # "Auto": infer from the image width, never assume silently
+        width = int(load_image(path).shape[1])
+        guess = guess_dpr(width, [r.bbox_px.y1 - r.bbox_px.y0 for r in body.regions])
+    dpr = body.dpr if body.dpr is not None else (guess.dpr if guess else None)
     for i, spec in enumerate(body.regions):
 
         def sink(ev: TraceEvent, i: int = i) -> None:
@@ -86,11 +120,11 @@ def analyze(
             image_path=str(path),
             bbox_px=_pad(spec.bbox_px, cfg.api.region_pad_px),
             text=spec.text,
-            dpr=body.dpr,
+            dpr=dpr,
             out_dir=str(store.region_dir(rid, i)),
             hinting_prior=body.hinting_prior,
         )
-        results.append(engine.analyze(req, on_event=sink).result)
+        results.append(_with_guess(engine.analyze(req, on_event=sink).result, guess))
         if on_event is not None:
             on_event(TraceEvent(type="region", region=i))
     resp = AnalyzeResponse(id=rid, upload_id=body.upload_id, regions=results)

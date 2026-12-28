@@ -396,6 +396,17 @@
     "additionalProperties": false,
     "description": "``POST /v1/detect``: what the engine can see in an uploaded screenshot.",
     "properties": {
+     "dpr_guess": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DprGuess"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "DPR inferred from the image width and line heights."
+     },
      "height_px": {
       "title": "Height Px",
       "type": "integer"
@@ -425,7 +436,8 @@
      "width_px",
      "height_px",
      "lines",
-     "min_text_px"
+     "min_text_px",
+     "dpr_guess"
     ],
     "title": "DetectResponse",
     "type": "object"
@@ -467,6 +479,35 @@
      "script"
     ],
     "title": "DetectedLine",
+    "type": "object"
+   },
+   "DprGuess": {
+    "additionalProperties": false,
+    "description": "A likely DPR with the evidence it rests on.",
+    "properties": {
+     "dpr": {
+      "description": "Guessed device pixel ratio (1, 2 or 3).",
+      "exclusiveMinimum": 0.0,
+      "title": "Dpr",
+      "type": "number"
+     },
+     "reason": {
+      "description": "Human-readable evidence, e.g. '2880 px wide = 2x 1440'.",
+      "title": "Reason",
+      "type": "string"
+     },
+     "width_px": {
+      "description": "Screenshot width in device px.",
+      "title": "Width Px",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "dpr",
+     "reason",
+     "width_px"
+    ],
+    "title": "DprGuess",
     "type": "object"
    },
    "ErrorBody": {
@@ -1089,6 +1130,17 @@
       "description": "DPR used for CSS (given or first assumed).",
       "title": "Dpr"
      },
+     "dpr_guess": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/DprGuess"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "DPR inferred from the image width when the caller gave none."
+     },
      "evidence": {
       "$ref": "#/components/schemas/Evidence"
      },
@@ -1250,7 +1302,8 @@
      "metrics",
      "size_px",
      "dpr",
-     "index_families"
+     "index_families",
+     "dpr_guess"
     ],
     "title": "RegionResult",
     "type": "object"
@@ -1535,6 +1588,7 @@
      "code": {
       "enum": [
        "dpr_assumed",
+       "dpr_guessed",
        "hinted_input",
        "size_unresolvable",
        "tracking_unresolvable",

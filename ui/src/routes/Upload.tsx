@@ -118,6 +118,7 @@ export function Upload() {
           {detect && (
             <div className="mt-3 space-y-1" data-testid="detect-notes">
               <p className="font-mono-tab text-[11px] uppercase tracking-[0.08em] text-ink-3">{detect.lines.length} line{detect.lines.length === 1 ? "" : "s"} detected</p>
+              {detect.dpr_guess && <p role="status" className="text-[12.5px] text-ink-2" data-testid="dpr-guess">§ DPR guessed {detect.dpr_guess.dpr}\u00d7 ({detect.dpr_guess.reason}). Change it below if wrong.</p>}
               {notes.map((n) => <p key={n.text} role="status" className={`text-[12.5px] ${n.fatal ? "text-amber" : "text-ink-2"}`}>§ {n.text}</p>)}
             </div>
           )}

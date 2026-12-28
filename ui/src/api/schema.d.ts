@@ -316,6 +316,8 @@ export interface components {
          * @description ``POST /v1/detect``: what the engine can see in an uploaded screenshot.
          */
         DetectResponse: {
+            /** @description DPR inferred from the image width and line heights. */
+            dpr_guess: components["schemas"]["DprGuess"] | null;
             /** Height Px */
             height_px: number;
             /** Lines */
@@ -347,6 +349,27 @@ export interface components {
              * @description Ink height below ``min_text_px`` (results are ranges).
              */
             too_small: boolean;
+        };
+        /**
+         * DprGuess
+         * @description A likely DPR with the evidence it rests on.
+         */
+        DprGuess: {
+            /**
+             * Dpr
+             * @description Guessed device pixel ratio (1, 2 or 3).
+             */
+            dpr: number;
+            /**
+             * Reason
+             * @description Human-readable evidence, e.g. '2880 px wide = 2x 1440'.
+             */
+            reason: string;
+            /**
+             * Width Px
+             * @description Screenshot width in device px.
+             */
+            width_px: number;
         };
         /**
          * ErrorBody
@@ -596,6 +619,8 @@ export interface components {
              * @description DPR used for CSS (given or first assumed).
              */
             dpr: number | null;
+            /** @description DPR inferred from the image width when the caller gave none. */
+            dpr_guess: components["schemas"]["DprGuess"] | null;
             evidence: components["schemas"]["Evidence"];
             /**
              * Index Families
@@ -776,7 +801,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "dpr_assumed" | "hinted_input" | "size_unresolvable" | "tracking_unresolvable" | "low_ocr_confidence" | "degraded_image" | "thin_weight" | "seed_disagreement" | "ocr_failed" | "verdict_note";
+            code: "dpr_assumed" | "dpr_guessed" | "hinted_input" | "size_unresolvable" | "tracking_unresolvable" | "low_ocr_confidence" | "degraded_image" | "thin_weight" | "seed_disagreement" | "ocr_failed" | "verdict_note";
             /**
              * Severity
              * @default warn

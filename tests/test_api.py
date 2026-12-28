@@ -40,6 +40,7 @@ REGION_FIELDS = {
     "region", "verdict", "assumed_dpr", "best", "candidates", "disambiguating_chars", "css",
     "evidence", "timing_ms", "size_css_range", "tracking_em_range", "rendering_profile",
     "warnings", "warning_items", "text", "ocr", "metrics", "size_px", "dpr", "index_families",
+    "dpr_guess",
 }  # fmt: skip
 CANDIDATE_FIELDS = {
     "font_id", "family", "style", "license", "params", "d_score", "rank", "margin_to_next",
@@ -295,3 +296,20 @@ def test_lazy_store_creation_does_not_deadlock(tmp_path: Path) -> None:
     t.start()
     t.join(15)
     assert out == [200]
+
+
+def test_auto_dpr_is_guessed_from_width_and_reported(
+    client: tuple[TestClient, FakeEngine],
+) -> None:
+    c, eng = client
+    eng.lines[255] = [_line("Hello", 10, 10, 200, 90)]
+    up = c.post("/v1/detect", files={"image": ("a.png", _png(2880, 400), "image/png")}).json()
+    assert up["dpr_guess"]["dpr"] == 2.0 and "2880" in up["dpr_guess"]["reason"]
+    body = {"upload_id": up["upload_id"], "regions": [{"bbox_px": up["lines"][0]["bbox_px"]}]}
+    r = c.post("/v1/analyze", json=body).json()["regions"][0]
+    assert r["dpr_guess"]["dpr"] == 2.0
+    codes = [w["code"] for w in r["warning_items"]]
+    assert "dpr_guessed" in codes and "dpr_assumed" not in codes
+    # an explicit DPR is never overridden
+    r1 = c.post("/v1/analyze", json={**body, "dpr": 1}).json()["regions"][0]
+    assert r1["dpr_guess"] is None

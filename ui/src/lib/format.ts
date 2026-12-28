@@ -46,7 +46,10 @@ export interface CssValues {
   /** All tied families for an equivalent set, best first (font-family stack). */
   stack: string[];
   sizePx: number;
+  /** CSS font-weight: the exact axis value snapped to the nearest 100 (MISSING_SCREENS B). */
   weight: number;
+  /** Exact fitted weight (variable axis value); equals ``weight`` for static fonts. */
+  weightExact: number;
   letterSpacingEm: number;
   dpr: number;
 }
@@ -67,14 +70,21 @@ export function cssValues(r: RegionResult, dpr: number, useAlternative = false):
   const sizeDevice = useAlternative ? best.params.size_px : (r.size_px ?? best.params.size_px);
   const tied = r.verdict === "equivalent_set" ? r.candidates.filter((c) => c.in_equivalent_set) : [];
   const stack = [...new Set([best.family, ...tied.map((c) => c.family)])];
+  const exact = useAlternative ? (best.params.weight ?? css.font_weight) : css.font_weight;
   return {
     family: best.family,
     stack,
     sizePx: sizeDevice / dpr,
-    weight: useAlternative ? Math.round(best.params.weight ?? css.font_weight) : css.font_weight,
+    weight: snapWeight(exact),
+    weightExact: Math.round(exact),
     letterSpacingEm: useAlternative ? best.params.tracking_px / sizeDevice : css.letter_spacing_em,
     dpr,
   };
+}
+
+/** Nearest CSS weight step (100..900). */
+export function snapWeight(w: number): number {
+  return Math.min(900, Math.max(100, Math.round(w / 100) * 100));
 }
 
 /** Closest open alternative of an Unknown verdict: the engine's best candidate. */
@@ -96,17 +106,19 @@ export function snippet(r: RegionResult, v: CssValues, fmt: SnippetFormat): stri
   const size = trim(v.sizePx, 2);
   const ls = trim(v.letterSpacingEm, 3);
   const comment = verdictComment(r);
-  const head = comment ? `${comment}\n` : "";
+  const axis = v.weightExact !== v.weight ? `/* variable font: wght ${v.weightExact} */` : null;
+  const head = [comment, axis].filter(Boolean).join("\n");
+  const headNl = head ? `${head}\n` : "";
   switch (fmt) {
     case "CSS":
-      return `${head}font-family: ${fam};\nfont-size: ${size}px;\nfont-weight: ${v.weight};\nletter-spacing: ${ls}em;`;
+      return `${headNl}font-family: ${fam};\nfont-size: ${size}px;\nfont-weight: ${v.weight};\nletter-spacing: ${ls}em;`;
     case "rem":
-      return `${head}font-family: ${fam};\nfont-size: ${trim(v.sizePx / 16, 3)}rem;\nfont-weight: ${v.weight};\nletter-spacing: ${ls}em;`;
+      return `${headNl}font-family: ${fam};\nfont-size: ${trim(v.sizePx / 16, 3)}rem;\nfont-weight: ${v.weight};\nletter-spacing: ${ls}em;`;
     case "Tailwind":
       return `${comment ? `// ${comment.slice(3, -3).trim()}\n` : ""}font-[${v.stack[0]?.replace(/ /g, "_")}] text-[${size}px] font-[${v.weight}] tracking-[${ls}em]`;
     case "JSON":
       return JSON.stringify(
-        { fontFamily: v.stack, fontSize: `${size}px`, fontWeight: v.weight, letterSpacing: `${ls}em`, dpr: v.dpr },
+        { fontFamily: v.stack, fontSize: `${size}px`, fontWeight: v.weight, fontWeightAxis: v.weightExact, letterSpacing: `${ls}em`, dpr: v.dpr },
         null,
         2,
       );

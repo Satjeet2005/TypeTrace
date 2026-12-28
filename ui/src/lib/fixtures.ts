@@ -43,7 +43,7 @@ export function fixtureScreenshotUrl(name: string): string {
 export function fixtureDetect(name: string): DetectResponse | null {
   const d = detects[`../../fixtures/${name}/detect.json`];
   if (!d) return null;
-  return { upload_id: `fixture-${name}`, width_px: d.image.width, height_px: d.image.height, lines: d.lines, min_text_px: 8 };
+  return { upload_id: `fixture-${name}`, width_px: d.image.width, height_px: d.image.height, lines: d.lines, min_text_px: 8, dpr_guess: null };
 }
 
 export function fixtureEvents(name: string, index: number): TraceEvent[] {

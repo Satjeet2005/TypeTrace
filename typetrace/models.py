@@ -145,6 +145,7 @@ class CssResult(_Model):
 
 WarningCode = Literal[
     "dpr_assumed",
+    "dpr_guessed",
     "hinted_input",
     "size_unresolvable",
     "tracking_unresolvable",
@@ -155,6 +156,14 @@ WarningCode = Literal[
     "ocr_failed",
     "verdict_note",
 ]
+
+
+class DprGuess(_Model):
+    """A likely DPR with the evidence it rests on."""
+
+    dpr: float = Field(gt=0, description="Guessed device pixel ratio (1, 2 or 3).")
+    reason: str = Field(description="Human-readable evidence, e.g. '2880 px wide = 2x 1440'.")
+    width_px: int = Field(description="Screenshot width in device px.")
 
 
 class WarningItem(_Model):
@@ -204,6 +213,9 @@ class RegionResult(_Model):
         default=None, description="DPR used for CSS (given or first assumed)."
     )
     index_families: int | None = Field(default=None, description="Families in the font index.")
+    dpr_guess: DprGuess | None = Field(
+        default=None, description="DPR inferred from the image width when the caller gave none."
+    )
 
 
 class OcrChar(_Model):
@@ -279,6 +291,9 @@ class DetectResponse(_Model):
     height_px: int
     lines: list[DetectedLine]
     min_text_px: float
+    dpr_guess: DprGuess | None = Field(
+        default=None, description="DPR inferred from the image width and line heights."
+    )
 
 
 class RegionSpec(_Model):

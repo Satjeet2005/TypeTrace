@@ -33,7 +33,7 @@ export function ParameterRows({ result: r, dpr, onHover }: { result: RegionResul
   const w = r.best.params.weight;
   return (
     <div className="divide-y divide-subtle" data-testid="parameters">
-      <Row label="Weight" value={w != null ? `wght ${trim(w, 0)}` : "static"} note={`CSS ${v.weight}`} />
+      <Row label="Weight" value={`CSS ${v.weight}`} note={w != null ? `wght ${v.weightExact}` : "static"} />
       <div onMouseEnter={() => onHover?.("size")} onMouseLeave={() => onHover?.(null)}>
         <Row label="Size" value={`${trim(v.sizePx, 2)} px`} note={sizeNote} dim={sizeBad}>
           {sizeBad && <Marginalia>Too small to measure exactly. Any value in this range looks the same.</Marginalia>}

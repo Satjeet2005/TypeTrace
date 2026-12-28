@@ -18,7 +18,7 @@ const COPY: Partial<Record<WarningCode, { label: string; text: string }>> = {
 };
 
 /** Codes shown to the user, most consequential first. ``verdict_note`` is engine detail (shown as a tooltip). */
-const ORDER: WarningCode[] = ["hinted_input", "low_ocr_confidence", "dpr_assumed", "size_unresolvable", "tracking_unresolvable", "degraded_image", "thin_weight", "ocr_failed", "seed_disagreement"];
+const ORDER: WarningCode[] = ["hinted_input", "low_ocr_confidence", "dpr_guessed", "dpr_assumed", "size_unresolvable", "tracking_unresolvable", "degraded_image", "thin_weight", "ocr_failed", "seed_disagreement"];
 
 /** MISSING_SCREENS C: flush hairline notices under the specimen header, max 3 then "+N more". */
 export function WarningsArea({ result, dpr, onDpr, onEditText, max = 3 }: { result: RegionResult; dpr: number; onDpr: (d: number) => void; onEditText?: () => void; max?: number }) {
@@ -31,7 +31,10 @@ export function WarningsArea({ result, dpr, onDpr, onEditText, max = 3 }: { resu
   for (const code of ORDER) {
     const w = items.find((i) => i.code === code);
     if (!w) continue;
-    if (code === "dpr_assumed") {
+    if (code === "dpr_guessed") {
+      const g = result.dpr_guess;
+      notices.push({ key: code, label: `DPR guessed ${dpr}\u00d7${g ? ` (${g.width_px} px wide)` : ""}`, text: g && dpr === g.dpr ? `${g.reason}. Check it.` : "Sizes depend on the screen's pixel density.", action: <DprControl value={dpr} onChange={onDpr} /> });
+    } else if (code === "dpr_assumed") {
       notices.push({ key: code, label: `DPR assumed ${dpr}\u00d7`, text: "Sizes depend on the screen's pixel density.", action: <DprControl value={dpr} onChange={onDpr} /> });
     } else if (code === "low_ocr_confidence") {
       notices.push({ key: code, label: "Text may be misread", text: "Check the text; a wrong letter changes the match.", action: onEditText && <button type="button" onClick={onEditText} className="shrink-0 text-[12px] font-medium text-cobalt hover:text-ink">Edit text →</button> });
