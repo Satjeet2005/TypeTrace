@@ -13,7 +13,7 @@ const proto = pathToFileURL(resolve(root, "docs/ui/typetrace-prototype.html")).h
 const fx = (n) => resolve(root, "ui/fixtures", n, "screenshot.png");
 const asset = (n) => resolve(root, "ui/e2e/assets", n);
 mkdirSync(out, { recursive: true });
-const STATES = ["running", "slow", "error", "cancelled"];
+const STATES = ["cancelled", "slow", "running", "error"]; // cancelled first: a cancelled job restarts fresh for slow; finished jobs are reused by the API
 const browser = await chromium.launch();
 for (const [vn, w, h] of [["1440x900", 1440, 900], ["390x844", 390, 844]]) {
   for (const name of STATES) {
@@ -31,7 +31,7 @@ for (const [vn, w, h] of [["1440x900", 1440, 900], ["390x844", 390, 844]]) {
       } else {
         if (name === "error") await page.route("**/v1/analyze?wait=false", (r) => r.fulfill({ status: 502, contentType: "application/json", body: JSON.stringify({ code: "bad_gateway", message: "The optimiser stream closed unexpectedly.", error_id: "err_fit_94a2c8" }) }));
         await page.goto(base + "/upload", { waitUntil: "networkidle" });
-        await page.setInputFiles("[data-testid=file-input]", name === "slow" ? asset("many-lines.png") : fx("saas-hero"));
+        await page.setInputFiles("[data-testid=file-input]", name === "slow" || name === "cancelled" || name === "running" ? asset("many-lines.png") : fx("saas-hero"));
         await page.waitForSelector("[data-testid=analyse]:not([disabled])", { timeout: 60000 });
         await page.click("[data-testid=analyse]");
         await page.waitForSelector("[data-testid=analyse-all]");
@@ -44,7 +44,7 @@ for (const [vn, w, h] of [["1440x900", 1440, 900], ["390x844", 390, 844]]) {
         await page.waitForTimeout(500);
       }
       await page.screenshot({ path: `${out}/${vn}-${name}-${kind}.png` });
-      if (kind === "react" && (name === "slow")) { await page.click("[data-testid=run-in-background]").catch(() => {}); }
+      if (kind === "react" && (name === "slow" || name === "running")) { await page.click("[data-testid=cancel]").catch(() => {}); await page.waitForTimeout(800); }
       await ctx.close();
     }
   }
