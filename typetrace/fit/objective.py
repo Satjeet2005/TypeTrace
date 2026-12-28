@@ -16,9 +16,10 @@ from numpy.typing import NDArray
 
 from typetrace.config import Config, default_config
 from typetrace.errors import FitError
+from typetrace.fit.plugins import get_renderer, get_scorer
 from typetrace.fonts import FontInfo
 from typetrace.models import RenderParams
-from typetrace.render import GlyphCache, RenderResult, render
+from typetrace.render import GlyphCache, RenderResult
 
 Cov = NDArray[np.float32]
 
@@ -278,14 +279,16 @@ def evaluate(
     warp (which would blur the render and inflate D at the true parameters).
     """
     cfg = config or default_config()
-    ren = render(text, font, params, cfg, cache)
+    rend = get_renderer(cfg)
+    ren = rend(text, font, params, cfg, cache)
     canvas, ox, oy, sx, sy = place(obs, ren, warp=not subpixel)
     used = params
     if subpixel and (abs(sx) > 0.1 or abs(sy) > 0.1):
         used = params.model_copy(
             update={"offset_x_px": params.offset_x_px - sx, "offset_y_px": params.offset_y_px - sy}
         )
-        ren = render(text, font, used, cfg, cache)
+        ren = rend(text, font, used, cfg, cache)
         canvas = paste(obs, ren, ox, oy)
         sx = sy = 0.0
-    return Evaluation(objective(obs, ren, cfg, (canvas, sx, sy), (ox, oy)), ren, used)
+    score = get_scorer(cfg)
+    return Evaluation(score(obs, ren, cfg, (canvas, sx, sy), (ox, oy)), ren, used)

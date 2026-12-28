@@ -56,7 +56,8 @@ def test_suite_definitions() -> None:
     assert SUITES["synth-tune"].n == 1000 and SUITES["synth-tune"].seed == 1001
     assert SUITES["synth-hinted"].n == 200 and SUITES["synth-hinted"].seed == 3001
     assert dict(SUITES["synth-hinted"].hinting) == {"full": 1.0}
-    assert "synth-test" not in SUITES  # generated in M5, never in M2
+    # synth-test is defined (research prep) but locked and not generated until M5
+    assert SUITES["synth-test"].split == "test" and "synth-val" in SUITES
 
 
 def test_sampling_is_deterministic_and_matches_spec(font_dir: Path) -> None:

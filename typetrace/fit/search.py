@@ -28,6 +28,7 @@ from scipy.optimize import minimize
 from typetrace.config import Config, default_config
 from typetrace.errors import FitError, RenderError
 from typetrace.fit.objective import Evaluation, Observation, evaluate
+from typetrace.fit.plugins import get_renderer
 from typetrace.fit.seed import (
     ObsFacts,
     SizeSeed,
@@ -40,7 +41,6 @@ from typetrace.fit.seed import (
 from typetrace.fonts import FontInfo, load_font_info
 from typetrace.index.corpus import weight_values
 from typetrace.models import AdvanceMode, Hinting, RenderParams
-from typetrace.render import render
 
 log = logging.getLogger(__name__)
 
@@ -155,7 +155,7 @@ class Evaluator:
         for w in self.windows:
             if w.facts.n_clusters <= 1:
                 continue
-            r1 = render(w.text, self.font, p.params(), self.cfg)
+            r1 = get_renderer(self.cfg)(w.text, self.font, p.params(), self.cfg)
             self.n_renders += 1
             rx0, rx1, _, _ = ink_extent(r1.coverage)
             gaps = max(w.facts.n_clusters - 1, 1)

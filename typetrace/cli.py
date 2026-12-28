@@ -125,7 +125,7 @@ def _bench_path() -> None:
 
 @bench_app.command("gen")
 def bench_gen(
-    suite: Annotated[str, typer.Option(help="synth-tune | synth-hinted")],
+    suite: Annotated[str, typer.Option(help="synth-tune | synth-val | synth-hinted | synth-test")],
     fonts: Annotated[Path, typer.Option(help="Fixture fonts.")] = _REPO_ROOT / "tests" / "fonts",
     n: Annotated[int | None, typer.Option(help="Override sample count (debug).")] = None,
     out: Annotated[Path | None, typer.Option(help="Output root (default data/datasets).")] = None,
@@ -171,6 +171,55 @@ def bench_m4(
     from bench.m4_eval import main as run_m4
 
     run_m4(suite=suite, n=n, workers=workers, out=out, sets=set_ or [], name=name)
+
+
+@bench_app.command("research")
+def bench_research(
+    name: str,
+    suite: str = "synth-val",
+    n: int = 1000,
+    workers: int = 8,
+    baseline: str = "baseline",
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
+) -> None:
+    """Run an experiment on synth-val and compare it with the stored baseline run."""
+    _bench_path()
+    from bench.research import research
+
+    print(research(name, suite, n, workers, set_ or [], baseline))
+
+
+@bench_app.command("run")
+def bench_run(
+    suite: str = "synth-tune",
+    n: int = 1000,
+    workers: int = 8,
+    frozen: bool = False,
+    out: Path = Path("data/results/m4"),
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
+) -> None:
+    """Run the pipeline on a suite. ``synth-test`` needs ``--frozen`` and is logged."""
+    _bench_path()
+    from bench.generators.synth import LOCKED_SUITES, frozen_test_access
+    from bench.m4_eval import main as run_m4
+
+    if suite in LOCKED_SUITES:
+        if not frozen:
+            typer.echo(f"{suite} is locked: pass --frozen (the run is logged)", err=True)
+            raise typer.Exit(code=2)
+        cmd = f"bench run --suite {suite} --frozen --n {n} " + " ".join(
+            f"--set {x}" for x in set_ or []
+        )
+        with frozen_test_access(cmd):
+            run_m4(
+                suite=suite, n=n, workers=workers, out=out, sets=set_ or [], name=f"{suite}-frozen"
+            )
+        return
+    run_m4(suite=suite, n=n, workers=workers, out=out, sets=set_ or [], name=f"{suite}-n{n}")
 
 
 @bench_app.command("m4-diag")

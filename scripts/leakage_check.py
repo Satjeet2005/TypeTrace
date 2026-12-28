@@ -48,6 +48,8 @@ def main() -> None:
             pool.add(text)
             if info.covers(text):
                 break
+    if a.suite == "synth-test":
+        raise SystemExit("synth-test is locked (read only by the frozen run)")
     labels = pd.read_parquet(ROOT / "data" / "datasets" / a.suite / "labels.parquet")
     suite = set(labels.text)
     exact = sorted(pool & suite)
