@@ -275,3 +275,23 @@ def test_compare_statuses(client: tuple[TestClient, FakeEngine]) -> None:
     hello = next(p for p in resp.pairs if p.design_text == "Hello")
     assert hello.design and hello.design.evidence.original_png
     assert hello.design.evidence.original_png.startswith("/v1/evidence/")
+
+
+def test_lazy_store_creation_does_not_deadlock(tmp_path: Path) -> None:
+    """Regression: st() called eng() under a non-reentrant lock, hanging the first /v1/detect."""
+    import threading
+
+    eng = FakeEngine()
+    object.__setattr__(eng.cfg.api, "data_dir", str(tmp_path / "runs"))
+    eng.lines[255] = [_line("Hello", 10, 10, 100, 40)]
+    c = TestClient(create_app(eng, None))  # type: ignore[arg-type]
+    out: list[int] = []
+    t = threading.Thread(
+        target=lambda: out.append(
+            c.post("/v1/detect", files={"image": ("a.png", _png(), "image/png")}).status_code
+        ),
+        daemon=True,
+    )
+    t.start()
+    t.join(15)
+    assert out == [200]

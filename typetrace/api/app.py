@@ -106,7 +106,7 @@ def localize_compare(resp: CompareResponse) -> CompareResponse:
 def create_app(engine: Engine | None = None, store: RunStore | None = None) -> FastAPI:
     """Build the app. ``engine`` / ``store`` can be injected (tests); defaults are lazy."""
     app = FastAPI(title="TypeTrace", version=__version__)
-    state: dict[str, Any] = {"engine": engine, "store": store, "lock": threading.Lock()}
+    state: dict[str, Any] = {"engine": engine, "store": store, "lock": threading.RLock()}
     jobs: dict[str, Job] = {}
     pool = ThreadPoolExecutor(max_workers=1)
 
