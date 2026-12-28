@@ -101,7 +101,7 @@ test.describe("region select, analysis, compare, system", () => {
   });
   test("compare: fixes are ranked by impact, statuses colour the boxes", async ({ page }) => {
     await story(page, "compare-mode-and-landing--compare-result");
-    const impacts = await page.locator("[data-testid=fix-table] tr").evaluateAll((rows) => rows.map((r) => Number(r.getAttribute("data-impact"))));
+    const impacts = await page.locator("[data-testid=fix-table] tbody tr").evaluateAll((rows) => rows.map((r) => Number(r.getAttribute("data-impact"))));
     expect(impacts.length).toBeGreaterThan(0);
     expect([...impacts].sort((a, b) => b - a)).toEqual(impacts);
     expect(await page.locator("[data-testid=compare-box][data-status]").count()).toBeGreaterThan(0);
