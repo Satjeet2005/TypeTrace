@@ -33,7 +33,7 @@ from typetrace.models import (
 from typetrace.output.store import RunStore
 from typetrace.pipeline import Engine
 from typetrace.text.dpr import guess_dpr
-from typetrace.text.script import is_latin_text
+from typetrace.text.script import is_latin_text, script_name
 
 EventSink = Callable[[TraceEvent], None]
 
@@ -56,6 +56,7 @@ def detect(engine: Engine, store: RunStore, data: bytes) -> DetectResponse:
                 ocr=ln,
                 too_small=(ln.bbox_px.y1 - ln.bbox_px.y0) < cfg.api.min_text_px,
                 script="latin" if is_latin_text(ln.text) else "other",
+                script_name=script_name(ln.text),
             )
         )
     guess = guess_dpr(w, [ln.bbox_px.y1 - ln.bbox_px.y0 for ln in found if ln.bbox_px])

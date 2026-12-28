@@ -495,6 +495,12 @@
       "title": "Script",
       "type": "string"
      },
+     "script_name": {
+      "default": "Latin",
+      "description": "Unicode script of the OCR text (first non-Latin letter), e.g. Cyrillic.",
+      "title": "Script Name",
+      "type": "string"
+     },
      "too_small": {
       "description": "Ink height below ``min_text_px`` (results are ranges).",
       "title": "Too Small",
@@ -506,7 +512,8 @@
      "bbox_px",
      "ocr",
      "too_small",
-     "script"
+     "script",
+     "script_name"
     ],
     "title": "DetectedLine",
     "type": "object"

@@ -388,6 +388,12 @@ export interface components {
              */
             script: "latin" | "other";
             /**
+             * Script Name
+             * @description Unicode script of the OCR text (first non-Latin letter), e.g. Cyrillic.
+             * @default Latin
+             */
+            script_name: string;
+            /**
              * Too Small
              * @description Ink height below ``min_text_px`` (results are ranges).
              */

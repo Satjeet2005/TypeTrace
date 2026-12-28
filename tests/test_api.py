@@ -152,6 +152,7 @@ def test_detect_flags_small_and_non_latin_lines(client: tuple[TestClient, FakeEn
     d = DetectResponse.model_validate(r.json())
     assert [ln.too_small for ln in d.lines] == [False, True, False]
     assert [ln.script for ln in d.lines] == ["latin", "latin", "other"]
+    assert [ln.script_name for ln in d.lines] == ["Latin", "Latin", "Cyrillic"]
     assert d.lines[0].ocr.chars[0].conf == pytest.approx(0.95)
     assert (d.width_px, d.height_px) == (400, 200)
 

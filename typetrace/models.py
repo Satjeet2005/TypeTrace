@@ -292,6 +292,10 @@ class DetectedLine(_Model):
     ocr: OcrLine
     too_small: bool = Field(description="Ink height below ``min_text_px`` (results are ranges).")
     script: Literal["latin", "other"] = "latin"
+    script_name: str = Field(
+        default="Latin",
+        description="Unicode script of the OCR text (first non-Latin letter), e.g. Cyrillic.",
+    )
 
 
 class DetectResponse(_Model):
