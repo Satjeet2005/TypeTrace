@@ -9,6 +9,20 @@ const BG_CLASS: Record<Bg, string> = { grey: "canvas-bg-grey", light: "canvas-bg
 const ZOOMS = [1, 2, 3.4];
 const MICROSCOPE = 3.4;
 
+/** Ruler ticks in crop pixels: a "nice" step so labels sit >= 60 screen px apart; `pos` is in ruler pixels. */
+function ticks(lengthPx: number, scale: number, offset: number, span: number): { v: number; pos: number }[] {
+  if (lengthPx <= 0 || scale <= 0) return [];
+  const raw = 60 / scale;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 5, 10].map((m) => m * mag).find((x) => x >= raw) ?? raw;
+  const out: { v: number; pos: number }[] = [];
+  for (let v = 0; v <= lengthPx; v += step) {
+    const pos = offset + v * scale;
+    if (pos >= 0 && pos <= span) out.push({ v: Math.round(v), pos });
+  }
+  return out;
+}
+
 const maskStyle = (url: string, color: string, pixelated: boolean): React.CSSProperties => ({
   backgroundColor: color,
   WebkitMaskImage: `url(${url})`,
@@ -100,6 +114,8 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
   const ink = dark ? "#F3F5F8" : "#111317";
   const pixelated = s * (selected != null ? MICROSCOPE : 1) >= 2.5;
 
+  const ox = 28 + (box.w - 28 - sw) / 2;
+  const oy = 24 + (box.h - 24 - sh) / 2;
   const sel = selected != null ? boxes[selected] : undefined;
   let transform = "scale(1) translate3d(0,0,0)";
   if (sel) {
@@ -120,16 +136,26 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
         {/* rulers */}
         <div aria-hidden className="pointer-events-none absolute inset-0 z-10 select-none">
           <div className="font-mono-tab absolute left-0 top-0 flex h-6 w-7 items-center justify-center border-b border-r border-ink/15 bg-canvas/90 text-[8.5px] text-ink-2">px</div>
-          <div className="ruler-top-ticks absolute left-7 right-0 top-0 h-6 overflow-hidden border-b border-ink/15 bg-canvas/85" />
-          <div className="ruler-left-ticks absolute bottom-0 left-0 top-6 w-7 overflow-hidden border-r border-ink/15 bg-canvas/85" />
+          <div className="absolute left-7 right-0 top-0 h-6 overflow-hidden border-b border-ink/15 bg-canvas/85" data-testid="ruler-top">
+            {selected != null ? [] : ticks(w, s, ox - 28, box.w - 28).map((t) => <span key={t.v} className="font-mono-tab absolute top-0 h-full border-l border-ink/25 pl-[3px] pt-0.5 text-[8.5px] text-ink-2" style={{ left: t.pos }}>{t.v + origin[0]}</span>)}
+          </div>
+          <div className="absolute bottom-0 left-0 top-6 w-7 overflow-hidden border-r border-ink/15 bg-canvas/85" data-testid="ruler-left">
+            {selected != null ? [] : ticks(h, s, oy - 24, box.h - 24).map((t) => <span key={t.v} className="font-mono-tab absolute left-0 w-full border-t border-ink/25 pl-0.5 pt-px text-[8.5px] text-ink-2" style={{ top: t.pos }}>{t.v + origin[1]}</span>)}
+          </div>
         </div>
+
+        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+          <circle cx="400" cy="250" r="190" fill="none" stroke="currentColor" strokeWidth="1" />
+          <line x1="400" y1="0" x2="400" y2="500" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" />
+          <line x1="0" y1="250" x2="800" y2="250" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" />
+        </svg>
 
         {/* toolbar */}
         {!compact && <div className="pointer-events-none absolute left-10 right-4 top-9 z-20 flex flex-wrap items-center justify-between gap-2">
-          <div className="glass-pill pointer-events-auto flex items-center gap-1 rounded-[6px] p-1" role="tablist" aria-label="Evidence mode">
+          <div className="glass-pill pointer-events-auto flex items-center gap-1 rounded-full p-1" role="tablist" aria-label="Evidence mode">
             {(["Slider", "Overlay", "Difference"] as Mode[]).map((mo, i) => (
               <button key={mo} role="tab" aria-selected={mode === mo} type="button" onClick={() => setMode(mo)}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-[4px] px-3 py-1 text-[12px] font-medium transition-all duration-150 ${mode === mo ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}>
+                className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-medium transition-all duration-150 ${mode === mo ? "bg-ink text-white" : "text-ink-2 hover:text-ink"}`}>
                 <span>{mo}</span><kbd className="font-mono-tab rounded px-1 text-[10px] opacity-70">{i + 1}</kbd>
               </button>
             ))}
@@ -141,11 +167,11 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
               </div>
             )}
           </div>
-          <div className="glass-pill pointer-events-auto flex items-center gap-2.5 rounded-[6px] px-2.5 py-1.5">
+          <div className="glass-pill pointer-events-auto flex items-center gap-2.5 rounded-full px-2.5 py-1.5">
             <div className="flex items-center gap-1.5 border-r border-hairline pr-2.5" role="group" aria-label="Canvas background">
               {(["grey", "light", "dark", "checker"] as Bg[]).map((b) => (
                 <button key={b} type="button" aria-label={`${b} canvas`} aria-pressed={bg === b} onClick={() => setBg(b)}
-                  className={`h-3.5 w-3.5 cursor-pointer rounded-[2px] border transition-transform ${bg === b ? "scale-110 border-ink" : "border-black/20"} ${b === "grey" ? "bg-canvas" : b === "light" ? "bg-white" : b === "dark" ? "bg-canvas-dark" : ""}`}
+                  className={`h-3.5 w-3.5 cursor-pointer rounded-full border transition-transform ${bg === b ? "scale-110 border-ink" : "border-black/20"} ${b === "grey" ? "bg-canvas" : b === "light" ? "bg-white" : b === "dark" ? "bg-canvas-dark" : ""}`}
                   style={b === "checker" ? { backgroundImage: "conic-gradient(#ccc 90deg, #fff 90deg 180deg, #ccc 180deg 270deg, #fff 270deg)", backgroundSize: "6px 6px" } : undefined} />
               ))}
             </div>

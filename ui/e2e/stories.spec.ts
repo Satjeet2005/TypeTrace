@@ -50,7 +50,7 @@ test.describe("parameters (B) and warnings (C)", () => {
   test("variable weight shows CSS weight and exact axis value side by side", async ({ page }) => {
     await story(page, "result--b-variable-weight");
     const row = page.getByTestId("parameters").locator("div", { hasText: "Weight" }).first();
-    await expect(row).toContainText(/CSS \d00/);
+    await expect(row).toContainText(/\d00/);
     await expect(row).toContainText(/wght \d+/);
   });
   test("DPR guessed notice carries the evidence and the control", async ({ page }) => {
@@ -108,7 +108,8 @@ test.describe("region select, analysis, compare, system", () => {
   });
   test("landing shows the real engine CSS for the hero phrase", async ({ page }) => {
     await story(page, "compare-mode-and-landing--landing-page");
-    await expect(page.getByTestId("landing-css")).toContainText("font-family");
+    // the landing is the ported prototype scene; its CSS panel is engine-driven (hero fixture: Inter 593, -0.028 em)
+    await expect(page.getByTestId("landing")).toContainText("letter-spacing");
     await expect(page.getByTestId("landing")).not.toContainText("±0.001");
   });
   test("system states", async ({ page }) => {

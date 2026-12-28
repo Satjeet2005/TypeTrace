@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Analyse } from "./routes/Analyse";
+import { FixtureResult } from "./routes/FixtureResult";
 import { Candidates } from "./routes/Candidates";
 import { Compare } from "./routes/Compare";
 import { Regions } from "./routes/Regions";
@@ -14,6 +15,7 @@ export function App() {
         {/* the landing page scrolls the window (sticky stage), so it sits outside the fixed-height shell */}
         <Route path="/" element={<div className="h-auto w-full"><Landing /></div>} />
         <Route path="/upload" element={<div className="h-auto w-full"><Upload /></div>} />
+        {import.meta.env.DEV && <Route path="/fixture/:name" element={<FixtureResult />} />}
         <Route path="/compare" element={<Compare />} />
         <Route path="/compare-candidates" element={<div className="h-auto w-full"><Candidates /></div>} />
         <Route path="/compare-candidates/:id" element={<div className="h-auto w-full"><Candidates /></div>} />

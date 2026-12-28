@@ -13,8 +13,8 @@ interface Props {
   onChooseAlternative?: () => void;
 }
 
-const Stamp = ({ left, right }: { left: string; right?: React.ReactNode }) => (
-  <div className="font-mono-tab flex items-center justify-between text-[10px] uppercase tracking-[0.08em] text-ink-3">
+const Stamp = ({ left, right, tone = "text-ink-3" }: { left: string; right?: React.ReactNode; tone?: string }) => (
+  <div className={`font-mono-tab flex items-center justify-between text-[10px] uppercase tracking-[0.08em] ${tone}`}>
     <span data-testid="verdict-stamp">{left}</span>
     {right}
   </div>
@@ -38,7 +38,7 @@ function MatchHeader({ result: r }: Props) {
         )}
       </div>
       <MetricPlate metrics={[
-        { label: "Match", value: "Match", mark: "\u2713", tone: "match" },
+        { label: "Verdict", value: "Match", mark: "\u2713", tone: "match" },
         { label: "Residual", value: residual(b) },
         { label: "Margin", value: b.margin_to_next == null ? "\u2014" : signed(b.margin_to_next), tone: b.margin_to_next == null ? "ink" : "match" },
       ]} />
@@ -46,35 +46,41 @@ function MatchHeader({ result: r }: Props) {
   );
 }
 
-/** A2 Equivalent set: one design drawn by several families with identical outlines. */
-function EquivalentHeader({ result: r }: Props) {
+/** A2 Equivalent set: one design drawn by several families with identical outlines (members of one engine group). */
+function EquivalentHeader({ result: r, onOpenCompare }: Props) {
   const b = r.best;
   if (!b) return null;
   const members = b.members.length ? b.members : [displayName(b)];
-  const others = members.filter((m) => m !== displayName(b));
   return (
     <div data-verdict="equivalent_set">
-      <Stamp left="SPECIMEN SET" right={<LicenseTag license={b.license} />} />
+      <Stamp left="EQUIVALENT SET" right={<span className="font-semibold text-[#0062E6]">{members.length} FAMILIES</span>} />
       <div className="mt-1 flex items-baseline justify-between gap-2">
-        <FontName fontId={b.font_id} name={displayName(b)} className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink" />
-        {b.params.weight != null && (
-          <span className="font-mono-tab text-[12px] text-ink-2">{weightName(b.params.weight)} <strong className="font-semibold text-ink">{Math.round(b.params.weight)}</strong></span>
+        <h1 className="text-[24px] font-semibold leading-none tracking-[-0.025em] text-ink">Equivalent <em className="font-editorial text-[1.18em] font-normal italic">set</em></h1>
+        {members.length > 1 && (
+          <button type="button" data-testid="compare-set" onClick={onOpenCompare} className="font-mono-tab cursor-pointer text-[11px] font-medium text-[#0062E6] transition-colors hover:text-ink">Compare the set →</button>
         )}
       </div>
+      <details open={members.length <= 4} className="mt-2.5 border-t border-hairline" data-testid="equivalent-members">
+        <summary className="cursor-pointer py-1.5 text-[12.5px] font-medium text-cobalt hover:text-ink">Show the {members.length} families</summary>
+        <ul className="max-h-48 divide-y divide-subtle overflow-y-auto">
+          {members.map((m) => (
+            <li key={m} className="flex items-baseline justify-between gap-2 py-2">
+              <span className="flex min-w-0 items-baseline gap-2">
+                {m === displayName(b) ? <FontName fontId={b.font_id} name={m} className="truncate text-[18px] font-semibold leading-tight tracking-[-0.02em] text-ink" /> : <span className="truncate text-[18px] font-semibold leading-tight tracking-[-0.02em] text-ink">{m}</span>}
+                <LicenseTag license={b.license} />
+              </span>
+              {m === displayName(b) && <span className="font-mono-tab shrink-0 text-[12px] text-ink-2">{residual(b)}</span>}
+            </li>
+          ))}
+        </ul>
+      </details>
       <MetricPlate metrics={[
-        { label: "Equivalent", value: "Equivalent", mark: "=", tone: "ink" },
+        { label: "Verdict", value: "Equivalent", mark: "=", tone: "ink" },
         { label: "Residual", value: residual(b) },
         { label: "Families", value: members.length },
       ]} />
       <Explain>{members.length} families draw these letters with identical outlines, so the screenshot cannot tell them apart. Any of them reproduces it.</Explain>
-      {others.length > 0 && (
-        <details className="mt-2 border-y border-hairline py-1.5" data-testid="equivalent-members">
-          <summary className="cursor-pointer text-[12.5px] font-medium text-cobalt hover:text-ink">Show the {members.length} families</summary>
-          <ul className="mt-1.5 max-h-40 divide-y divide-subtle overflow-y-auto text-[13px] text-ink-2">
-            {members.map((m) => <li key={m} className="py-1">{m}{m === displayName(b) ? <span className="font-mono-tab ml-2 text-[10px] uppercase tracking-[0.08em] text-ink-3">shown</span> : null}</li>)}
-          </ul>
-        </details>
-      )}
+      <DisambiguationStrip chars={r.disambiguating_chars} onOpen={onOpenCompare} />
     </div>
   );
 }
@@ -85,7 +91,7 @@ function ApproximateHeader({ result: r, onOpenCompare }: Props) {
   if (!b) return null;
   return (
     <div data-verdict="approximate">
-      <Stamp left="CLOSEST REPRODUCIBLE" right={<LicenseTag license={b.license} />} />
+      <Stamp tone="text-[#B45309]" left="CLOSEST REPRODUCIBLE" right={<LicenseTag license={b.license} />} />
       <div className="mt-1 flex items-baseline justify-between gap-2">
         <FontName fontId={b.font_id} name={displayName(b)} className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink" />
         {b.params.weight != null && (
@@ -93,7 +99,7 @@ function ApproximateHeader({ result: r, onOpenCompare }: Props) {
         )}
       </div>
       <MetricPlate metrics={[
-        { label: "Approximate", value: "Approximate", mark: "\u2248", tone: "amber" },
+        { label: "Verdict", value: "Approximate", mark: "\u2248", tone: "amber" },
         { label: "Residual", value: residual(b) },
         { label: "Margin", value: b.margin_to_next == null ? "\u2014" : signed(b.margin_to_next) },
       ]} />
@@ -109,8 +115,8 @@ function UnknownHeader({ result: r, alternativeChosen, onChooseAlternative }: Pr
   const n = r.index_families;
   return (
     <div data-verdict="unknown">
-      <Stamp left="NOT IN INDEX" />
-      <h1 className="mt-1 text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink">Font not <em className="font-editorial text-[1.14em] font-normal italic tracking-[-0.01em]">found</em></h1>
+      <Stamp tone="text-[#6B7280]" left="NOT IN INDEX" right={n != null ? <span className="text-ink-3">{n} FAMILIES</span> : undefined} />
+      <h1 className="mt-1 text-[24px] font-semibold leading-none tracking-[-0.025em] text-ink">Font not <em className="font-editorial text-[1.18em] font-normal italic">found</em></h1>
       {b && (
         <div className="mt-2.5 flex items-center justify-between gap-2 border-y border-hairline py-1.5">
           <span className="text-[12.5px] text-ink-2">Closest open alternative</span>
@@ -121,7 +127,7 @@ function UnknownHeader({ result: r, alternativeChosen, onChooseAlternative }: Pr
         </div>
       )}
       <MetricPlate metrics={[
-        { label: "Unknown", value: "Unknown", mark: "\u00d7", tone: "neutral" },
+        { label: "Verdict", value: "Unknown", mark: "\u00d7", tone: "neutral" },
         { label: "Residual", value: b ? residual(b) : "\u2014" },
         { label: "Index", value: n == null ? "\u2014" : `${n} families` },
       ]} />

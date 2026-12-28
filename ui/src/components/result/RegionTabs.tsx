@@ -20,19 +20,19 @@ export function RegionTabs({ regions, active, onChange, onCopyAll }: { regions: 
   const count = (v: RegionResult["verdict"]) => regions.filter((r) => r.verdict === v).length;
   const summary = [`${regions.length} lines`, ...(["match", "equivalent_set", "approximate", "unknown"] as const).filter(count).map((v) => `${count(v)} ${v === "equivalent_set" ? "equivalent" : v}`)].join(" / ");
   return (
-    <div className="flex w-full shrink-0 items-end justify-between gap-4 border-b border-hairline bg-white px-4" data-testid="region-tabs">
-      <div role="tablist" aria-label="Regions" className="flex min-w-0 gap-5 overflow-x-auto" style={{ maskImage: "linear-gradient(to right, transparent 0, black 12px, black calc(100% - 12px), transparent 100%)" }}>
+    <div className="z-20 flex w-full shrink-0 items-center justify-between gap-4 border-b border-hairline bg-white px-4" data-testid="region-tabs">
+      <div role="tablist" aria-label="Analysed text lines" className="region-tabs-scroll flex min-w-0 flex-1 items-center divide-x divide-[#F0F1F4] overflow-x-auto">
         {regions.map((r, i) => (
-          <button key={i} role="tab" type="button" aria-selected={i === active} onClick={() => onChange(i)} className={`hairline-tab flex shrink-0 items-center gap-2 whitespace-nowrap ${i === active ? "is-active" : ""}`}>
-            <span className="font-mono-tab flex h-4 w-5 items-center justify-center rounded-[2px] border border-hairline text-[9.5px]">{String(i + 1).padStart(2, "0")}</span>
-            <span>{truncate(r.text || "(no text)", 24)}</span>
-            <span aria-label={VERDICT_LABEL[r.verdict]} className={`font-mono-tab ${MARK_TONE[r.verdict]}`}>{VERDICT_MARK[r.verdict]}</span>
+          <button key={i} role="tab" type="button" aria-selected={i === active} onClick={() => onChange(i)} className={`region-tab${i === active ? " is-active" : ""}`}>
+            <span className={`font-mono-tab flex h-4 min-w-[20px] items-center justify-center rounded-[2px] border px-1 text-[9.5px] font-semibold ${i === active ? "border-ink bg-ink text-white" : "border-hairline bg-white text-ink-2"}`}>{String(i + 1).padStart(2, "0")}</span>
+            <span className="max-w-[175px] truncate">{truncate(r.text || "(no text)", 24)}</span>
+            <span title={VERDICT_LABEL[r.verdict]} aria-label={VERDICT_LABEL[r.verdict]} className={`font-mono-tab text-[11px] font-bold ${MARK_TONE[r.verdict]}`}>{VERDICT_MARK[r.verdict]}</span>
           </button>
         ))}
       </div>
-      <div className="font-mono-tab flex shrink-0 items-center gap-4 pb-2 text-[11px] text-ink-2">
-        <span data-testid="region-summary">{summary}</span>
-        {onCopyAll && <button type="button" onClick={onCopyAll} className="font-sans text-[12px] font-medium text-cobalt hover:text-ink">Copy all CSS</button>}
+      <div className="flex shrink-0 items-center gap-3.5 border-l border-hairline pl-3">
+        <span data-testid="region-summary" className="font-mono-tab hidden text-[11px] text-ink-2 md:inline">{summary}</span>
+        {onCopyAll && <button type="button" onClick={onCopyAll} className="font-mono-tab cursor-pointer whitespace-nowrap text-[11.5px] font-medium text-[#0062E6] transition-colors duration-150 hover:text-ink">Copy all CSS</button>}
       </div>
     </div>
   );

@@ -11,7 +11,7 @@ test.beforeAll(async ({ request }) => {
 test("upload to result against the real engine (hero: match, DPR unknown)", async ({ page }) => {
   await page.goto("/upload");
   await page.getByTestId("file-input").setInputFiles(fx("hero/screenshot.png"));
-  await expect(page.getByTestId("detect-notes")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("analyse")).toBeEnabled({ timeout: 60_000 });
   await page.getByTestId("analyse").click();
   await page.getByTestId("analyse-regions").click();
   await expect(page.getByTestId("result")).toBeVisible({ timeout: 300_000 });
@@ -33,7 +33,7 @@ test("unsupported files are rejected before any request", async ({ page }) => {
 test("cancel stops the analysis", async ({ page }) => {
   await page.goto("/upload");
   await page.getByTestId("file-input").setInputFiles(fx("saas-hero/screenshot.png"));
-  await expect(page.getByTestId("detect-notes")).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId("analyse")).toBeEnabled({ timeout: 60_000 });
   await page.getByTestId("analyse").click();
   await page.getByTestId("analyse-regions").click();
   await page.getByRole("button", { name: "Cancel" }).click();
