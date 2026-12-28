@@ -158,3 +158,6 @@ body {
 .inspector-scroll::-webkit-scrollbar { width: 5px; }
 .inspector-scroll::-webkit-scrollbar-track { background: transparent; }
 .inspector-scroll::-webkit-scrollbar-thumb { background: var(--color-strong); border-radius: 9999px; }
+@keyframes tick-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.tick-pulse { animation: tick-pulse 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .tick-pulse { animation: none; } }

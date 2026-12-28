@@ -4,14 +4,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import type { TraceEvent } from "../api/types";
 import { AnalyseView, useElapsed, type RunStatus } from "../components/analyse/AnalyseView";
-import { EngineOffline } from "../components/system/SystemStates";
+import { EngineOffline, SystemFrame } from "../components/system/SystemStates";
 import { recordLatency } from "../lib/latency";
 import { useSession } from "../state/session";
 
 export function Analyse() {
   const nav = useNavigate();
   const qc = useQueryClient();
-  const { session } = useSession();
+  const { session, set } = useSession();
   const [events, setEvents] = useState<TraceEvent[]>([]);
   const [status, setStatus] = useState<RunStatus>("running");
   const [error, setError] = useState<{ message: string; errorId: string | null } | null>(null);
@@ -20,6 +20,8 @@ export function Analyse() {
   const started = useRef<number | null>(null);
   const source = useRef<EventSource | null>(null);
   const runId = useRef<string | null>(null);
+  /** One start per attempt: React StrictMode runs effects twice in dev, and a duplicate POST would replace the running job. */
+  const starts = useRef(new Map<number, Promise<{ id: string }>>());
   const elapsed = useElapsed(started.current, status === "running");
   const body = session.body;
 
@@ -30,7 +32,11 @@ export function Analyse() {
     setEvents([]); setStatus("running"); setError(null);
     (async () => {
       try {
-        const { id } = await api.analyzeStart(body);
+        // coming back from "Run in background": attach to the run the engine is still working on
+        const resume = session.background?.id;
+        if (!resume && !starts.current.has(attempt)) starts.current.set(attempt, api.analyzeStart(body));
+        const { id } = resume ? { id: resume } : await starts.current.get(attempt)!;
+        if (resume) set({ background: null });
         runId.current = id;
         if (!alive) return;
         const es = new EventSource(api.traceUrl(id));
@@ -67,7 +73,7 @@ export function Analyse() {
   }, [body, attempt, nav, qc]);
 
   if (!body) return <Navigate to="/upload" replace />;
-  if (offline) return <EngineOffline />;
+  if (offline) return <SystemFrame stamp="× ENGINE OFFLINE"><EngineOffline /></SystemFrame>;
   return (
     <AnalyseView
       events={events}
@@ -78,6 +84,12 @@ export function Analyse() {
       onCancel={() => {
         // ask the engine to stop (it ends at the next candidate / stage); the SSE "cancelled" event flips the view
         if (runId.current) void api.cancel(runId.current).catch(() => { source.current?.close(); setStatus("cancelled"); });
+      }}
+      onBackground={() => {
+        if (!runId.current) return;
+        source.current?.close();
+        set({ background: { id: runId.current, name: session.file?.name ?? "screenshot", body, status: "running" } });
+        nav("/upload");
       }}
       onRetry={() => setAttempt((a) => a + 1)}
       onBack={() => nav("/regions")}

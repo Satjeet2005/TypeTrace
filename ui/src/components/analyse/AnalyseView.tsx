@@ -27,10 +27,12 @@ interface Props {
   onCancel?: () => void;
   onRetry?: () => void;
   onBack?: () => void;
+  /** Let the engine keep fitting while the user leaves (the engine runs the job; the app polls it). */
+  onBackground?: () => void;
 }
 
 /** Analysis progress, driven entirely by the SSE trace: stage timings and per-font best D. */
-export function AnalyseView({ events, status, regions, elapsedS, slowAfterS = 8, error, onCancel, onRetry, onBack }: Props) {
+export function AnalyseView({ events, status, regions, elapsedS, slowAfterS = 8, error, onCancel, onRetry, onBack, onBackground }: Props) {
   const region = Math.max(0, ...events.map((e) => e.region));
   const mine = events.filter((e) => e.region === region);
   const stageMs = new Map(mine.filter((e) => e.type === "stage" && e.stage).map((e) => [e.stage!, e.ms ?? 0]));
@@ -69,9 +71,15 @@ export function AnalyseView({ events, status, regions, elapsedS, slowAfterS = 8,
             })}
           </ol>
           {status === "running" && elapsedS > slowAfterS && (
-            <p role="status" className="mt-3 text-[12.5px] text-ink-2" data-testid="slow">
-              {"\u00a7"} Taking longer than usual: {board.length > 0 ? `${board.length} candidate fonts being fitted` : "still screening fonts"}.
-            </p>
+            <div role="status" data-testid="slow" className="font-mono-tab mt-3 flex flex-wrap items-center gap-3 rounded-[2px] border border-[#D97706]/45 bg-white/95 px-3.5 py-2 text-[11px] text-[#B45309] shadow-sm">
+              <span className="flex items-center gap-1.5"><span aria-hidden className="font-semibold">{"\u00a7"}</span><span>{board.length > 0 ? `Still fitting: ${steps} fit evaluations, ${board.length} fonts ranked…` : "Still screening fonts…"}</span></span>
+              {onBackground && (
+                <>
+                  <span className="hidden h-3 w-px bg-[#D97706]/30 sm:inline-block" />
+                  <button type="button" data-testid="run-in-background" onClick={onBackground} className="font-medium text-cobalt underline underline-offset-2 transition-colors hover:text-ink">Run in background →</button>
+                </>
+              )}
+            </div>
           )}
           {(status === "error" || status === "cancelled") && (
             <div role="alert" className="mt-3 border-y border-hairline py-2.5 text-[13px]" data-testid="analyse-error">

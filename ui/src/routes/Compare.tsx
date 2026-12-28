@@ -4,7 +4,7 @@ import type { CompareResponse, RegionResult } from "../api/types";
 import { CompareView } from "../components/compare/CompareView";
 import { ResultView } from "../components/result/ResultView";
 import { WorkspaceHeader } from "../components/chrome/WorkspaceHeader";
-import { EngineOffline, ErrorDialog } from "../components/system/SystemStates";
+import { CompareSkeleton, EngineOffline, ErrorDialog, SystemFrame } from "../components/system/SystemStates";
 import { FontUrlContext } from "../lib/useFontFace";
 
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -53,7 +53,8 @@ export function Compare() {
     finally { setBusy(false); }
   };
 
-  if (err instanceof ApiError && err.offline) return <EngineOffline />;
+  if (err instanceof ApiError && err.offline) return <SystemFrame stamp="× ENGINE OFFLINE"><EngineOffline /></SystemFrame>;
+  if (busy) return <div className="flex h-full min-h-0 flex-col"><WorkspaceHeader stamp="COMPARE / PLATE 04" /><CompareSkeleton /></div>;
   if (result && design && build) {
     return (
       <FontUrlContext.Provider value={api.fontUrl}>

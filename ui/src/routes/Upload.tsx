@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, ApiError } from "../api/client";
 import type { DetectResponse } from "../api/types";
-import { EngineOffline, ErrorDialog } from "../components/system/SystemStates";
+import { EngineOffline, ErrorDialog, SystemFrame } from "../components/system/SystemStates";
 import { useToast } from "../components/chrome/Toast";
 import { useSession, type Prior } from "../state/session";
 import decor from "../upload/decor.html?raw";
@@ -199,7 +199,7 @@ export function Upload() {
   const dprLabel = DPRS.find(([v]) => v === dpr)?.[1] ?? "Auto";
   const priorLabel = PRIORS.find(([v]) => v === prior)?.[1] ?? "Auto";
 
-  if (err instanceof ApiError && err.offline) return <EngineOffline />;
+  if (err instanceof ApiError && err.offline) return <SystemFrame stamp="× ENGINE OFFLINE"><EngineOffline /></SystemFrame>;
   return (
     <div ref={root} className="tt-upload relative flex min-h-screen flex-col" data-testid="upload">
       <div dangerouslySetInnerHTML={{ __html: decor }} />

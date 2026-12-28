@@ -71,3 +71,8 @@ export const Analyse_Error: S = {
 export const Analyse_Cancelled: S = {
   render: () => <AnalyseView events={ev("hero").slice(0, 4)} status="cancelled" regions={1} elapsedS={1.2} onRetry={noop} />,
 };
+
+/** G 05 Long analysis: the real recorded trace with elapsed past the 8 s threshold, so the slow notice and "Run in background" show. */
+export const Analyse_LongRun: S = {
+  render: () => <AnalyseView events={fixtureEvents("saas-hero", 0).slice(0, 14)} status="running" regions={1} elapsedS={9.4} onCancel={() => {}} onBackground={() => {}} />,
+};

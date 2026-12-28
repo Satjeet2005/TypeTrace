@@ -17,9 +17,11 @@ export interface Session {
   picks: Record<string, string>;
   /** "Continue anyway" on the too-small notice: include lines under min_text_px (unreliable results). */
   includeSmall: boolean;
+  /** An analysis the user sent to the background ("Run in background"): the engine keeps running it; the app polls it. */
+  background: { id: string; name: string; body: AnalyzeBody; status: "running" | "done" | "error"; message?: string } | null;
 }
 
-const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null, picks: {}, includeSmall: false };
+const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null, picks: {}, includeSmall: false, background: null };
 
 const Ctx = createContext<{ session: Session; set: (s: Partial<Session>) => void }>({ session: EMPTY, set: () => {} });
 export const useSession = () => useContext(Ctx);

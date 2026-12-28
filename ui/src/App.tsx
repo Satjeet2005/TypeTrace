@@ -6,11 +6,13 @@ import { Compare } from "./routes/Compare";
 import { Regions } from "./routes/Regions";
 import { Landing } from "./routes/Landing";
 import { Result } from "./routes/Result";
+import { BackgroundJob } from "./components/system/BackgroundJob";
 import { Upload } from "./routes/Upload";
 
 export function App() {
   return (
     <div className="h-screen w-screen">
+      <BackgroundJob />
       <Routes>
         {/* the landing page scrolls the window (sticky stage), so it sits outside the fixed-height shell */}
         <Route path="/" element={<div className="h-auto w-full"><Landing /></div>} />

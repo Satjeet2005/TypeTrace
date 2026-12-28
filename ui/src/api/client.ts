@@ -7,6 +7,8 @@ export class ApiError extends Error {
     public code: string,
     message: string,
     public errorId: string | null,
+    /** `METHOD /path` of the failed request, when known. */
+    public endpoint: string | null = null,
   ) {
     super(message);
   }
@@ -16,7 +18,7 @@ export class ApiError extends Error {
   }
 }
 
-async function parse<T>(res: Response): Promise<T> {
+async function parse<T>(res: Response, endpoint: string | null = null): Promise<T> {
   if (res.ok) return (await res.json()) as T;
   let body: Partial<ErrorBody> = {};
   try {
@@ -24,7 +26,7 @@ async function parse<T>(res: Response): Promise<T> {
   } catch {
     /* not JSON */
   }
-  throw new ApiError(res.status, body.code ?? "http_error", body.message ?? res.statusText, body.error_id ?? null);
+  throw new ApiError(res.status, body.code ?? "http_error", body.message ?? res.statusText, body.error_id ?? null, endpoint);
 }
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
@@ -34,7 +36,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError(0, "offline", "TypeTrace engine isn't running.", null);
   }
-  return parse<T>(res);
+  return parse<T>(res, `${init?.method ?? "GET"} ${url.split("?")[0]}`);
 }
 
 export const api = {
@@ -55,7 +57,7 @@ export const api = {
       xhr.onerror = () => reject(new ApiError(0, "offline", "TypeTrace engine isn't running.", null));
       xhr.onload = () => {
         const res = new Response(xhr.responseText, { status: xhr.status, statusText: xhr.statusText });
-        parse<DetectResponse>(res).then(resolve, reject);
+        parse<DetectResponse>(res, "POST /v1/detect").then(resolve, reject);
       };
       xhr.send(form);
     });
