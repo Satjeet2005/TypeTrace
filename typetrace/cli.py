@@ -62,10 +62,37 @@ def index_build(
 
 
 @app.command()
-def analyze(image: Path) -> None:
-    """Analyse an image (implemented in M4)."""
-    typer.echo(f"analyze is not implemented until M4 (got {image}).", err=True)
-    raise typer.Exit(code=2)
+def analyze(
+    image: Path,
+    bbox: Annotated[str | None, typer.Option(help="x0,y0,x1,y1 (image px).")] = None,
+    text: Annotated[str | None, typer.Option(help="Known text (skips OCR).")] = None,
+    dpr: Annotated[float | None, typer.Option(help="Device pixel ratio, if known.")] = None,
+    out: Annotated[Path | None, typer.Option(help="Write overlay/heatmap/trace here.")] = None,
+    workers: Annotated[int | None, typer.Option(help="Process pool size (0 = in-process).")] = None,
+) -> None:
+    """Analyse one text line in an image: font, weight, size, tracking and CSS (JSON on stdout)."""
+    from typetrace.models import AnalyzeRequest, BBox
+    from typetrace.pipeline import Engine
+
+    box = (
+        BBox(**dict(zip(("x0", "y0", "x1", "y1"), (int(v) for v in bbox.split(",")), strict=True)))
+        if bbox
+        else None
+    )
+    engine = Engine(workers=workers)
+    try:
+        res = engine.analyze(
+            AnalyzeRequest(
+                image_path=str(image),
+                bbox_px=box,
+                text=text,
+                dpr=dpr,
+                out_dir=str(out) if out else None,
+            )
+        ).result
+    finally:
+        engine.close()
+    typer.echo(res.model_dump_json(indent=2))
 
 
 @dev_app.command()
@@ -127,6 +154,80 @@ def bench_m2(
     from bench.m2_eval import run_m2
 
     run_m2(suite, report_dir, worst_dir)
+
+
+@bench_app.command("m4")
+def bench_m4(
+    suite: str = "synth-tune",
+    n: int = 100,
+    workers: int = 8,
+    out: Path = Path("data/results/m4"),
+    name: str = "",
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
+) -> None:
+    """M4 gate metrics: run the full pipeline on a Synth suite."""
+    from bench.m4_eval import main as run_m4
+
+    run_m4(suite=suite, n=n, workers=workers, out=out, sets=set_ or [], name=name)
+
+
+@bench_app.command("m4-diag")
+def bench_m4_diag(
+    n: int = 300,
+    workers: int = 8,
+    modes: str = "a_ocr,b_oracle_text,c_oracle_family,d_family_only,d_file_only",
+    report_only: bool = False,
+    tag: str = "",
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
+) -> None:
+    """M4 diagnostic pass: OCR / oracle text / oracle family on a stratified sample."""
+    from bench import m4_diag
+
+    if tag:
+        m4_diag.OUT = m4_diag.BASE / tag
+        m4_diag.OUT.mkdir(parents=True, exist_ok=True)
+        (m4_diag.OUT / "ids.json").write_text((m4_diag.BASE / "ids.json").read_text())
+    if not report_only:
+        m4_diag.run_modes(n, workers, modes=[m for m in modes.split(",") if m], sets=set_ or [])
+    text = m4_diag.report()
+    (m4_diag.OUT / "report.md").write_text(text)
+    print(text)
+
+
+@bench_app.command("m4-latency")
+def bench_m4_latency(workers: int = 8, step: int = 3) -> None:
+    """Latency of halving / piecewise variants on the diagnostic sample."""
+    from bench import m4_diag
+
+    print(m4_diag.run_latency(workers, step))
+
+
+@bench_app.command("m4-tune-fusion")
+def bench_m4_tune_fusion(n: int = 400, workers: int = 8, run: bool = True) -> None:
+    """Calibrate the retrieval/fit fusion weight on lines outside the diagnostic sample."""
+    from bench import m4_diag
+
+    if run:
+        m4_diag.run_tune(n, workers)
+    print(m4_diag.tune_fusion())
+
+
+@bench_app.command("m4-tune-fit")
+def bench_m4_tune_fit(
+    name: str,
+    workers: int = 4,
+    set_: Annotated[
+        list[str] | None, typer.Option("--set", help="section.key=json override")
+    ] = None,
+) -> None:
+    """Truth-file parameter recovery on the calibration lines for one config (lambda tuning)."""
+    from bench import m4_diag
+
+    m4_diag.run_tune_fit(set_ or [], name, workers)
 
 
 @bench_app.command("m3")

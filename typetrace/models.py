@@ -126,6 +126,14 @@ class RegionResult(_Model):
     css: list[CssResult] = Field(default_factory=list)
     evidence: Evidence = Field(default_factory=Evidence)
     timing_ms: dict[str, float] = Field(default_factory=dict)
+    size_css_range: tuple[float, float] | None = Field(
+        default=None,
+        description="Resolution interval of font-size in CSS px (+-0.5 device px of ink height).",
+    )
+    tracking_em_range: tuple[float, float] | None = Field(
+        default=None,
+        description="Resolution interval of letter-spacing in em (+-0.5 device px of line width).",
+    )
     rendering_profile: str = Field(
         default="unhinted_linear_advances",
         description="'unhinted_linear_advances' or 'hinted_integer_advances' "

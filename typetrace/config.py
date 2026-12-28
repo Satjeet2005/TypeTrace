@@ -124,6 +124,85 @@ class IndexConfig(_Section):
     batch_size: int
 
 
+class ObjectiveConfig(_Section):
+    """Objective D terms."""
+
+    chamfer_clip_px: float
+    edge_threshold: float
+    ssim_sigma: float
+    glyph_mode: bool
+    glyph_shift_px: int
+    glyph_median_weight: float
+    glyph_line_weight: float
+
+
+class SearchConfig(_Section):
+    """Search strategy and budgets."""
+
+    screen_top_n: int
+    size_line_steps: tuple[float, ...]
+    refine_top_k: int
+    powell_maxfev: int
+    weight_coarse_step: int
+    weight_fine_step: int
+    workers: int
+    seed_warn_rel: float
+    ref_size_px: float
+    glyph_tracking: bool
+    glyph_tracking_min_pairs: int
+    staged: bool
+    stroke_filter: bool
+    stroke_min_ink_px: float
+    stroke_tol_ln: float
+    stroke_tol_static_ln: float
+    stroke_never_prune_class: int
+    stroke_keep: int
+    size_tol_confident: float
+    seed_conf_spread: float
+    seed_conf_min_glyphs: int
+    seed_fallback: bool
+    seed_spread_max: float
+    seed_line_disagree: float
+    slant_filter: bool
+    slant_tol_deg: float
+    slant_min_ink_px: float
+    slant_min_chars: int
+    halving: bool
+    halving_min_ink_px: int
+    piecewise: bool
+    pieces: int
+    window_min_chars: int
+    window_chars: int
+    window_gap_rel: float
+    window_sep_ratio: float
+
+
+class ShortlistConfig(_Section):
+    """Adaptive shortlist and hypotheses."""
+
+    k_default: int
+    k_wide: int
+    small_size_css: float
+    ui_prior: tuple[str, ...]
+    variants_max_chars: int
+    variants_max: int
+
+
+class FusionConfig(_Section):
+    """Fusion of the fit objective with the retrieval similarity (family ranking)."""
+
+    enabled: bool
+    len_edges: tuple[int, ...]  # character-count bucket edges, e.g. (3, 6, 15)
+    alpha: tuple[float, ...]  # one weight per bucket (len(len_edges) + 1 values)
+    refine_retrieval_top: int  # retrieval designs that are always refined, whatever their D
+
+
+class IdentifiabilityConfig(_Section):
+    """Resolution limits: parameters whose step moves the image by less are unidentifiable."""
+
+    tol_px: float
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -136,6 +215,11 @@ class Config(_Section):
     ocr: OcrConfig
     metrics: MetricsConfig
     index: IndexConfig
+    objective: ObjectiveConfig
+    search: SearchConfig
+    shortlist: ShortlistConfig
+    fusion: FusionConfig
+    identifiability: IdentifiabilityConfig
 
 
 def load_config(path: Path | None = None) -> Config:

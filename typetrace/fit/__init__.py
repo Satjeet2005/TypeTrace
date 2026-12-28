@@ -1,1 +1,1 @@
-"""Objective, grid search, Powell refinement and trace logging. M4."""
+"""Objective, search, seeds, shortlist and hypotheses (M4)."""

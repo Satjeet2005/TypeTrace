@@ -18,14 +18,14 @@ tracking_max_em = 0.20
 weight_grid_step = 50
 max_renders_per_candidate = 400
 powell_top_k = 3
-lambda_l1 = 1.0              # PLACEHOLDER (tuned on synth-tune only)
+lambda_l1 = 1.0              # tuned on synth-tune only (bench/tune_fit.py)
 lambda_chamfer = 1.0         # PLACEHOLDER
 lambda_ssim = 1.0            # PLACEHOLDER
 
 [verdict]
-match_max_d = 0.05           # PLACEHOLDER
-equivalent_delta = 0.01      # PLACEHOLDER
-approximate_max_d = 0.15     # PLACEHOLDER
+match_max_d = 0.15           # PLACEHOLDER until bench/tune_verdict.py
+equivalent_delta = 0.02      # PLACEHOLDER
+approximate_max_d = 0.40     # PLACEHOLDER
 n_disambiguating_chars = 5
 
 [licenses]
@@ -80,3 +80,73 @@ hnsw_ef_search = 128
 search_k = 300               # vectors fetched before aggregating to families
 top_families = 10
 batch_size = 32
+
+[objective]
+chamfer_clip_px = 3.0        # per-edge-pixel distance clip; D term = mean(clipped)/clip, in [0, 1]
+edge_threshold = 0.25        # gradient magnitude (coverage/px) counted as an edge
+ssim_sigma = 1.5
+glyph_mode = false            # per-glyph local alignment, D = median of per-glyph errors (step 4)
+glyph_shift_px = 1
+glyph_median_weight = 3.0
+glyph_line_weight = 0.25
+
+[search]
+screen_top_n = 12            # (file, weight) pairs that get the 5-point size line search
+size_line_steps = [-0.04, -0.02, 0.0, 0.02, 0.04]
+refine_top_k = 3             # candidates refined with grid + Powell
+powell_maxfev = 90
+weight_coarse_step = 100
+weight_fine_step = 50
+workers = 8                  # process pool size (candidate files are fitted concurrently)
+seed_warn_rel = 0.08         # warn when ink-height and x-height seeds disagree by more than this
+ref_size_px = 100.0          # reference render size for the ink-height seed
+glyph_tracking = false       # tracking from per-glyph centroid spacings instead of the ink width
+glyph_tracking_min_pairs = 3
+staged = false               # staged fit: tight size bounds, weight from stroke width (step 3)
+stroke_filter = false        # keep only weights/files whose stroke/ink-height ratio is close
+stroke_min_ink_px = 20.0     # no stroke test on lines with a smaller ink height (device px)
+stroke_tol_ln = 0.5          # (unused by the pruning since step 3b; see stroke_tol_static_ln)
+stroke_tol_static_ln = 0.8   # a static file is skipped only when |ln(stroke ratio)| exceeds this
+stroke_never_prune_class = 200  # Thin / ExtraLight (OS/2 weight class <=) are never pruned
+stroke_keep = 3              # weights per variable file that get evaluated
+size_tol_confident = 0.0     # 0 = keep fit.size_bound_rel (the +-5% bound hurt, step 3)
+seed_conf_spread = 0.03      # a seed is confident when per-glyph ratios spread less than this
+seed_conf_min_glyphs = 4
+seed_fallback = true
+seed_spread_max = 0.12
+seed_line_disagree = 0.5
+slant_filter = false         # drop instances whose stroke slant disagrees with the observation
+slant_tol_deg = 6.0
+slant_min_ink_px = 20.0      # slant is only measured reliably on lines at least this tall ...
+slant_min_chars = 3          # ... and this long
+halving = false              # screen all candidates at half resolution, refine the best at full
+halving_min_ink_px = 24      # halving is skipped below this ink height (device px)
+piecewise = false            # score 2-3 windows spread over long lines instead of the first words
+pieces = 3
+window_min_chars = 16        # lines at least this long are fitted on a window of the first words
+window_chars = 11            # the window holds at least this many characters
+window_gap_rel = 0.10        # a word gap is an empty column run >= this fraction of the ink height
+window_sep_ratio = 1.25      # word gaps must be this much wider than the widest letter gap
+
+[shortlist]
+k_default = 10
+k_wide = 20
+small_size_css = 16.0
+ui_prior = ["inter", "roboto", "opensans", "manrope", "poppins", "lato", "montserrat", "nunito", "worksans", "dmsans", "ibmplexsans", "sourcesans3"]
+variants_max_chars = 6
+variants_max = 10
+
+[fusion]
+# fused family score = D + alpha * (top retrieval similarity - similarity of the candidate's design);
+# candidates outside the retrieved list use the K-th similarity. alpha per character-count bucket
+# (1-3, 4-6, 7-15, 16+), calibrated on synth-tune (bench/tune_fusion.py). 0 = fit D only.
+enabled = true
+len_edges = [3, 6, 15]
+alpha = [5.0, 3.0, 2.0, 100.0]   # tuned on 395 synth-tune lines outside the diagnostic sample
+refine_retrieval_top = 2
+
+[identifiability]
+# A 0.01 em tracking step (total width change) or a 1 CSS px size step (ink height change)
+# below this many device px cannot be resolved: such lines are excluded from the tracking / size
+# gates, reported separately, and carry a warning and a resolution interval.
+tol_px = 0.5
