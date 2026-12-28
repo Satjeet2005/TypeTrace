@@ -5,7 +5,7 @@
   "x1": 251,
   "y1": 402
  },
- "verdict": "match",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.09352,
   "rank": 0,
   "margin_to_next": 0.02375,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.09352,
    "rank": 0,
    "margin_to_next": 0.02375,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.11727,
    "rank": 1,
    "margin_to_next": 0.1569,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Inter[opsz,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.27417,
    "rank": 2,
    "margin_to_next": 0.05428,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.32846,
    "rank": 3,
    "margin_to_next": 0.12424,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Poppins-Regular.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.45269,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "poppins",
+   "canonical_family": "Poppins",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -291,26 +309,34 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 35.2,
-  "ocr": 138.7,
-  "metrics": 4.5,
-  "retrieval": 44.8,
-  "screen": 3677.3,
-  "refine": 769.6,
-  "verdict_css": 18.3,
-  "total": 4702.3
+  "preprocess": 25.3,
+  "ocr": 99.7,
+  "metrics": 3.3,
+  "retrieval": 51.8,
+  "screen": 2265.6,
+  "refine": 805.2,
+  "verdict_css": 18.9,
+  "total": 3286.5
  },
  "size_css_range": [
-  14.802,
-  15.34
+  14.668,
+  15.475
  ],
  "tracking_em_range": [
-  -0.0053,
-  -0.0016
+  -0.0191,
+  0.0122
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [],
- "warning_items": [],
+ "warnings": [
+  "1 other design(s) within 0.1"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "1 other design(s) within 0.1"
+  }
+ ],
  "text": "5 projects",
  "ocr": {
   "text": "5 projects",

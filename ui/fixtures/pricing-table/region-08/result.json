@@ -5,7 +5,7 @@
   "x1": 384,
   "y1": 462
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.11856,
   "rank": 0,
   "margin_to_next": 0.01945,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.11856,
    "rank": 0,
    "margin_to_next": 0.01945,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.13801,
    "rank": 1,
    "margin_to_next": 0.29646,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Asap[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.43448,
    "rank": 2,
    "margin_to_next": -0.1397,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "asap",
+   "canonical_family": "Asap",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.29478,
    "rank": 3,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Light.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.52539,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -382,32 +400,32 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.7,
-  "ocr": 97.9,
-  "metrics": 4.7,
-  "retrieval": 41.3,
-  "screen": 4057.7,
-  "refine": 1028.5,
-  "verdict_css": 17.2,
-  "total": 5300.8
+  "preprocess": 28.0,
+  "ocr": 109.5,
+  "metrics": 4.9,
+  "retrieval": 36.7,
+  "screen": 4300.7,
+  "refine": 1187.8,
+  "verdict_css": 19.8,
+  "total": 5708.0
  },
  "size_css_range": [
-  14.755,
-  15.292
+  14.621,
+  15.426
  ],
  "tracking_em_range": [
-  -0.0045,
-  -0.0024
+  -0.0123,
+  0.0054
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.02"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.02"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "Community support",

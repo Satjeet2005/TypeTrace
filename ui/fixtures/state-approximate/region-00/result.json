@@ -5,7 +5,7 @@
   "x1": 545,
   "y1": 118
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": [
   1.0,
   2.0
@@ -29,7 +29,10 @@
   "d_score": 0.70477,
   "rank": 0,
   "margin_to_next": 0.20728,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "inter",
+  "canonical_family": "Inter",
+  "members": []
  },
  "candidates": [
   {
@@ -51,7 +54,10 @@
    "d_score": 0.70477,
    "rank": 0,
    "margin_to_next": 0.20728,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "MonaSans[wdth,wght].ttf",
@@ -72,7 +78,10 @@
    "d_score": 0.91205,
    "rank": 1,
    "margin_to_next": -0.3753,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "monasans",
+   "canonical_family": "Mona Sans",
+   "members": []
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -93,7 +102,10 @@
    "d_score": 0.53675,
    "rank": 2,
    "margin_to_next": 0.37127,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "dmsans",
+   "canonical_family": "DM Sans",
+   "members": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -114,7 +126,10 @@
    "d_score": 0.90802,
    "rank": 3,
    "margin_to_next": -0.1857,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -135,7 +150,10 @@
    "d_score": 0.72232,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "valleysans",
+   "canonical_family": "Valley Sans",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -406,29 +424,29 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 13.6,
-  "ocr": 97.2,
-  "metrics": 7.3,
-  "retrieval": 38.3,
-  "screen": 5086.6,
-  "refine": 4792.0,
+  "preprocess": 20.7,
+  "ocr": 146.3,
+  "metrics": 11.1,
+  "retrieval": 46.3,
+  "screen": 6550.0,
+  "refine": 5184.4,
   "verdict_css": 51.6,
-  "total": 10133.1
+  "total": 12059.6
  },
- "size_css_range": [
-  73.072,
-  74.171
- ],
- "tracking_em_range": [
-  -0.0446,
-  -0.0438
- ],
+ "size_css_range": null,
+ "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
+  "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "2 other design(s) within 0.02"
+  "2 other design(s) within 0.1"
  ],
  "warning_items": [
+  {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
+  },
   {
    "code": "dpr_assumed",
    "severity": "info",
@@ -437,7 +455,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "2 other design(s) within 0.02"
+   "text": "2 other design(s) within 0.1"
   }
  ],
  "text": "Ideas into reality.",

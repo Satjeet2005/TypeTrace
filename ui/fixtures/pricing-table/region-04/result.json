@@ -5,7 +5,7 @@
   "x1": 375,
   "y1": 317
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.40369,
   "rank": 0,
   "margin_to_next": 0.25637,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.40369,
    "rank": 0,
    "margin_to_next": 0.25637,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.66006,
    "rank": 1,
    "margin_to_next": -0.0429,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "SignikaNegative[wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.61715,
    "rank": 2,
    "margin_to_next": -0.27758,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "signikanegative",
+   "canonical_family": "Signika Negative",
+   "members": []
   },
   {
    "font_id": "Krub-Medium.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.33957,
    "rank": 3,
    "margin_to_next": 0.00581,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "krub",
+   "canonical_family": "Krub",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.34538,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -382,33 +400,33 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.7,
-  "ocr": 100.1,
-  "metrics": 4.5,
-  "retrieval": 37.7,
-  "screen": 2390.3,
-  "refine": 718.1,
-  "full_line": 25.0,
-  "verdict_css": 19.4,
-  "total": 3346.3
+  "preprocess": 37.7,
+  "ocr": 150.7,
+  "metrics": 6.5,
+  "retrieval": 45.8,
+  "screen": 3595.5,
+  "refine": 672.1,
+  "full_line": 24.8,
+  "verdict_css": 17.8,
+  "total": 4566.7
  },
  "size_css_range": [
-  13.904,
-  14.428
+  13.772,
+  14.559
  ],
  "tracking_em_range": [
-  -0.009,
-  -0.0071
+  -0.0164,
+  0.0003
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "4 other design(s) within 0.02"
+  "6 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "4 other design(s) within 0.02"
+   "text": "6 other design(s) within 0.1"
   }
  ],
  "text": "per user each month",

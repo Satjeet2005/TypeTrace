@@ -5,7 +5,7 @@
   "x1": 585,
   "y1": 123
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.11896,
   "rank": 0,
   "margin_to_next": 0.01143,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.11896,
    "rank": 0,
    "margin_to_next": 0.01143,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-SemiBold.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.13039,
    "rank": 1,
    "margin_to_next": 0.10287,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "SourceSans3[wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.23326,
    "rank": 2,
    "margin_to_next": -0.04795,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "sourcesans3",
+   "canonical_family": "Source Sans 3",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Bold.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.18532,
    "rank": 3,
    "margin_to_next": 0.10412,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.28944,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -226,32 +244,32 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 23.5,
-  "ocr": 92.4,
-  "metrics": 2.1,
-  "retrieval": 29.4,
-  "screen": 1137.8,
-  "refine": 477.4,
-  "verdict_css": 21.4,
-  "total": 1796.7
+  "preprocess": 26.1,
+  "ocr": 96.8,
+  "metrics": 2.2,
+  "retrieval": 42.0,
+  "screen": 1197.2,
+  "refine": 516.3,
+  "verdict_css": 22.7,
+  "total": 1917.3
  },
  "size_css_range": [
-  17.722,
-  18.417
+  17.548,
+  18.591
  ],
  "tracking_em_range": [
-  -0.0089,
-  0.0003
+  -0.0435,
+  0.0349
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.02"
+  "2 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.02"
+   "text": "2 other design(s) within 0.1"
   }
  ],
  "text": "Team",

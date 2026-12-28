@@ -1,10 +1,22 @@
 import { expect, test, type Page } from "@playwright/test";
 
+const errors = new WeakMap<Page, string[]>();
+test.beforeEach(({ page }) => {
+  const list: string[] = [];
+  errors.set(page, list);
+  page.on("pageerror", (e) => list.push(e.message));
+});
+test.afterEach(({ page }) => {
+  expect(errors.get(page), "uncaught page errors").toEqual([]);
+});
 const story = async (page: Page, id: string) => {
   await page.goto(`/iframe.html?id=${id}&viewMode=story`);
-  await page.waitForSelector("[data-testid], main, [role=alert]");
+  await page.waitForSelector("#storybook-root > *", { state: "attached" });
 };
-const warnings = async (page: Page) => page.locator("[data-testid=warnings] [data-warning]").evaluateAll((els) => els.map((e) => e.getAttribute("data-warning")));
+const warnings = async (page: Page) => {
+  await page.locator("[data-testid=warnings]").waitFor();
+  return page.locator("[data-testid=warnings] [data-warning]").evaluateAll((els) => els.map((e) => e.getAttribute("data-warning")));
+};
 
 test.describe("verdict states (A1-A4)", () => {
   test("A1 match", async ({ page }) => {
@@ -65,9 +77,11 @@ test.describe("parameters (B) and warnings (C)", () => {
 test.describe("region select, analysis, compare, system", () => {
   test("region select counts the included lines and exposes the style filter", async ({ page }) => {
     await story(page, "screens--region-select-default");
+    await page.getByTestId("region-row").first().waitFor();
     const n = await page.getByTestId("region-row").count();
     await expect(page.getByTestId("region-summary")).toContainText(`${n} line`);
     await story(page, "screens--region-select-pricing-table");
+    await page.getByTestId("region-row").first().waitFor();
     expect(await page.getByTestId("region-row").count()).toBeGreaterThan(4);
   });
   test("a skipped line cannot be included", async ({ page }) => {

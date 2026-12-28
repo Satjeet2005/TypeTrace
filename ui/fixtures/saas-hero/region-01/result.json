@@ -26,7 +26,10 @@
   "d_score": 0.01822,
   "rank": 0,
   "margin_to_next": 1.09495,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "inter",
+  "canonical_family": "Inter",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.01822,
    "rank": 0,
    "margin_to_next": 1.09495,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 1.11317,
    "rank": 1,
    "margin_to_next": 0.01274,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "valleysans",
+   "canonical_family": "Valley Sans",
+   "members": []
   },
   {
    "font_id": "MonaSans[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.12591,
    "rank": 2,
    "margin_to_next": -0.02991,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "monasans",
+   "canonical_family": "Mona Sans",
+   "members": []
   },
   {
    "font_id": "WorkSans[wght].ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.09599,
    "rank": 3,
    "margin_to_next": -0.03591,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "worksans",
+   "canonical_family": "Work Sans",
+   "members": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 1.06008,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -564,23 +582,23 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 81.4,
-  "ocr": 107.3,
-  "metrics": 45.5,
-  "retrieval": 38.6,
-  "screen": 6460.1,
-  "refine": 10503.7,
-  "full_line": 272.3,
-  "verdict_css": 100.6,
-  "total": 17802.9
+  "preprocess": 86.5,
+  "ocr": 118.1,
+  "metrics": 50.0,
+  "retrieval": 46.7,
+  "screen": 7260.4,
+  "refine": 11234.2,
+  "full_line": 315.2,
+  "verdict_css": 105.8,
+  "total": 19355.9
  },
  "size_css_range": [
-  55.751,
-  56.28
+  55.619,
+  56.412
  ],
  "tracking_em_range": [
-  -0.03,
-  -0.0297
+  -0.031,
+  -0.0287
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [],

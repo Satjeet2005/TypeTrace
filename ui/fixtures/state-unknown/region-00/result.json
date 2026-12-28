@@ -26,7 +26,10 @@
   "d_score": 1.59573,
   "rank": 0,
   "margin_to_next": 0.45377,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "librebaskerville",
+  "canonical_family": "Libre Baskerville",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 1.59573,
    "rank": 0,
    "margin_to_next": 0.45377,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "librebaskerville",
+   "canonical_family": "Libre Baskerville",
+   "members": []
   },
   {
    "font_id": "Pacifico-Regular.ttf",
@@ -69,7 +75,10 @@
    "d_score": 2.04951,
    "rank": 1,
    "margin_to_next": -0.40838,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "pacifico",
+   "canonical_family": "Pacifico",
+   "members": []
   },
   {
    "font_id": "Lato-BlackItalic.ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.64113,
    "rank": 2,
    "margin_to_next": 0.1071,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   },
   {
    "font_id": "NotoSerif-Italic[wdth,wght].ttf",
@@ -111,7 +123,14 @@
    "d_score": 1.74823,
    "rank": 3,
    "margin_to_next": -0.16801,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "notoserif",
+   "canonical_family": "Noto Serif",
+   "members": [
+    "Noto Serif",
+    "Noto Serif Ethiopic",
+    "Noto Serif Lao"
+   ]
   },
   {
    "font_id": "Lato-BoldItalic.ttf",
@@ -132,7 +151,10 @@
    "d_score": 1.58022,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -369,29 +391,29 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 23.6,
-  "ocr": 104.0,
-  "metrics": 9.8,
-  "retrieval": 33.9,
-  "screen": 6383.2,
-  "refine": 5482.9,
-  "full_line": 135.6,
-  "verdict_css": 78.1,
-  "total": 12301.4
+  "preprocess": 24.2,
+  "ocr": 105.4,
+  "metrics": 10.3,
+  "retrieval": 33.2,
+  "screen": 6343.6,
+  "refine": 7015.2,
+  "full_line": 282.8,
+  "verdict_css": 161.7,
+  "total": 14084.6
  },
- "size_css_range": [
-  39.75,
-  40.215
- ],
- "tracking_em_range": [
-  0.0225,
-  0.0233
- ],
+ "size_css_range": null,
+ "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
+  "the fit is poor: size and letter spacing cannot be reported reliably",
   "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.924"
  ],
  "warning_items": [
+  {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
+  },
   {
    "code": "verdict_note",
    "severity": "info",

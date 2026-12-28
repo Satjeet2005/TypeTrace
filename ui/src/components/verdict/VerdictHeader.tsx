@@ -47,7 +47,7 @@ function MatchHeader({ result: r }: Props) {
 }
 
 /** A2 Equivalent set: one design drawn by several families with identical outlines. */
-function EquivalentHeader({ result: r, onOpenCompare }: Props) {
+function EquivalentHeader({ result: r }: Props) {
   const b = r.best;
   if (!b) return null;
   const members = b.members.length ? b.members : [displayName(b)];
@@ -75,13 +75,12 @@ function EquivalentHeader({ result: r, onOpenCompare }: Props) {
           </ul>
         </details>
       )}
-      <DisambiguationStrip chars={r.disambiguating_chars} onOpen={onOpenCompare} />
     </div>
   );
 }
 
 /** A3 Approximate. */
-function ApproximateHeader({ result: r }: Props) {
+function ApproximateHeader({ result: r, onOpenCompare }: Props) {
   const b = r.best;
   if (!b) return null;
   return (
@@ -99,6 +98,7 @@ function ApproximateHeader({ result: r }: Props) {
         { label: "Margin", value: b.margin_to_next == null ? "\u2014" : signed(b.margin_to_next) },
       ]} />
       <Explain>Best guess: {displayName(b)}. The fit is less certain, so treat the family as likely rather than confirmed. This is the closest font that reproduces the screenshot.</Explain>
+      <DisambiguationStrip chars={r.disambiguating_chars} onOpen={onOpenCompare} />
     </div>
   );
 }

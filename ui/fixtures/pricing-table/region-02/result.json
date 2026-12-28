@@ -5,7 +5,7 @@
   "x1": 286,
   "y1": 258
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSansArabic-SemiBold.ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.0236,
   "rank": 0,
   "margin_to_next": 0.00317,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "ibmplexsansarabic",
+  "canonical_family": "IBM Plex Sans Arabic",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.0236,
    "rank": 0,
    "margin_to_next": 0.00317,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.02677,
    "rank": 1,
    "margin_to_next": 0.78454,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "Lato-Black.ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.81131,
    "rank": 2,
    "margin_to_next": -0.27107,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.54025,
    "rank": 3,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Bold.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.57872,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -213,33 +231,33 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 29.1,
-  "ocr": 93.3,
+  "preprocess": 29.8,
+  "ocr": 99.2,
   "metrics": 3.6,
-  "retrieval": 32.9,
-  "screen": 2247.9,
-  "variants": 316.5,
-  "refine": 1220.8,
-  "verdict_css": 78.1,
-  "total": 4042.1
+  "retrieval": 54.6,
+  "screen": 2322.0,
+  "variants": 322.9,
+  "refine": 1134.0,
+  "verdict_css": 75.9,
+  "total": 4071.9
  },
  "size_css_range": [
-  47.699,
-  48.277
+  47.555,
+  48.422
  ],
  "tracking_em_range": [
-  -0.0023,
-  0.0029
+  -0.0218,
+  0.0225
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.02"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.02"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "$12",

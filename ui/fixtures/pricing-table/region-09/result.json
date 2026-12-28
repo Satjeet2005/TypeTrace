@@ -5,7 +5,7 @@
   "x1": 705,
   "y1": 462
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.12211,
   "rank": 0,
   "margin_to_next": 0.01856,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.12211,
    "rank": 0,
    "margin_to_next": 0.01856,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.14067,
    "rank": 1,
    "margin_to_next": 0.22653,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.3672,
    "rank": 2,
    "margin_to_next": 0.04988,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "Inter[opsz,wght].ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.41708,
    "rank": 3,
    "margin_to_next": 0.0803,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Light.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.49738,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -369,32 +387,32 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.7,
-  "ocr": 99.1,
-  "metrics": 4.3,
-  "retrieval": 37.2,
-  "screen": 3042.1,
-  "refine": 900.0,
-  "verdict_css": 19.6,
-  "total": 4148.1
+  "preprocess": 30.7,
+  "ocr": 111.2,
+  "metrics": 4.9,
+  "retrieval": 33.0,
+  "screen": 4506.9,
+  "refine": 1743.9,
+  "verdict_css": 18.5,
+  "total": 6467.1
  },
  "size_css_range": [
-  14.754,
-  15.291
+  14.62,
+  15.425
  ],
  "tracking_em_range": [
-  -0.0027,
-  -0.0005
+  -0.011,
+  0.0079
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.02"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.02"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "Priority support",

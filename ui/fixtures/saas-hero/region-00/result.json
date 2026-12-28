@@ -26,7 +26,10 @@
   "d_score": 0.1065,
   "rank": 0,
   "margin_to_next": 0.42813,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "inter",
+  "canonical_family": "Inter",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.1065,
    "rank": 0,
    "margin_to_next": 0.42813,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.53462,
    "rank": 1,
    "margin_to_next": 0.2852,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.81983,
    "rank": 2,
    "margin_to_next": 0.20855,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-SemiBold.ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.02838,
    "rank": 3,
    "margin_to_next": -0.46291,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "OpenSans[wdth,wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.56547,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "opensans",
+   "canonical_family": "Open Sans",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -447,23 +465,23 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 44.0,
-  "ocr": 105.8,
-  "metrics": 5.8,
-  "retrieval": 34.4,
-  "screen": 3440.0,
-  "refine": 1213.6,
-  "full_line": 43.3,
-  "verdict_css": 17.2,
-  "total": 4927.0
+  "preprocess": 37.3,
+  "ocr": 109.0,
+  "metrics": 6.0,
+  "retrieval": 42.5,
+  "screen": 3672.1,
+  "refine": 1293.9,
+  "full_line": 45.9,
+  "verdict_css": 17.8,
+  "total": 5247.2
  },
  "size_css_range": [
-  13.789,
-  14.31
+  13.659,
+  14.44
  ],
  "tracking_em_range": [
-  0.0148,
-  0.0163
+  0.009,
+  0.0221
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [],

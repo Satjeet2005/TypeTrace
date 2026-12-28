@@ -5,7 +5,7 @@
   "x1": 235,
   "y1": 123
  },
- "verdict": "match",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.12192,
   "rank": 0,
   "margin_to_next": 0.02047,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.12192,
    "rank": 0,
    "margin_to_next": 0.02047,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-SemiBold.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.1424,
    "rank": 1,
    "margin_to_next": 0.15759,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.29999,
    "rank": 2,
    "margin_to_next": -0.09312,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Bold.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.20687,
    "rank": 3,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.28628,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -265,26 +283,34 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 24.5,
-  "ocr": 95.2,
-  "metrics": 2.6,
-  "retrieval": 31.8,
-  "screen": 1306.0,
-  "refine": 615.5,
-  "verdict_css": 21.7,
-  "total": 2111.6
+  "preprocess": 28.7,
+  "ocr": 99.8,
+  "metrics": 2.4,
+  "retrieval": 39.2,
+  "screen": 1391.2,
+  "refine": 653.8,
+  "verdict_css": 21.2,
+  "total": 2258.7
  },
  "size_css_range": [
-  17.638,
-  18.33
+  17.465,
+  18.503
  ],
  "tracking_em_range": [
-  -0.0033,
-  0.0014
+  -0.0206,
+  0.0187
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [],
- "warning_items": [],
+ "warnings": [
+  "2 other design(s) within 0.1"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "2 other design(s) within 0.1"
+  }
+ ],
  "text": "Starter",
  "ocr": {
   "text": "Starter",

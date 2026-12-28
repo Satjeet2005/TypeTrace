@@ -64,8 +64,8 @@ def main() -> None:
                         dest = f"{tag}-{Path(v).name}"
                         shutil.copy(v, OUT / dest)
                         new[k] = dest
-                    else:
-                        new[k] = None if k == "trace_jsonl" else v
+                    elif k == "trace_jsonl":
+                        new[k] = None
                 return r.model_copy(update={"evidence": r.evidence.model_copy(update=new)})
 
             pairs = [

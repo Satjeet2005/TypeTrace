@@ -5,7 +5,7 @@
   "x1": 462,
   "y1": 199
  },
- "verdict": "approximate",
+ "verdict": "match",
  "assumed_dpr": null,
  "best": {
   "font_id": "DMSans[opsz,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.37502,
   "rank": 0,
   "margin_to_next": 0.5518,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "dmsans",
+  "canonical_family": "DM Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.37502,
    "rank": 0,
    "margin_to_next": 0.5518,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "dmsans",
+   "canonical_family": "DM Sans",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.92681,
    "rank": 1,
    "margin_to_next": 0.07786,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "Inter[opsz,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.00467,
    "rank": 2,
    "margin_to_next": 0.41529,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "Poppins-BoldItalic.ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.41997,
    "rank": 3,
    "margin_to_next": -0.38387,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "poppins",
+   "canonical_family": "Poppins",
+   "members": []
   },
   {
    "font_id": "PlusJakartaSans[wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 1.03609,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "plusjakartasans",
+   "canonical_family": "Plus Jakarta Sans",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -278,34 +296,26 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 21.2,
-  "ocr": 92.3,
+  "preprocess": 21.5,
+  "ocr": 94.6,
   "metrics": 5.7,
-  "retrieval": 38.7,
-  "screen": 3219.5,
-  "refine": 3073.0,
-  "verdict_css": 61.0,
-  "total": 6547.6
+  "retrieval": 38.9,
+  "screen": 3475.4,
+  "refine": 3482.9,
+  "verdict_css": 67.6,
+  "total": 7227.1
  },
  "size_css_range": [
-  27.884,
-  28.249
+  27.793,
+  28.34
  ],
  "tracking_em_range": [
-  -0.0216,
-  -0.0199
+  -0.0279,
+  -0.0135
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [
-  "best D 0.375 above match threshold 0.15"
- ],
- "warning_items": [
-  {
-   "code": "verdict_note",
-   "severity": "info",
-   "text": "best D 0.375 above match threshold 0.15"
-  }
- ],
+ "warnings": [],
+ "warning_items": [],
  "text": "Messages",
  "ocr": {
   "text": "Messages",

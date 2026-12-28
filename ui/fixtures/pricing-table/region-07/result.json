@@ -5,7 +5,7 @@
   "x1": 743,
   "y1": 402
  },
- "verdict": "match",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.07922,
   "rank": 0,
   "margin_to_next": 0.09037,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.07922,
    "rank": 0,
    "margin_to_next": 0.09037,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.16959,
    "rank": 1,
    "margin_to_next": 0.21674,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.38634,
    "rank": 2,
    "margin_to_next": -0.06331,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.32302,
    "rank": 3,
    "margin_to_next": 0.09543,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "Krub-SemiBold.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.41845,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "krub",
+   "canonical_family": "Krub",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -395,26 +413,34 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.7,
-  "ocr": 101.6,
-  "metrics": 5.6,
-  "retrieval": 45.8,
-  "screen": 3355.9,
-  "refine": 1085.5,
-  "verdict_css": 18.6,
-  "total": 4665.9
+  "preprocess": 27.4,
+  "ocr": 105.5,
+  "metrics": 5.4,
+  "retrieval": 50.1,
+  "screen": 3521.8,
+  "refine": 1126.5,
+  "verdict_css": 18.9,
+  "total": 4875.0
  },
  "size_css_range": [
-  14.824,
-  15.363
+  14.69,
+  15.498
  ],
  "tracking_em_range": [
-  -0.0076,
-  -0.0056
+  -0.0149,
+  0.0017
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [],
- "warning_items": [],
+ "warnings": [
+  "1 other design(s) within 0.1"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "1 other design(s) within 0.1"
+  }
+ ],
  "text": "Unlimited projects",
  "ocr": {
   "text": "Unlimited projects",

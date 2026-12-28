@@ -29,7 +29,10 @@
   "d_score": 0.79648,
   "rank": 0,
   "margin_to_next": 0.26235,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "manrope",
+  "canonical_family": "Manrope",
+  "members": []
  },
  "candidates": [
   {
@@ -51,7 +54,10 @@
    "d_score": 0.79648,
    "rank": 0,
    "margin_to_next": 0.26235,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
   },
   {
    "font_id": "Itim-Regular.ttf",
@@ -72,7 +78,10 @@
    "d_score": 1.05883,
    "rank": 1,
    "margin_to_next": -0.52906,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "itim",
+   "canonical_family": "Itim",
+   "members": []
   },
   {
    "font_id": "ClarityCity[wght].ttf",
@@ -93,7 +102,10 @@
    "d_score": 0.52976,
    "rank": 2,
    "margin_to_next": 0.2844,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "claritycity",
+   "canonical_family": "Clarity City",
+   "members": []
   },
   {
    "font_id": "Biryani-Bold.ttf",
@@ -114,7 +126,10 @@
    "d_score": 0.81416,
    "rank": 3,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "biryani",
+   "canonical_family": "Biryani",
+   "members": []
   },
   {
    "font_id": "Biryani-SemiBold.ttf",
@@ -135,7 +150,10 @@
    "d_score": 0.42322,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "biryani",
+   "canonical_family": "Biryani",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -458,30 +476,30 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 4.6,
-  "ocr": 150.9,
-  "metrics": 12.5,
-  "retrieval": 42.5,
-  "screen": 4065.6,
-  "refine": 752.4,
-  "full_line": 30.2,
-  "verdict_css": 13.1,
-  "total": 5083.2
+  "preprocess": 3.5,
+  "ocr": 120.6,
+  "metrics": 10.5,
+  "retrieval": 41.4,
+  "screen": 3035.5,
+  "refine": 1072.3,
+  "full_line": 42.4,
+  "verdict_css": 18.6,
+  "total": 4361.7
  },
- "size_css_range": [
-  10.561,
-  11.567
- ],
- "tracking_em_range": [
-  -0.0209,
-  -0.0171
- ],
+ "size_css_range": null,
+ "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
+  "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
   "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.924"
  ],
  "warning_items": [
+  {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
+  },
   {
    "code": "dpr_assumed",
    "severity": "info",

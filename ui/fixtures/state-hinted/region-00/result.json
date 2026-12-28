@@ -5,7 +5,7 @@
   "x1": 251,
   "y1": 54
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "Inter[opsz,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.82369,
   "rank": 0,
   "margin_to_next": -0.09277,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "inter",
+  "canonical_family": "Inter",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.82369,
    "rank": 0,
    "margin_to_next": -0.09277,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.73092,
    "rank": 1,
    "margin_to_next": -0.0358,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.69512,
    "rank": 2,
    "margin_to_next": -0.10359,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "dmsans",
+   "canonical_family": "DM Sans",
+   "members": []
   },
   {
    "font_id": "Allerta-Regular.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.59153,
    "rank": 3,
    "margin_to_next": 0.04593,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "allerta",
+   "canonical_family": "Allerta",
+   "members": []
   },
   {
    "font_id": "DMSans-Italic[opsz,wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.63746,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "dmsans",
+   "canonical_family": "DM Sans",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -499,33 +517,33 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 4.8,
-  "ocr": 117.3,
-  "metrics": 5.1,
-  "retrieval": 42.4,
-  "screen": 2732.9,
-  "refine": 940.6,
-  "full_line": 25.3,
-  "verdict_css": 14.1,
-  "total": 3905.1
+  "preprocess": 4.2,
+  "ocr": 109.1,
+  "metrics": 4.4,
+  "retrieval": 41.1,
+  "screen": 2697.4,
+  "refine": 976.6,
+  "full_line": 26.8,
+  "verdict_css": 15.4,
+  "total": 3889.8
  },
- "size_css_range": [
-  16.4,
-  17.394
- ],
- "tracking_em_range": [
-  0.0192,
-  0.0213
- ],
+ "size_css_range": null,
+ "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "7 other design(s) within 0.02"
+  "the fit is poor: size and letter spacing cannot be reported reliably",
+  "7 other design(s) within 0.1"
  ],
  "warning_items": [
   {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
+  },
+  {
    "code": "verdict_note",
    "severity": "info",
-   "text": "7 other design(s) within 0.02"
+   "text": "7 other design(s) within 0.1"
   }
  ],
  "text": "Account settings and billing",

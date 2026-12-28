@@ -5,7 +5,7 @@
   "x1": 767,
   "y1": 312
  },
- "verdict": "approximate",
+ "verdict": "match",
  "assumed_dpr": null,
  "best": {
   "font_id": "DMSans[opsz,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.1699,
   "rank": 0,
   "margin_to_next": 0.39183,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "dmsans",
+  "canonical_family": "DM Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.1699,
    "rank": 0,
    "margin_to_next": 0.39183,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "dmsans",
+   "canonical_family": "DM Sans",
+   "members": []
   },
   {
    "font_id": "Inter[opsz,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.56173,
    "rank": 1,
    "margin_to_next": -0.17988,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.38185,
    "rank": 2,
    "margin_to_next": 0.19267,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.57452,
    "rank": 3,
    "margin_to_next": 0.01761,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "WorkSans[wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.59213,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "worksans",
+   "canonical_family": "Work Sans",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -252,35 +270,27 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 13.5,
-  "ocr": 103.7,
+  "preprocess": 12.9,
+  "ocr": 100.2,
   "metrics": 2.7,
-  "retrieval": 30.4,
-  "screen": 1437.3,
-  "variants": 216.9,
-  "refine": 867.4,
-  "verdict_css": 27.1,
-  "total": 2720.2
+  "retrieval": 40.0,
+  "screen": 1304.7,
+  "variants": 191.9,
+  "refine": 784.5,
+  "verdict_css": 24.1,
+  "total": 2475.2
  },
  "size_css_range": [
-  12.819,
-  13.269
+  12.706,
+  13.381
  ],
  "tracking_em_range": [
-  -0.0031,
-  0.0021
+  -0.0222,
+  0.0212
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [
-  "best D 0.170 above match threshold 0.15"
- ],
- "warning_items": [
-  {
-   "code": "verdict_note",
-   "severity": "info",
-   "text": "best D 0.170 above match threshold 0.15"
-  }
- ],
+ "warnings": [],
+ "warning_items": [],
  "text": "Drafts",
  "ocr": {
   "text": "Drafts",

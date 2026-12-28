@@ -5,7 +5,7 @@
   "x1": 1379,
   "y1": 392
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "Inter[opsz,wght].ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.71432,
   "rank": 0,
   "margin_to_next": 0.18448,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "inter",
+  "canonical_family": "Inter",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.71432,
    "rank": 0,
    "margin_to_next": 0.18448,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.8988,
    "rank": 1,
    "margin_to_next": 0.58337,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
   },
   {
    "font_id": "Lato-Regular.ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.48216,
    "rank": 2,
    "margin_to_next": 0.03707,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.51923,
    "rank": 3,
    "margin_to_next": -0.90096,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "valleysans",
+   "canonical_family": "Valley Sans",
+   "members": []
   },
   {
    "font_id": "Lato-Medium.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.61828,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -915,33 +933,33 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 42.1,
-  "ocr": 130.8,
-  "metrics": 16.7,
-  "retrieval": 37.9,
-  "screen": 2065.0,
-  "refine": 1371.9,
-  "full_line": 110.6,
-  "verdict_css": 23.2,
-  "total": 3845.2
+  "preprocess": 45.7,
+  "ocr": 139.3,
+  "metrics": 17.0,
+  "retrieval": 34.4,
+  "screen": 2217.5,
+  "refine": 1514.4,
+  "full_line": 124.9,
+  "verdict_css": 25.4,
+  "total": 4186.0
  },
- "size_css_range": [
-  19.664,
-  20.174
- ],
- "tracking_em_range": [
-  -0.0008,
-  -0.0005
- ],
+ "size_css_range": null,
+ "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "3 other design(s) within 0.02"
+  "the fit is poor: size and letter spacing cannot be reported reliably",
+  "4 other design(s) within 0.1"
  ],
  "warning_items": [
   {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
+  },
+  {
    "code": "verdict_note",
    "severity": "info",
-   "text": "3 other design(s) within 0.02"
+   "text": "4 other design(s) within 0.1"
   }
  ],
  "text": "Plan, build and release from one place, with every change reviewed.",

@@ -25,7 +25,7 @@ export const A1_Match: S = { render: () => view("hero") };
 /** A2: Equivalent set. */
 export const A2_Equivalent: S = { render: () => view("state-equivalent") };
 /** A3: Approximate. */
-export const A3_Approximate: S = { render: () => view("mobile-nav") };
+export const A3_Approximate: S = { render: () => view("pricing-table", 4) };
 /** A4: Unknown (a held-out family). */
 export const A4_Unknown: S = { render: () => view("state-unknown") };
 
@@ -36,7 +36,7 @@ export const B_RangesUnresolvable: S = { render: () => view("state-short-jpeg") 
 
 /** C: one story per warning code. */
 export const C_DprGuessed: S = { render: () => view("fresh-roboto") };
-export const C_DprAssumed: S = { render: () => view("button-row") };
+export const C_DprAssumed: S = { render: () => view("state-small") };
 export const C_HintedInput: S = { render: () => view("state-hinted") };
 export const C_ThinWeight: S = { render: () => view("state-small") };
 export const C_SizeAndTrackingUnresolvable: S = { render: () => view("state-short-jpeg") };

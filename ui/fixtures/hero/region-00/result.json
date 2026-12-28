@@ -26,7 +26,10 @@
   "d_score": 0.10188,
   "rank": 0,
   "margin_to_next": 0.56788,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "inter",
+  "canonical_family": "Inter",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.10188,
    "rank": 0,
    "margin_to_next": 0.56788,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
+   "members": []
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.66976,
    "rank": 1,
    "margin_to_next": 0.53038,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "dmsans",
+   "canonical_family": "DM Sans",
+   "members": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.20014,
    "rank": 2,
    "margin_to_next": 0.15683,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.35697,
    "rank": 3,
    "margin_to_next": 0.02495,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "valleysans",
+   "canonical_family": "Valley Sans",
+   "members": []
   },
   {
    "font_id": "Montserrat[wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 1.38192,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "montserrat",
+   "canonical_family": "Montserrat",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -395,22 +413,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 34.9,
-  "ocr": 94.6,
-  "metrics": 14.0,
-  "retrieval": 34.2,
-  "screen": 10311.7,
-  "refine": 10659.2,
-  "verdict_css": 123.1,
-  "total": 21442.6
+  "preprocess": 43.4,
+  "ocr": 104.9,
+  "metrics": 14.9,
+  "retrieval": 37.5,
+  "screen": 11270.3,
+  "refine": 12850.9,
+  "verdict_css": 125.3,
+  "total": 24562.6
  },
  "size_css_range": [
-  63.397,
-  63.928
+  63.264,
+  64.06
  ],
  "tracking_em_range": [
-  -0.0277,
-  -0.0273
+  -0.0294,
+  -0.0257
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [],

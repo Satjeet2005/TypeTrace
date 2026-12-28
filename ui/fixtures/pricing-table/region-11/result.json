@@ -5,7 +5,7 @@
   "x1": 755,
   "y1": 522
  },
- "verdict": "equivalent_set",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -26,7 +26,10 @@
   "d_score": 0.14002,
   "rank": 0,
   "margin_to_next": -0.01404,
-  "in_equivalent_set": true
+  "in_equivalent_set": false,
+  "group": "ibmplexsansarabic",
+  "canonical_family": "IBM Plex Sans Arabic",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.14002,
    "rank": 0,
    "margin_to_next": -0.01404,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 0.12598,
    "rank": 1,
    "margin_to_next": 0.50515,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "OpenSans[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 0.63112,
    "rank": 2,
    "margin_to_next": -0.23507,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "opensans",
+   "canonical_family": "Open Sans",
+   "members": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -111,7 +123,10 @@
    "d_score": 0.39605,
    "rank": 3,
    "margin_to_next": 0.06866,
-   "in_equivalent_set": true
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
   },
   {
    "font_id": "SourceSans3[wght].ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.46471,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "sourcesans3",
+   "canonical_family": "Source Sans 3",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -395,32 +413,32 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.6,
-  "ocr": 98.1,
-  "metrics": 4.8,
-  "retrieval": 29.2,
-  "screen": 3371.5,
-  "refine": 1034.2,
-  "verdict_css": 19.4,
-  "total": 4606.1
+  "preprocess": 27.5,
+  "ocr": 105.4,
+  "metrics": 5.0,
+  "retrieval": 42.2,
+  "screen": 3321.5,
+  "refine": 1020.6,
+  "verdict_css": 19.1,
+  "total": 4562.9
  },
  "size_css_range": [
-  14.756,
-  15.293
+  14.622,
+  15.427
  ],
  "tracking_em_range": [
-  -0.0015,
-  0.0004
+  -0.0089,
+  0.0078
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.02"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.02"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "Advanced analytics",

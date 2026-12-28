@@ -26,7 +26,10 @@
   "d_score": 1.76312,
   "rank": 0,
   "margin_to_next": 0.07965,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "alegreyasans",
+  "canonical_family": "Alegreya Sans",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 1.76312,
    "rank": 0,
    "margin_to_next": 0.07965,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "alegreyasans",
+   "canonical_family": "Alegreya Sans",
+   "members": []
   },
   {
    "font_id": "MonaSans-Italic[wdth,wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 1.84277,
    "rank": 1,
    "margin_to_next": -0.13004,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "monasans",
+   "canonical_family": "Mona Sans",
+   "members": []
   },
   {
    "font_id": "Lilex-Italic[wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.71273,
    "rank": 2,
    "margin_to_next": 0.04858,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "lilex",
+   "canonical_family": "Lilex",
+   "members": []
   },
   {
    "font_id": "SourceSans3[wght].ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.76131,
    "rank": 3,
    "margin_to_next": -0.04226,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "sourcesans3",
+   "canonical_family": "Source Sans 3",
+   "members": []
   },
   {
    "font_id": "AlegreyaSans-Italic.ttf",
@@ -132,7 +147,10 @@
    "d_score": 1.71905,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "alegreyasans",
+   "canonical_family": "Alegreya Sans",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -226,26 +244,21 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 3.1,
-  "ocr": 90.0,
-  "metrics": 2.8,
-  "retrieval": 45.2,
-  "screen": 1616.8,
-  "refine": 484.3,
-  "verdict_css": 14.9,
-  "total": 2270.2
+  "preprocess": 1.8,
+  "ocr": 94.6,
+  "metrics": 2.0,
+  "retrieval": 44.1,
+  "screen": 1461.1,
+  "refine": 585.2,
+  "verdict_css": 18.2,
+  "total": 2221.9
  },
- "size_css_range": [
-  20.85,
-  23.303
- ],
- "tracking_em_range": [
-  -0.0875,
-  -0.0725
- ],
+ "size_css_range": null,
+ "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "font size cannot be resolved at this size (ink height too small)",
+  "the fit is poor: size and letter spacing cannot be reported reliably",
   "best D 1.763, retrieval similarity 0.49: score 5.86 above 3.924"
  ],
  "warning_items": [
@@ -253,6 +266,11 @@
    "code": "size_unresolvable",
    "severity": "warn",
    "text": "font size cannot be resolved at this size (ink height too small)"
+  },
+  {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
   },
   {
    "code": "verdict_note",

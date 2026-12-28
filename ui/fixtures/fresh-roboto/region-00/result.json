@@ -26,7 +26,10 @@
   "d_score": 0.06778,
   "rank": 0,
   "margin_to_next": 1.95343,
-  "in_equivalent_set": false
+  "in_equivalent_set": false,
+  "group": "roboto",
+  "canonical_family": "Roboto",
+  "members": []
  },
  "candidates": [
   {
@@ -48,7 +51,10 @@
    "d_score": 0.06778,
    "rank": 0,
    "margin_to_next": 1.95343,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "roboto",
+   "canonical_family": "Roboto",
+   "members": []
   },
   {
    "font_id": "RobotoMono[wght].ttf",
@@ -69,7 +75,10 @@
    "d_score": 2.02121,
    "rank": 1,
    "margin_to_next": -0.94189,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "robotomono",
+   "canonical_family": "Roboto Mono",
+   "members": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -90,7 +99,10 @@
    "d_score": 1.07933,
    "rank": 2,
    "margin_to_next": 0.58701,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
   },
   {
    "font_id": "Lato-Black.ttf",
@@ -111,7 +123,10 @@
    "d_score": 1.66634,
    "rank": 3,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   },
   {
    "font_id": "Lato-Bold.ttf",
@@ -132,7 +147,10 @@
    "d_score": 0.89354,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": false,
+   "group": "lato",
+   "canonical_family": "Lato",
+   "members": []
   }
  ],
  "disambiguating_chars": [
@@ -538,23 +556,23 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 41.1,
-  "ocr": 106.7,
-  "metrics": 17.6,
-  "retrieval": 29.9,
-  "screen": 3464.4,
-  "refine": 4184.3,
-  "full_line": 163.2,
-  "verdict_css": 59.5,
-  "total": 8133.5
+  "preprocess": 43.7,
+  "ocr": 111.5,
+  "metrics": 15.4,
+  "retrieval": 38.1,
+  "screen": 3646.8,
+  "refine": 4528.7,
+  "full_line": 176.1,
+  "verdict_css": 61.8,
+  "total": 8700.5
  },
  "size_css_range": [
-  43.67,
-  44.186
+  43.54,
+  44.316
  ],
  "tracking_em_range": [
-  -0.0109,
-  -0.0105
+  -0.0122,
+  -0.0091
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [

@@ -89,10 +89,10 @@ Learn more</span>
         "dpr_known": True,
     },
     # --- states the UI must show (real engine output for each) ---
-    "state-equivalent": {  # Noto Serif shares its Latin outlines with two script variants
+    "state-equivalent": {  # Anek Latin shares its Latin outlines with Anek Tamil (one M3 group)
         "dpr": 2,
         "size": (640, 130),
-        "css": face("NS", "notoserif", "NotoSerif[wdth,wght].ttf", "100 900"),
+        "css": face("NS", "aneklatin", "AnekLatin[wdth,wght].ttf", "100 800"),
         "body": '<div style="font:400 36px/1 NS;margin:38px 36px">Quarterly report</div>',
         "dpr_known": True,
     },
@@ -187,6 +187,7 @@ def main(names: list[str]) -> None:
     from typetrace.pipeline import Engine
     from typetrace.text import TesseractOcr
     from typetrace.text.dpr import guess_dpr
+    from typetrace.text.script import is_latin_text
 
     ocr = TesseractOcr()
     engine = Engine(workers=0)
@@ -209,7 +210,16 @@ def main(names: list[str]) -> None:
                         "image": {"width": int(np.shape(rgb)[1]), "height": int(np.shape(rgb)[0])},
                         "dpr": spec["dpr"] if spec["dpr_known"] else None,
                         "dpr_guess": None,
-                        "lines": [ln.model_dump() for ln in lines],
+                        "lines": [  # same shape as /v1/detect (DetectedLine)
+                            {
+                                "id": i,
+                                "bbox_px": ln.bbox_px.model_dump(),  # type: ignore[union-attr]
+                                "ocr": ln.model_dump(),
+                                "too_small": (ln.bbox_px.y1 - ln.bbox_px.y0) < 8.0,  # type: ignore[union-attr]
+                                "script": "latin" if is_latin_text(ln.text) else "other",
+                            }
+                            for i, ln in enumerate(lines)
+                        ],
                     },
                     indent=1,
                 )
