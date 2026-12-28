@@ -28,6 +28,14 @@ typetrace = "typetrace.cli:app"
 ocr-paddle = [
     "paddleocr>=3.4.1",
 ]
+# M6 only: thin REST + MCP wrappers (never imported by the engine modules)
+api = [
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "mcp>=2",
+    "python-multipart",
+    "sse-starlette",
+]
 
 [dependency-groups]
 cpu = ["torch>=2.16.0"]
@@ -39,6 +47,7 @@ dev = [
     "ruff",
     "mypy",
     "pandas-stubs",
+    "httpx",
 ]
 
 [build-system]

@@ -27,6 +27,11 @@ match_max_d = 0.15           # PLACEHOLDER until bench/tune_verdict.py
 equivalent_delta = 0.02      # PLACEHOLDER
 approximate_max_d = 0.40     # PLACEHOLDER
 n_disambiguating_chars = 5
+glyph_error_ok = 0.15          # PLACEHOLDER until calibrated on synth-tune (scripts/calibrate_glyph_error.py)
+glyph_error_warn = 0.35        # PLACEHOLDER
+low_ocr_conf = 0.60            # characters below this are flagged as possibly misread
+thin_weight_max = 200
+thin_ink_px = 30.0
 
 [licenses]
 accepted = ["OFL-1.1", "Apache-2.0", "UFL-1.0"]
@@ -158,3 +163,12 @@ tol_px = 0.5
 scorer = "default"
 renderer = "default"
 plugins = []
+
+[api]
+data_dir = "out/api"          # uploads, runs and evidence (gitignored)
+max_upload_mb = 10
+min_text_px = 8.0             # detected line ink height (device px) below this: results are ranges only
+many_lines = 40               # more detected lines than this: the UI warns before analysing all
+max_compare_pairs = 12
+region_pad_px = 6
+cors_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]

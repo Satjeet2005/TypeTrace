@@ -53,6 +53,11 @@ class VerdictConfig(_Section):
     equivalent_delta: float
     approximate_max_d: float
     n_disambiguating_chars: int
+    glyph_error_ok: float  # per-glyph L1 at or below: glyph reproduced well (UI keycap tone)
+    glyph_error_warn: float  # above: glyph clearly off
+    low_ocr_conf: float  # characters below this confidence are flagged as possibly misread
+    thin_weight_max: float  # weights up to this are "thin" ...
+    thin_ink_px: float  # ... and flagged when the ink height (device px) is below this
 
 
 class LicenseConfig(_Section):
@@ -211,6 +216,18 @@ class ResearchConfig(_Section):
     plugins: tuple[str, ...] = ()  # modules imported before lookup; they register implementations
 
 
+class ApiConfig(_Section):
+    """REST / MCP surface settings (M6); the engine itself never reads these."""
+
+    data_dir: str = "out/api"
+    max_upload_mb: int = 10
+    min_text_px: float = 8.0  # detected line ink height below this: results are ranges only
+    many_lines: int = 40  # more detected lines than this: the UI warns before analysing all
+    max_compare_pairs: int = 12
+    region_pad_px: int = 6  # box padding added around a requested region before analysis
+    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -229,6 +246,7 @@ class Config(_Section):
     fusion: FusionConfig
     identifiability: IdentifiabilityConfig
     research: ResearchConfig = ResearchConfig()
+    api: ApiConfig = ApiConfig()
 
 
 def load_config(path: Path | None = None) -> Config:
