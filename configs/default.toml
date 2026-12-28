@@ -150,3 +150,11 @@ refine_retrieval_top = 2
 # below this many device px cannot be resolved: such lines are excluded from the tracking / size
 # gates, reported separately, and carry a warning and a resolution interval.
 tol_px = 0.5
+
+[research]
+# Experiments swap the objective ("scorer") or the rasteriser ("renderer") by name. Plugin modules
+# listed here are imported first and register implementations with
+# typetrace.fit.plugins.register_scorer / register_renderer. Defaults = the M4 baseline.
+scorer = "default"
+renderer = "default"
+plugins = []

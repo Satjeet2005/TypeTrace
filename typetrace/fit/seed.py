@@ -15,9 +15,10 @@ from fontTools.ttLib import TTFont
 from numpy.typing import NDArray
 
 from typetrace.config import Config, default_config
+from typetrace.fit.plugins import get_renderer
 from typetrace.fonts import FontInfo
 from typetrace.models import LineMetrics, RenderParams
-from typetrace.render import RenderResult, render
+from typetrace.render import RenderResult
 from typetrace.text.metrics import _edge, glyph_components, stroke_width
 
 log = logging.getLogger(__name__)
@@ -210,7 +211,7 @@ def size_seed(
     sc = cfg.search
     ref = sc.ref_size_px
     renders = 1
-    ren = render(text, font, RenderParams(size_px=ref, weight=weight, dpr=dpr), cfg)
+    ren = get_renderer(cfg)(text, font, RenderParams(size_px=ref, weight=weight, dpr=dpr), cfg)
 
     stats: dict[str, float] = {}
 
@@ -248,7 +249,9 @@ def size_seed(
         lo, hi = ax.min, ax.max
         if abs(min(max(size0 / dpr, lo), hi) - min(max(ref / dpr, lo), hi)) > 0.5:
             renders += 1
-            ren = render(text, font, RenderParams(size_px=size0, weight=weight, dpr=dpr), cfg)
+            ren = get_renderer(cfg)(
+                text, font, RenderParams(size_px=size0, weight=weight, dpr=dpr), cfg
+            )
             ref_at = size0
             size0, method, ref_w = ratio(ren, size0)
     n = max(facts.n_clusters - 1, 1)

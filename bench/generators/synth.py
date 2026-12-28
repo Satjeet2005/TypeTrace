@@ -12,7 +12,11 @@ import colorsys
 import hashlib
 import logging
 import random
+import subprocess
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 import cv2
@@ -46,8 +50,48 @@ SUITES: dict[str, SuiteSpec] = {
     "synth-tune": SuiteSpec("synth-tune", 1000, 1001, (("none", 0.7), ("slight", 0.3))),
     # Reporting only: never tuned or gated on.
     "synth-hinted": SuiteSpec("synth-hinted", 200, 3001, (("full", 1.0),)),
-    # synth-test (4,000, seed 2001, split="test", full corpus) is generated in M5, not here.
+    # Research iteration set: same distribution and string pool as synth-tune, fresh seed, so
+    # experiments can be compared on lines that tuning never saw. Not gated.
+    "synth-val": SuiteSpec("synth-val", 1000, 4001, (("none", 0.7), ("slight", 0.3))),
+    # Locked: held-out vocabulary, full corpus. Readable only through ``frozen_test_access``
+    # (``bench run --suite synth-test --frozen``); every access is logged. Generated in M5.
+    "synth-test": SuiteSpec("synth-test", 4000, 2001, (("none", 0.7), ("slight", 0.3)), "test"),
 }
+
+LOCKED_SUITES = frozenset({"synth-test"})
+TEST_RUNS_LOG = REPO_ROOT / "docs" / "reports" / "test_runs.md"
+_frozen_depth = 0
+
+
+class SuiteLockedError(PermissionError):
+    """A locked suite (``synth-test``) was read outside a frozen run."""
+
+
+@contextmanager
+def frozen_test_access(command: str, config_hash: str = "") -> Iterator[None]:
+    """Allow ``load_labels`` on locked suites inside the block and log the access.
+
+    Only the frozen benchmark run may use this (invariant 6). Each use appends a line to
+    ``docs/reports/test_runs.md`` with the UTC time, the git commit, the command and a config hash.
+    """
+    global _frozen_depth
+    commit = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True
+    ).stdout.strip()
+    TEST_RUNS_LOG.parent.mkdir(parents=True, exist_ok=True)
+    if not TEST_RUNS_LOG.exists():
+        TEST_RUNS_LOG.write_text(
+            "# synth-test access log\n\n"
+            "| UTC time | commit | command | config hash |\n|---|---|---|---|\n"
+        )
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
+    with TEST_RUNS_LOG.open("a") as fh:
+        fh.write(f"| {stamp} | {commit} | {command} | {config_hash} |\n")
+    _frozen_depth += 1
+    try:
+        yield
+    finally:
+        _frozen_depth -= 1
 
 
 def _lin(c: float) -> float:
@@ -336,6 +380,14 @@ def generate(
 
 
 def load_labels(suite: str, data_dir: Path | None = None) -> tuple[pd.DataFrame, Path]:
-    """Read ``labels.parquet`` of a generated suite; returns ``(labels, suite_dir)``."""
+    """Read ``labels.parquet`` of a generated suite; returns ``(labels, suite_dir)``.
+
+    Locked suites raise ``SuiteLockedError`` unless called inside ``frozen_test_access``.
+    """
+    if suite in LOCKED_SUITES and _frozen_depth == 0:
+        raise SuiteLockedError(
+            f"{suite} is locked: it is read only by `bench run --suite {suite} --frozen` "
+            "(logged in docs/reports/test_runs.md). Use synth-val for research."
+        )
     root = (data_dir or DATA_DIR) / suite
     return pd.read_parquet(root / "labels.parquet"), root

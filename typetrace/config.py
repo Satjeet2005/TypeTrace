@@ -203,6 +203,14 @@ class IdentifiabilityConfig(_Section):
     tol_px: float
 
 
+class ResearchConfig(_Section):
+    """Pluggable scorer / renderer for research experiments (defaults reproduce the baseline)."""
+
+    scorer: str = "default"
+    renderer: str = "default"
+    plugins: tuple[str, ...] = ()  # modules imported before lookup; they register implementations
+
+
 class Config(_Section):
     """Full engine configuration."""
 
@@ -220,6 +228,7 @@ class Config(_Section):
     shortlist: ShortlistConfig
     fusion: FusionConfig
     identifiability: IdentifiabilityConfig
+    research: ResearchConfig = ResearchConfig()
 
 
 def load_config(path: Path | None = None) -> Config:
