@@ -5,6 +5,7 @@ import type { components } from "./schema";
 type S = components["schemas"];
 export type RegionResult = S["RegionResult"];
 export type Candidate = S["Candidate"];
+export type BBox = S["BBox"];
 export type Evidence = S["Evidence"];
 export type CssResult = S["CssResult"];
 export type WarningItem = S["WarningItem"];

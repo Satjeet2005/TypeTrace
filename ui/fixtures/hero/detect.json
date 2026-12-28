@@ -4,6 +4,7 @@
   "height": 300
  },
  "dpr": 2,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Ideas into reality.",

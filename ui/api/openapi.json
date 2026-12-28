@@ -418,6 +418,12 @@
       "title": "Lines",
       "type": "array"
      },
+     "low_ocr_conf": {
+      "default": 0.6,
+      "description": "Characters below this OCR confidence are flagged as uncertain.",
+      "title": "Low Ocr Conf",
+      "type": "number"
+     },
      "min_text_px": {
       "title": "Min Text Px",
       "type": "number"
@@ -437,6 +443,7 @@
      "height_px",
      "lines",
      "min_text_px",
+     "low_ocr_conf",
      "dpr_guess"
     ],
     "title": "DetectResponse",

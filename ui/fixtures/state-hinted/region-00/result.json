@@ -5,7 +5,7 @@
   "x1": 251,
   "y1": 54
  },
- "verdict": "unknown",
+ "verdict": "equivalent_set",
  "assumed_dpr": null,
  "best": {
   "font_id": "Inter[opsz,wght].ttf",
@@ -26,7 +26,7 @@
   "d_score": 0.82369,
   "rank": 0,
   "margin_to_next": -0.09277,
-  "in_equivalent_set": false
+  "in_equivalent_set": true
  },
  "candidates": [
   {
@@ -48,7 +48,7 @@
    "d_score": 0.82369,
    "rank": 0,
    "margin_to_next": -0.09277,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -69,7 +69,7 @@
    "d_score": 0.73092,
    "rank": 1,
    "margin_to_next": -0.0358,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -90,7 +90,7 @@
    "d_score": 0.69512,
    "rank": 2,
    "margin_to_next": -0.10359,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "Allerta-Regular.ttf",
@@ -111,7 +111,7 @@
    "d_score": 0.59153,
    "rank": 3,
    "margin_to_next": 0.04593,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "DMSans-Italic[opsz,wght].ttf",
@@ -132,7 +132,7 @@
    "d_score": 0.63746,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   }
  ],
  "disambiguating_chars": [
@@ -495,19 +495,19 @@
    233,
    29
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 4.7,
-  "ocr": 142.8,
-  "metrics": 5.2,
-  "retrieval": 51.2,
-  "screen": 3659.5,
-  "refine": 1578.7,
-  "full_line": 58.9,
-  "verdict_css": 32.9,
-  "total": 5561.2
+  "preprocess": 4.8,
+  "ocr": 117.3,
+  "metrics": 5.1,
+  "retrieval": 42.4,
+  "screen": 2732.9,
+  "refine": 940.6,
+  "full_line": 25.3,
+  "verdict_css": 14.1,
+  "total": 3905.1
  },
  "size_css_range": [
   16.4,
@@ -519,13 +519,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "best D 0.824 above 0.4"
+  "7 other design(s) within 0.02"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.824 above 0.4"
+   "text": "7 other design(s) within 0.02"
   }
  ],
  "text": "Account settings and billing",
@@ -1204,5 +1204,6 @@
  },
  "size_px": 16.897,
  "dpr": 1.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

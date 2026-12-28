@@ -5,7 +5,7 @@
   "x1": 375,
   "y1": 317
  },
- "verdict": "unknown",
+ "verdict": "equivalent_set",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,7 @@
   "d_score": 0.40369,
   "rank": 0,
   "margin_to_next": 0.25637,
-  "in_equivalent_set": false
+  "in_equivalent_set": true
  },
  "candidates": [
   {
@@ -48,7 +48,7 @@
    "d_score": 0.40369,
    "rank": 0,
    "margin_to_next": 0.25637,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -69,7 +69,7 @@
    "d_score": 0.66006,
    "rank": 1,
    "margin_to_next": -0.0429,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "SignikaNegative[wght].ttf",
@@ -111,7 +111,7 @@
    "d_score": 0.33957,
    "rank": 3,
    "margin_to_next": 0.00581,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -132,15 +132,15 @@
    "d_score": 0.34538,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   }
  ],
  "disambiguating_chars": [
-  "W",
-  "w",
-  "i",
   "j",
-  "r"
+  "1",
+  "J",
+  "7",
+  "@"
  ],
  "css": [
   {
@@ -378,19 +378,19 @@
    266,
    38
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 27.9,
-  "ocr": 108.7,
-  "metrics": 4.6,
-  "retrieval": 41.3,
-  "screen": 2769.6,
-  "refine": 772.9,
-  "full_line": 28.5,
-  "verdict_css": 21.5,
-  "total": 3792.7
+  "preprocess": 25.7,
+  "ocr": 100.1,
+  "metrics": 4.5,
+  "retrieval": 37.7,
+  "screen": 2390.3,
+  "refine": 718.1,
+  "full_line": 25.0,
+  "verdict_css": 19.4,
+  "total": 3346.3
  },
  "size_css_range": [
   13.904,
@@ -402,13 +402,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "best D 0.404 above 0.4"
+  "4 other design(s) within 0.02"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.404 above 0.4"
+   "text": "4 other design(s) within 0.02"
   }
  ],
  "text": "per user each month",
@@ -857,5 +857,6 @@
  },
  "size_px": 28.332,
  "dpr": 2.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

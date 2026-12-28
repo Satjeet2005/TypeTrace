@@ -4,6 +4,7 @@
   "height": 920
  },
  "dpr": 2,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Starter",

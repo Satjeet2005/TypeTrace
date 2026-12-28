@@ -322,6 +322,12 @@ export interface components {
             height_px: number;
             /** Lines */
             lines: components["schemas"]["DetectedLine"][];
+            /**
+             * Low Ocr Conf
+             * @description Characters below this OCR confidence are flagged as uncertain.
+             * @default 0.6
+             */
+            low_ocr_conf: number;
             /** Min Text Px */
             min_text_px: number;
             /** Upload Id */

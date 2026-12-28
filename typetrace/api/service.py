@@ -64,6 +64,7 @@ def detect(engine: Engine, store: RunStore, data: bytes) -> DetectResponse:
         height_px=h,
         lines=lines,
         min_text_px=cfg.api.min_text_px,
+        low_ocr_conf=cfg.verdict.low_ocr_conf,
         dpr_guess=guess,
     )
 

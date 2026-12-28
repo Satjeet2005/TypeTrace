@@ -4,6 +4,7 @@
   "height": 90
  },
  "dpr": 1,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Account settings and billing",

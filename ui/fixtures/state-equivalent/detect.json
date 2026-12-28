@@ -4,6 +4,7 @@
   "height": 260
  },
  "dpr": 2,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Quarterly report",

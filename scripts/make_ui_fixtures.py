@@ -120,6 +120,22 @@ Learn more</span>
         "dpr_known": True,
         "hinting": "full",
     },
+    "fresh-roboto": {  # a 1440 css px wide page at 2x: the DPR is guessed from the image width
+        "dpr": 2,
+        "size": (1440, 160),
+        "css": face("Roboto V", "roboto", "Roboto[wdth,wght].ttf"),
+        "body": "<h1 style=\"font:700 44px/1.1 'Roboto V';letter-spacing:-0.5px;margin:48px 56px\">"
+        "Ship faster with fewer surprises</h1>",
+        "dpr_known": False,
+    },
+    "state-short-jpeg": {  # a short, small, JPEG-compressed word: size and spacing cannot be measured
+        "dpr": 1,
+        "size": (400, 70),
+        "css": face("Manrope", "manrope", "Manrope[wght].ttf", "200 800"),
+        "body": '<div style="font:600 11px/1 Manrope;margin:26px 24px">Edit</div>',
+        "dpr_known": True,
+        "degrade": (22, 1.0),
+    },
     "state-small": {  # very small, thin text
         "dpr": 1,
         "size": (460, 80),
@@ -165,10 +181,12 @@ def screenshot(name: str, spec: dict[str, object], dest: Path) -> None:
 
 
 def main(names: list[str]) -> None:
+    from typetrace.api.service import _with_guess
     from typetrace.ingest import load_image
     from typetrace.models import AnalyzeRequest, BBox
     from typetrace.pipeline import Engine
     from typetrace.text import TesseractOcr
+    from typetrace.text.dpr import guess_dpr
 
     ocr = TesseractOcr()
     engine = Engine(workers=0)
@@ -190,11 +208,18 @@ def main(names: list[str]) -> None:
                     {
                         "image": {"width": int(np.shape(rgb)[1]), "height": int(np.shape(rgb)[0])},
                         "dpr": spec["dpr"] if spec["dpr_known"] else None,
+                        "dpr_guess": None,
                         "lines": [ln.model_dump() for ln in lines],
                     },
                     indent=1,
                 )
             )
+            guess = None
+            if not spec["dpr_known"]:  # "Auto": same rule as the API
+                guess = guess_dpr(
+                    int(np.shape(rgb)[1]),
+                    [ln.bbox_px.y1 - ln.bbox_px.y0 for ln in lines if ln.bbox_px],
+                )
             for i, ln in enumerate(lines):
                 b = ln.bbox_px
                 assert b is not None
@@ -208,10 +233,13 @@ def main(names: list[str]) -> None:
                     req=AnalyzeRequest(
                         image_path=str(shot),
                         bbox_px=box,
-                        dpr=float(spec["dpr"]) if spec["dpr_known"] else None,  # type: ignore[arg-type]
+                        dpr=float(spec["dpr"])  # type: ignore[arg-type]
+                        if spec["dpr_known"]
+                        else (guess.dpr if guess else None),
                         out_dir=str(rd),
                     ),
                 ).result
+                res = _with_guess(res, guess)
                 ev = res.evidence  # store file names, not absolute paths: the API serves by name
                 rel = {
                     k: Path(v).name for k, v in ev.model_dump().items() if k.endswith("_png") if v

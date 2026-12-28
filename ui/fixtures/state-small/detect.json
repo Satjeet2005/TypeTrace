@@ -4,6 +4,7 @@
   "height": 80
  },
  "dpr": null,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Last synced 4 minutes ago",

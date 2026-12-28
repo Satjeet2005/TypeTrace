@@ -235,19 +235,19 @@
    108,
    40
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 15.6,
-  "ocr": 153.1,
-  "metrics": 3.3,
-  "retrieval": 64.8,
-  "screen": 2433.9,
-  "variants": 867.2,
-  "refine": 1283.2,
-  "verdict_css": 30.1,
-  "total": 4872.0
+  "preprocess": 12.1,
+  "ocr": 91.6,
+  "metrics": 2.5,
+  "retrieval": 34.8,
+  "screen": 1787.1,
+  "variants": 757.4,
+  "refine": 996.8,
+  "verdict_css": 26.3,
+  "total": 3726.0
  },
  "size_css_range": [
   12.78,
@@ -444,5 +444,6 @@
  },
  "size_px": 39.013,
  "dpr": 3.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

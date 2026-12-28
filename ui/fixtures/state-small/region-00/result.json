@@ -454,19 +454,19 @@
    146,
    23
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 8.1,
-  "ocr": 226.3,
-  "metrics": 18.5,
-  "retrieval": 77.3,
-  "screen": 2854.7,
-  "refine": 1014.2,
-  "full_line": 38.6,
-  "verdict_css": 16.1,
-  "total": 4268.4
+  "preprocess": 4.6,
+  "ocr": 150.9,
+  "metrics": 12.5,
+  "retrieval": 42.5,
+  "screen": 4065.6,
+  "refine": 752.4,
+  "full_line": 30.2,
+  "verdict_css": 13.1,
+  "total": 5083.2
  },
  "size_css_range": [
   10.561,
@@ -479,7 +479,7 @@
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "best D 0.796 above 0.4"
+  "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.924"
  ],
  "warning_items": [
   {
@@ -490,7 +490,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.796 above 0.4"
+   "text": "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.924"
   }
  ],
  "text": "Last synced 4 minutes ago",
@@ -1057,5 +1057,6 @@
  },
  "size_px": 11.064,
  "dpr": 1.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

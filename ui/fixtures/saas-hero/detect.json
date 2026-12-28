@@ -4,6 +4,7 @@
   "height": 1040
  },
  "dpr": 2,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Now with team workspaces",

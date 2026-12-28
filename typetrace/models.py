@@ -291,6 +291,9 @@ class DetectResponse(_Model):
     height_px: int
     lines: list[DetectedLine]
     min_text_px: float
+    low_ocr_conf: float = Field(
+        default=0.6, description="Characters below this OCR confidence are flagged as uncertain."
+    )
     dpr_guess: DprGuess | None = Field(
         default=None, description="DPR inferred from the image width and line heights."
     )

@@ -5,7 +5,7 @@
   "x1": 1379,
   "y1": 392
  },
- "verdict": "unknown",
+ "verdict": "equivalent_set",
  "assumed_dpr": null,
  "best": {
   "font_id": "Inter[opsz,wght].ttf",
@@ -26,7 +26,7 @@
   "d_score": 0.71432,
   "rank": 0,
   "margin_to_next": 0.18448,
-  "in_equivalent_set": false
+  "in_equivalent_set": true
  },
  "candidates": [
   {
@@ -48,7 +48,7 @@
    "d_score": 0.71432,
    "rank": 0,
    "margin_to_next": 0.18448,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -90,7 +90,7 @@
    "d_score": 1.48216,
    "rank": 2,
    "margin_to_next": 0.03707,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -132,15 +132,15 @@
    "d_score": 0.61828,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   }
  ],
  "disambiguating_chars": [
-  "@",
   "J",
-  "Y",
-  "3",
-  "%"
+  "%",
+  "1",
+  "@",
+  "g"
  ],
  "css": [
   {
@@ -911,19 +911,19 @@
    1254,
    50
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 62.4,
-  "ocr": 213.5,
-  "metrics": 26.4,
-  "retrieval": 52.1,
-  "screen": 3186.1,
-  "refine": 1784.1,
-  "full_line": 142.4,
-  "verdict_css": 25.8,
-  "total": 5546.0
+  "preprocess": 42.1,
+  "ocr": 130.8,
+  "metrics": 16.7,
+  "retrieval": 37.9,
+  "screen": 2065.0,
+  "refine": 1371.9,
+  "full_line": 110.6,
+  "verdict_css": 23.2,
+  "total": 3845.2
  },
  "size_css_range": [
   19.664,
@@ -935,13 +935,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "best D 0.714 above 0.4"
+  "3 other design(s) within 0.02"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.714 above 0.4"
+   "text": "3 other design(s) within 0.02"
   }
  ],
  "text": "Plan, build and release from one place, with every change reviewed.",
@@ -2088,5 +2088,6 @@
  },
  "size_px": 39.838,
  "dpr": 2.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

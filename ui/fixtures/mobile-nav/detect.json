@@ -4,6 +4,7 @@
   "height": 660
  },
  "dpr": 3,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Messages",

@@ -1,0 +1,27 @@
+import { createContext, useContext, useMemo, useState, type ReactNode } from "react";
+import type { AnalyzeBody, DetectResponse } from "../api/types";
+
+export type Prior = "auto" | "mac_win" | "linux";
+
+/** One analysis session: what the user uploaded and the options chosen. Nothing engine-derived beyond /v1/detect. */
+export interface Session {
+  file: File | null;
+  imageUrl: string | null;
+  detect: DetectResponse | null;
+  knownText: string;
+  dpr: string; // "" = Auto
+  prior: Prior;
+  /** The request the Analyse route runs (built by Upload or Region select). */
+  body: AnalyzeBody | null;
+}
+
+const EMPTY: Session = { file: null, imageUrl: null, detect: null, knownText: "", dpr: "", prior: "auto", body: null };
+
+const Ctx = createContext<{ session: Session; set: (s: Partial<Session>) => void }>({ session: EMPTY, set: () => {} });
+export const useSession = () => useContext(Ctx);
+
+export function SessionProvider({ children }: { children: ReactNode }) {
+  const [session, setSession] = useState<Session>(EMPTY);
+  const value = useMemo(() => ({ session, set: (p: Partial<Session>) => setSession((s) => ({ ...s, ...p })) }), [session]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

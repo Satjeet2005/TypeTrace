@@ -50,6 +50,14 @@ export const api = {
       headers: { "content-type": "application/json" },
       body: JSON.stringify(body),
     }),
+  /** Start without waiting (202 + id); follow progress with ``traceUrl``. */
+  analyzeStart: (body: AnalyzeBody) =>
+    request<{ id: string }>("/v1/analyze?wait=false", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  traceUrl: (id: string) => `/v1/analyze/${id}/trace`,
   analysis: (id: string) => request<AnalyzeResponse>(`/v1/analyze/${id}`),
   fontUrl: (fontId: string) => `/v1/fonts/${encodeURIComponent(fontId)}/file`,
 };

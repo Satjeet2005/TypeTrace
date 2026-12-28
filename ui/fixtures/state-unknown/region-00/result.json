@@ -365,19 +365,19 @@
    772,
    96
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.9,
-  "ocr": 119.8,
-  "metrics": 12.7,
-  "retrieval": 44.7,
-  "screen": 7305.9,
-  "refine": 6578.9,
-  "full_line": 151.9,
-  "verdict_css": 82.7,
-  "total": 14379.0
+  "preprocess": 23.6,
+  "ocr": 104.0,
+  "metrics": 9.8,
+  "retrieval": 33.9,
+  "screen": 6383.2,
+  "refine": 5482.9,
+  "full_line": 135.6,
+  "verdict_css": 78.1,
+  "total": 12301.4
  },
  "size_css_range": [
   39.75,
@@ -389,13 +389,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "best D 1.596 above 0.4"
+  "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.924"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 1.596 above 0.4"
+   "text": "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.924"
   }
  ],
  "text": "Welcome back, Sam",
@@ -846,5 +846,6 @@
  },
  "size_px": 79.965,
  "dpr": 2.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

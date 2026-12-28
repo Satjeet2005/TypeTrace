@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useQueryClient } from "@tanstack/react-query";
 import { api, ApiError } from "../api/client";
 import type { DetectResponse } from "../api/types";
 import { WorkspaceHeader } from "../components/chrome/WorkspaceHeader";
 import { EngineOffline, ErrorDialog } from "../components/system/SystemStates";
+import { useSession, type Prior } from "../state/session";
 
 const MAX_MB = 10;
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
-type Prior = "auto" | "mac_win" | "linux";
 
 /** Detection notices (MISSING_SCREENS E): every one is derived from the /v1/detect response. */
 function notices(d: DetectResponse): { text: string; fatal: boolean }[] {
@@ -28,35 +27,37 @@ function notices(d: DetectResponse): { text: string; fatal: boolean }[] {
 
 export function Upload() {
   const nav = useNavigate();
-  const qc = useQueryClient();
+  const { session, set } = useSession();
   const input = useRef<HTMLInputElement>(null);
   const [drag, setDrag] = useState(false);
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
-  const [phase, setPhase] = useState<"idle" | "detecting" | "ready" | "analysing">("idle");
-  const [detect, setDetect] = useState<DetectResponse | null>(null);
+  const file = session.file;
+  const preview = session.imageUrl;
+  const detect: DetectResponse | null = session.detect;
+  const [phase, setPhase] = useState<"idle" | "detecting" | "ready">(session.detect ? "ready" : "idle");
   const [err, setErr] = useState<Error | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
-  const [dpr, setDpr] = useState("");
-  const [prior, setPrior] = useState<Prior>("auto");
-  const [text, setText] = useState("");
-
-  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  const dpr = session.dpr;
+  const prior = session.prior;
+  const text = session.knownText;
+  const setDpr = (v: string) => set({ dpr: v });
+  const setPrior = (v: Prior) => set({ prior: v });
+  const setText = (v: string) => set({ knownText: v });
 
   const take = useCallback(async (f: File) => {
-    setInvalid(null); setErr(null); setDetect(null);
+    setInvalid(null); setErr(null);
     if (!TYPES.includes(f.type)) return setInvalid("Use a PNG, JPEG or WebP screenshot.");
     if (f.size > MAX_MB * 1024 * 1024) return setInvalid(`That file is over ${MAX_MB} MB.`);
-    setFile(f);
-    setPreview(URL.createObjectURL(f));
+    if (session.imageUrl) URL.revokeObjectURL(session.imageUrl);
+    const url = URL.createObjectURL(f);
+    set({ file: f, imageUrl: url, detect: null, body: null });
     setPhase("detecting");
     try {
-      setDetect(await api.detect(f, f.name));
+      set({ detect: await api.detect(f, f.name) });
       setPhase("ready");
     } catch (e) {
       setErr(e as Error); setPhase("idle");
     }
-  }, []);
+  }, [session.imageUrl, set]);
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
@@ -70,22 +71,15 @@ export function Upload() {
   const notes = detect ? notices(detect) : [];
   const fatal = notes.some((n) => n.fatal);
 
-  const run = async () => {
+  /** Known text goes straight to analysis when there is a single usable line; otherwise pick lines first. */
+  const run = () => {
     if (!detect) return;
-    setPhase("analysing"); setErr(null);
     const lines = detect.lines.filter((l) => !l.too_small && l.script === "latin");
-    try {
-      const res = await api.analyze({
-        upload_id: detect.upload_id,
-        dpr: dpr ? Number(dpr) : null,
-        hinting_prior: prior,
-        regions: lines.map((l) => ({ bbox_px: l.bbox_px, text: lines.length === 1 && text.trim() ? text.trim() : null })),
-      });
-      qc.setQueryData(["analysis", res.id], res);
-      nav(`/result/${res.id}`);
-    } catch (e) {
-      setErr(e as Error); setPhase("ready");
-    }
+    const known = text.trim();
+    if (known && lines.length === 1) {
+      set({ body: { upload_id: detect.upload_id, dpr: dpr ? Number(dpr) : null, hinting_prior: prior, regions: [{ bbox_px: lines[0]!.bbox_px, text: known }] } });
+      nav("/analyse");
+    } else nav("/regions");
   };
 
   if (err instanceof ApiError && err.offline) return <EngineOffline />;
@@ -118,7 +112,7 @@ export function Upload() {
           {detect && (
             <div className="mt-3 space-y-1" data-testid="detect-notes">
               <p className="font-mono-tab text-[11px] uppercase tracking-[0.08em] text-ink-3">{detect.lines.length} line{detect.lines.length === 1 ? "" : "s"} detected</p>
-              {detect.dpr_guess && <p role="status" className="text-[12.5px] text-ink-2" data-testid="dpr-guess">§ DPR guessed {detect.dpr_guess.dpr}\u00d7 ({detect.dpr_guess.reason}). Change it below if wrong.</p>}
+              {detect.dpr_guess && <p role="status" className="text-[12.5px] text-ink-2" data-testid="dpr-guess">§ DPR guessed {detect.dpr_guess.dpr}× ({detect.dpr_guess.reason}). Change it below if wrong.</p>}
               {notes.map((n) => <p key={n.text} role="status" className={`text-[12.5px] ${n.fatal ? "text-amber" : "text-ink-2"}`}>§ {n.text}</p>)}
             </div>
           )}
@@ -137,12 +131,12 @@ export function Upload() {
               </select>
             </label>
           </div>
-          <button type="button" data-testid="analyse" disabled={phase !== "ready" || fatal} onClick={() => void run()} className="pill-glossy mt-4 px-5 py-2 text-[13.5px] font-semibold disabled:opacity-40">
-            {phase === "analysing" ? "Analysing…" : "Analyse"}
+          <button type="button" data-testid="analyse" disabled={phase !== "ready" || fatal} onClick={run} className="pill-glossy mt-4 px-5 py-2 text-[13.5px] font-semibold disabled:opacity-40">
+            Analyse
           </button>
         </div>
       </main>
-      {err && !(err instanceof ApiError && err.offline) && <ErrorDialog error={err} onRetry={() => (phase === "ready" ? void run() : file && void take(file))} onClose={() => setErr(null)} />}
+      {err && !(err instanceof ApiError && err.offline) && <ErrorDialog error={err} onRetry={() => file && void take(file)} onClose={() => setErr(null)} />}
     </div>
   );
 }

@@ -4,6 +4,7 @@
   "height": 280
  },
  "dpr": 2,
+ "dpr_guess": null,
  "lines": [
   {
    "text": "Welcome back, Sam",

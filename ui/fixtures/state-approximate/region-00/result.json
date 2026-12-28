@@ -5,7 +5,7 @@
   "x1": 545,
   "y1": 118
  },
- "verdict": "unknown",
+ "verdict": "equivalent_set",
  "assumed_dpr": [
   1.0,
   2.0
@@ -29,7 +29,7 @@
   "d_score": 0.70477,
   "rank": 0,
   "margin_to_next": 0.20728,
-  "in_equivalent_set": false
+  "in_equivalent_set": true
  },
  "candidates": [
   {
@@ -51,7 +51,7 @@
    "d_score": 0.70477,
    "rank": 0,
    "margin_to_next": 0.20728,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "MonaSans[wdth,wght].ttf",
@@ -93,7 +93,7 @@
    "d_score": 0.53675,
    "rank": 2,
    "margin_to_next": 0.37127,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -135,15 +135,15 @@
    "d_score": 0.72232,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false
+   "in_equivalent_set": true
   }
  ],
  "disambiguating_chars": [
-  "J",
+  "1",
+  "K",
   "@",
-  "m",
-  "a",
-  "x"
+  "Z",
+  "g"
  ],
  "css": [
   {
@@ -402,18 +402,18 @@
    503,
    78
   ],
-  "glyph_error_ok": 0.15,
-  "glyph_error_warn": 0.35
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 20.7,
-  "ocr": 164.5,
-  "metrics": 12.0,
-  "retrieval": 56.9,
-  "screen": 7070.8,
-  "refine": 10948.0,
-  "verdict_css": 61.1,
-  "total": 18387.3
+  "preprocess": 13.6,
+  "ocr": 97.2,
+  "metrics": 7.3,
+  "retrieval": 38.3,
+  "screen": 5086.6,
+  "refine": 4792.0,
+  "verdict_css": 51.6,
+  "total": 10133.1
  },
  "size_css_range": [
   73.072,
@@ -426,7 +426,7 @@
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "best D 0.705 above 0.4"
+  "2 other design(s) within 0.02"
  ],
  "warning_items": [
   {
@@ -437,7 +437,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.705 above 0.4"
+   "text": "2 other design(s) within 0.02"
   }
  ],
  "text": "Ideas into reality.",
@@ -856,5 +856,6 @@
  },
  "size_px": 73.622,
  "dpr": 1.0,
- "index_families": 298
+ "index_families": 298,
+ "dpr_guess": null
 }

@@ -4,5 +4,6 @@
   "height": 300
  },
  "dpr": null,
+ "dpr_guess": null,
  "lines": []
 }
