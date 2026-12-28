@@ -35,10 +35,18 @@ class Decision:
     reason: str = ""
 
 
-def decide(ranked: list[Ranked], integer_win: bool, config: Config | None = None) -> Decision:
+def decide(
+    ranked: list[Ranked],
+    integer_win: bool,
+    config: Config | None = None,
+    top_sim: float | None = None,
+) -> Decision:
     """Label the best of ``ranked`` (sorted by D, best first).
 
-    * ``unknown``: best D above ``approximate_max_d`` (the font is probably not in the corpus).
+    * ``unknown``: ``D + w * (1 - top_sim)`` above ``unknown_max_score`` (the font is probably not
+      in the corpus). ``top_sim`` is the best retrieval similarity; a large D alone mostly means a
+      failed fit, so the retrieval similarity carries most of the weight. ``None`` (no
+      retrieval) drops the similarity term.
     * ``equivalent_set``: another *design* (different equivalence group) is within
       ``equivalent_delta`` of the best D, or the best design has several member families
       (identical Latin outlines): the data cannot choose.
@@ -49,8 +57,15 @@ def decide(ranked: list[Ranked], integer_win: bool, config: Config | None = None
     if not ranked:
         return Decision("unknown", reason="no candidate could be fitted")
     best = ranked[0]
-    if best.d > vc.approximate_max_d:
-        return Decision("unknown", [], f"best D {best.d:.3f} above {vc.approximate_max_d}")
+    sim = 1.0 if top_sim is None else top_sim
+    score = best.d + vc.unknown_sim_weight * (1.0 - sim)
+    if score > vc.unknown_max_score:
+        return Decision(
+            "unknown",
+            [],
+            f"best D {best.d:.3f}, retrieval similarity {sim:.2f}: "
+            f"score {score:.2f} above {vc.unknown_max_score}",
+        )
     rivals = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
     label: VerdictLabel
     if rivals:

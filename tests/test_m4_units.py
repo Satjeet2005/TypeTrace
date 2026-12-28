@@ -192,8 +192,13 @@ def test_verdict_labels() -> None:
     assert decide([best], False, CFG).label == "match"
     rival = Ranked("q", "b", "b", best.d + vc.equivalent_delta / 2)
     assert decide([best, rival], False, CFG).label == "equivalent_set"
-    far = Ranked("p", "a", "a", vc.approximate_max_d + 0.1)
-    assert decide([far], False, CFG).label == "unknown"
+    # unknown needs a low retrieval similarity (or an absurd D): a large D alone is a failed fit
+    far = Ranked("p", "a", "a", 1.5)
+    assert decide([far], False, CFG, top_sim=0.9).label == "approximate"
+    assert decide([far], False, CFG, top_sim=0.45).label == "unknown"
+    assert (
+        decide([Ranked("p", "a", "a", vc.unknown_max_score + 0.1)], False, CFG).label == "unknown"
+    )
     assert decide([best], True, CFG).label == "approximate"
 
 

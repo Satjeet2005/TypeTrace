@@ -365,6 +365,7 @@ class Engine:
             by_path,
             warnings,
             timing,
+            top_sim,
         )
         # evidence files
         if req.out_dir:
@@ -569,6 +570,7 @@ class Engine:
         by_path: dict[str, ShortlistEntry],
         warnings: list[WarningItem],
         timing: dict[str, float],
+        top_sim: float | None = None,
     ) -> RegionResult:
         cfg = self.cfg
         t0 = time.perf_counter()
@@ -582,7 +584,7 @@ class Engine:
         ranked = [Ranked(p.path, by_path[p.path].slug, by_path[p.path].group, p.d) for p in ordered]
         best = pts[0]
         integer_win = best.advance_mode == "integer"
-        dec = decide(ranked, integer_win, cfg)
+        dec = decide(ranked, integer_win, cfg, top_sim)
         font = get_font(best.path)
         if integer_win:
             warnings.append(

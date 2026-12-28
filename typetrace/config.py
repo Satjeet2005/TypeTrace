@@ -51,7 +51,8 @@ class VerdictConfig(_Section):
 
     match_max_d: float
     equivalent_delta: float
-    approximate_max_d: float
+    unknown_sim_weight: float
+    unknown_max_score: float
     n_disambiguating_chars: int
     glyph_error_ok: float  # per-glyph L1 at or below: glyph reproduced well (UI keycap tone)
     glyph_error_warn: float  # above: glyph clearly off
