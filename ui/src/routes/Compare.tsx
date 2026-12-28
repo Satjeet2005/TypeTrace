@@ -5,6 +5,10 @@ import { CompareView } from "../components/compare/CompareView";
 import { ResultView } from "../components/result/ResultView";
 import { WorkspaceHeader } from "../components/chrome/WorkspaceHeader";
 import { CompareSkeleton, EngineOffline, ErrorDialog, SystemFrame } from "../components/system/SystemStates";
+import { useNavigate } from "react-router-dom";
+import { useToast } from "../components/chrome/Toast";
+import { useIsMobile } from "../lib/useIsMobile";
+import { useSession } from "../state/session";
 import { FontUrlContext } from "../lib/useFontFace";
 
 const TYPES = ["image/png", "image/jpeg", "image/webp"];
@@ -31,6 +35,10 @@ function Drop({ label, pick, onPick, id }: { label: string; pick: Pick | null; o
 }
 
 export function Compare() {
+  const nav = useNavigate();
+  const toast = useToast();
+  const mobile = useIsMobile();
+  const { session } = useSession();
   const [design, setDesign] = useState<Pick | null>(null);
   const [build, setBuild] = useState<Pick | null>(null);
   const [dprD, setDprD] = useState("");
@@ -54,6 +62,25 @@ export function Compare() {
   };
 
   if (err instanceof ApiError && err.offline) return <SystemFrame stamp="× ENGINE OFFLINE"><EngineOffline /></SystemFrame>;
+  if (mobile) {
+    return (
+      <div className="flex h-full min-h-0 flex-col" data-testid="compare-gate">
+        <WorkspaceHeader stamp="COMPARE" readOnly resultTo={session.imageUrl ? "/regions" : "/upload"} />
+        <main className="subpixel-grid flex flex-1 items-center justify-center p-5">
+          <div className="relative w-full border border-strong bg-white p-6 shadow-[0_14px_36px_rgba(17,19,23,0.06)]">
+            {["-left-2 -top-2 border-l-[1.5px] border-t-[1.5px]", "-right-2 -top-2 border-r-[1.5px] border-t-[1.5px]", "-bottom-2 -left-2 border-b-[1.5px] border-l-[1.5px]", "-bottom-2 -right-2 border-b-[1.5px] border-r-[1.5px]"].map((c) => <span key={c} aria-hidden className={`pointer-events-none absolute h-3 w-3 border-ink/35 ${c}`} />)}
+            <div className="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-ink-3">COMPARE MODE / DESKTOP ONLY</div>
+            <h1 className="mt-2 text-[22px] font-semibold leading-[1.15] tracking-[-0.025em] text-ink">Open on a <em className="font-editorial text-[1.16em] font-normal italic">larger</em> screen to compare screenshots.</h1>
+            <p className="mt-2 text-[13px] leading-[1.5] text-ink-2">Synchronized side-by-side plates, region pairing, and ranked diff tables require a tablet or desktop viewport (≥ 768 px).</p>
+            <div className="mt-5 flex items-center justify-between border-t border-hairline pt-4">
+              <button type="button" onClick={() => nav(-1)} className="font-mono-tab text-[12px] font-medium text-cobalt hover:text-ink">← Back to Result</button>
+              <button type="button" onClick={() => { void navigator.clipboard?.writeText(window.location.href); toast("Link copied"); }} className="font-mono-tab text-[11.5px] text-ink-2 hover:text-ink">Copy link</button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
   if (busy) return <div className="flex h-full min-h-0 flex-col"><WorkspaceHeader stamp="COMPARE / PLATE 04" /><CompareSkeleton /></div>;
   if (result && design && build) {
     return (

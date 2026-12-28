@@ -92,7 +92,9 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
     return <div className="subpixel-grid flex min-h-[380px] flex-1 items-center justify-center font-mono-tab text-[12px] text-ink-3" data-testid="no-evidence">No evidence images for this region</div>;
   }
   const [w, h] = size;
-  const fit = Math.min((box.w - 28 - 80) / w, (box.h - 24 - 90) / h);
+  const padL = compact ? 0 : 28;
+  const padT = compact ? 0 : 24;
+  const fit = compact ? Math.min((box.w - 32) / w, (box.h - 56) / h) : Math.min((box.w - 28 - 80) / w, (box.h - 24 - 90) / h);
   const zoom = selected != null ? MICROSCOPE : (ZOOMS[zoomIdx] ?? 1);
   const s = Math.max(fit, 0.05) * (selected != null ? 1 : zoom);
   const sw = w * s;
@@ -101,8 +103,8 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
   const ink = dark ? "#F3F5F8" : "#111317";
   const pixelated = s * (selected != null ? MICROSCOPE : 1) >= 2.5;
 
-  const ox = 28 + (box.w - 28 - sw) / 2;
-  const oy = 24 + (box.h - 24 - sh) / 2;
+  const ox = padL + (box.w - padL - sw) / 2;
+  const oy = padT + (box.h - padT - sh) / 2;
   const sel = selected != null ? boxes[selected] : undefined;
   let transform = "scale(1) translate3d(0,0,0)";
   if (sel) {
@@ -118,10 +120,11 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
   const active = hover ?? selected;
 
   return (
-    <section className="relative flex min-h-[380px] min-w-0 flex-1 flex-col" aria-label="Evidence">
-      <div ref={canvasRef} data-testid="evidence-canvas" className={`relative flex flex-1 items-center justify-center overflow-hidden pl-7 pt-6 transition-colors duration-150 ${BG_CLASS[bg]}`}>
+    <section className={`relative flex min-w-0 flex-1 flex-col ${compact ? "border-y border-hairline" : "min-h-[380px]"}`} aria-label="Evidence">
+      {compact && <div className="font-mono-tab flex items-center justify-between border-b border-hairline bg-panel px-4 py-2 text-[10px] uppercase tracking-[0.08em] text-ink-2"><span>EVIDENCE / SLIDER</span><span className="text-ink-3">SWIPE TO COMPARE</span></div>}
+      <div ref={canvasRef} data-testid="evidence-canvas" className={`relative flex items-center justify-center overflow-hidden transition-colors duration-150 ${compact ? "h-[184px] touch-none select-none" : "flex-1 pl-7 pt-6"} ${BG_CLASS[bg]}`}>
         {/* rulers */}
-        <div aria-hidden className="pointer-events-none absolute inset-0 z-10 select-none">
+        {!compact && <div aria-hidden className="pointer-events-none absolute inset-0 z-10 select-none">
           <div className="font-mono-tab absolute left-0 top-0 flex h-6 w-7 items-center justify-center border-b border-r border-ink/15 bg-canvas/90 text-[8.5px] text-ink-2">px</div>
           <div className="absolute left-7 right-0 top-0 h-6 overflow-hidden border-b border-ink/15 bg-canvas/85" data-testid="ruler-top">
             {selected != null ? [] : ticks(w, s, ox - 28, box.w - 28).map((t) => <span key={t.v} className="font-mono-tab absolute top-0 h-full border-l border-ink/25 pl-[3px] pt-0.5 text-[8.5px] text-ink-2" style={{ left: t.pos }}>{t.v + origin[0]}</span>)}
@@ -129,13 +132,13 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
           <div className="absolute bottom-0 left-0 top-6 w-7 overflow-hidden border-r border-ink/15 bg-canvas/85" data-testid="ruler-left">
             {selected != null ? [] : ticks(h, s, oy - 24, box.h - 24).map((t) => <span key={t.v} className="font-mono-tab absolute left-0 w-full border-t border-ink/25 pl-0.5 pt-px text-[8.5px] text-ink-2" style={{ top: t.pos }}>{t.v + origin[1]}</span>)}
           </div>
-        </div>
+        </div>}
 
-        <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+        {!compact && <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.06]" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
           <circle cx="400" cy="250" r="190" fill="none" stroke="currentColor" strokeWidth="1" />
           <line x1="400" y1="0" x2="400" y2="500" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" />
           <line x1="0" y1="250" x2="800" y2="250" stroke="currentColor" strokeWidth="1" strokeDasharray="3 4" />
-        </svg>
+        </svg>}
 
         {/* toolbar */}
         {!compact && <div className="pointer-events-none absolute left-10 right-4 top-9 z-20 flex flex-wrap items-center justify-between gap-2">
@@ -228,8 +231,8 @@ export function EvidenceStage({ result: r, initialMode = "Slider", guide, compac
           )}
         </div>
 
-        <span className="font-mono-tab pointer-events-none absolute bottom-3 left-10 text-[10.5px] uppercase tracking-[0.06em] text-ink-3">{mode === "Difference" ? "RESIDUAL" : "ORIGINAL"}</span>
-        <span className="font-mono-tab pointer-events-none absolute bottom-3 right-4 text-[10.5px] uppercase tracking-[0.06em] text-reconstruct">RECONSTRUCTION{label && ` / ${label}`}</span>
+        <span className={`font-mono-tab pointer-events-none absolute ${compact ? "bottom-2.5 left-3 text-[9.5px]" : "bottom-3 left-10 text-[10.5px]"} uppercase tracking-[0.06em] text-ink-3`}>{mode === "Difference" ? "RESIDUAL" : "ORIGINAL"}</span>
+        <span className={`font-mono-tab pointer-events-none absolute uppercase tracking-[0.06em] text-reconstruct ${compact ? "bottom-2.5 right-3 text-[9.5px]" : "bottom-3 right-4 text-[10.5px]"}`}>{compact ? label : `RECONSTRUCTION${label ? ` / ${label}` : ""}`}</span>
       </div>
 
       {/* per-glyph keycaps */}

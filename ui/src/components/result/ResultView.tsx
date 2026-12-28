@@ -76,7 +76,7 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
   if (!r) return null;
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="result" data-verdict={r.verdict}>
-      <WorkspaceHeader stamp={fileName ? `RESULT / ${fileName.toUpperCase()}` : `RESULT / PLATE ${String(idx + 1).padStart(2, "0")}`} back={backTo} />
+      <WorkspaceHeader stamp={fileName ? `RESULT / ${fileName.toUpperCase()}` : `RESULT / PLATE ${String(idx + 1).padStart(2, "0")}`} back={backTo} readOnly={mobile} resultTo={window.location.pathname + window.location.search} />
       <RegionTabs regions={response.regions} active={idx} onChange={setRegion} onCopyAll={copyAll} />
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden">
         <div className="flex min-w-0 flex-1 flex-col max-lg:order-3">
@@ -93,7 +93,7 @@ export function ResultView({ response, region: controlled, onRegionChange, onEdi
             <section className="border-t border-hairline pt-1">
               <div className="mb-1.5 flex items-center justify-between">
                 <h2 className="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-ink-3">Parameters</h2>
-                <span className="font-mono-tab text-[9.5px] text-ink-3">Hover row to show guide</span>
+                {!mobile && <span className="font-mono-tab text-[9.5px] text-ink-3">Hover row to show guide</span>}
                 {!r.warning_items.some((w) => w.code === "dpr_assumed" || w.code === "dpr_guessed") && <DprControl value={dpr} onChange={changeDpr} />}
               </div>
               <ParameterRows result={r} dpr={dpr} onHover={setGuide} />

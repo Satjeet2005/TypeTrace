@@ -38,3 +38,15 @@ test("long analysis: Run in background keeps the engine job, Back to progress re
   await page.getByRole("button", { name: "Cancel" }).click();
   await expect(page.getByTestId("analyse")).toHaveAttribute("data-status", "cancelled", { timeout: 60_000 });
 });
+
+test.describe("mobile (390 px)", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test("read-only result: READ-ONLY header, slider strip, no rulers; Compare is a desktop-only gate", async ({ page }) => {
+    await page.goto("/fixture/hero");
+    await expect(page.getByText("READ-ONLY")).toBeVisible();
+    await expect(page.getByText("SWIPE TO COMPARE")).toBeVisible();
+    await expect(page.getByTestId("ruler-top")).toHaveCount(0);
+    await page.goto("/compare");
+    await expect(page.getByTestId("compare-gate")).toContainText("Open on a larger screen");
+  });
+});
