@@ -94,3 +94,21 @@ test("the landing's Proof sheet link opens the proof sheet on the real hero anal
   await page.getByRole("link", { name: "← Result" }).click();
   await expect(page).toHaveURL(/\/$/);
 });
+
+test("equivalent set: Compare the set opens the N-way view with every member's name and licence", async ({ page }) => {
+  await page.goto("/upload");
+  await page.getByTestId("file-input").setInputFiles(fx("state-equivalent/screenshot.png"));
+  await expect(page.getByTestId("analyse")).toBeEnabled({ timeout: 60_000 });
+  await page.locator("#optionsToggle").click();
+  await page.getByTestId("known-text").fill("Quarterly report");
+  await page.getByTestId("analyse").click();
+  await expect(page.getByTestId("result")).toBeVisible({ timeout: 120_000 });
+  await page.getByTestId("compare-set").click();
+  await expect(page.getByTestId("set-compare")).toBeVisible();
+  const rows = page.getByTestId("set-member");
+  expect(await rows.count()).toBeGreaterThan(1);
+  await expect(rows.first()).toContainText(/OFL-1\.1/);
+  await expect(page.getByTestId("set-members")).toContainText("Anek Latin");
+  await page.getByTestId("set-tab-overlay").click();
+  await expect(page.getByTestId("set-overlay")).toBeVisible();
+});

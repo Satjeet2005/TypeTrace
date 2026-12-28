@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ApiError, api } from "../api/client";
 import { useAnalysis } from "../api/hooks";
+import { SetCompare } from "../components/candidates/SetCompare";
 import { CandidateCompare } from "../components/candidates/CandidateCompare";
 import { useToast } from "../components/chrome/Toast";
 import { EngineOffline, ErrorDialog, ResultSkeleton } from "../components/system/SystemStates";
@@ -32,6 +33,8 @@ export function Candidates() {
   if (!r) return null;
   const key = `${response.id}:${region}`;
   const back = id ? `/result/${id}?r=${region}` : "/";
+  const isSet = r.verdict === "equivalent_set" && (r.best?.member_font_ids.length ?? 0) > 1;
+  if (isSet) return <FontUrlContext.Provider value={api.fontUrl}><SetCompare result={r} backTo={back} /></FontUrlContext.Provider>;
   return (
     <FontUrlContext.Provider value={api.fontUrl}>
       <CandidateCompare
