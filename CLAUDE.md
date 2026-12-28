@@ -222,6 +222,8 @@ Stop at each gate. Write `docs/reports/Mx.md` (what was built, numbers, failures
 
 The UI phase starts only after M6 and after the owner provides UI documents.
 
+**UI phase (in progress, `ui/`):** visuals come from `docs/DESIGN.md`, per-screen KEEP/CHANGE/REMOVE from `docs/UI_AUDIT.md`, missing states from `docs/MISSING_SCREENS.md`, prototype in `docs/ui/typetrace-prototype.html`. **Rule "project → UI":** the `models.py` result served by the API is the contract; every value on screen comes from an API field (or is decorative on the landing page only). No engine logic in the UI and no browser-rendered evidence. Types are generated from the OpenAPI schema (`npm run gen:api` in `ui/`).
+
 ## How to work
 
 - Start each milestone with a short plan in `docs/plans/Mx.md`: steps, files and how you'll test it. Then build in small steps and run the fast test suite after each one.
