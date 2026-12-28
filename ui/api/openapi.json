@@ -1,0 +1,1978 @@
+{
+ "components": {
+  "schemas": {
+   "AnalyzeBody": {
+    "additionalProperties": false,
+    "description": "``POST /v1/analyze`` body (the image is referenced by ``upload_id``).",
+    "properties": {
+     "dpr": {
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dpr"
+     },
+     "hinting_prior": {
+      "default": "auto",
+      "enum": [
+       "auto",
+       "mac_win",
+       "linux"
+      ],
+      "title": "Hinting Prior",
+      "type": "string"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/RegionSpec"
+      },
+      "minItems": 1,
+      "title": "Regions",
+      "type": "array"
+     },
+     "upload_id": {
+      "title": "Upload Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "upload_id",
+     "regions"
+    ],
+    "title": "AnalyzeBody",
+    "type": "object"
+   },
+   "AnalyzeResponse": {
+    "additionalProperties": false,
+    "description": "``POST /v1/analyze``: one ``RegionResult`` per requested region (same order).",
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "regions": {
+      "items": {
+       "$ref": "#/components/schemas/RegionResult"
+      },
+      "title": "Regions",
+      "type": "array"
+     },
+     "upload_id": {
+      "title": "Upload Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "upload_id",
+     "regions"
+    ],
+    "title": "AnalyzeResponse",
+    "type": "object"
+   },
+   "BBox": {
+    "additionalProperties": false,
+    "description": "Axis-aligned box in image pixels, origin top-left; x1/y1 exclusive.",
+    "properties": {
+     "x0": {
+      "title": "X0",
+      "type": "integer"
+     },
+     "x1": {
+      "title": "X1",
+      "type": "integer"
+     },
+     "y0": {
+      "title": "Y0",
+      "type": "integer"
+     },
+     "y1": {
+      "title": "Y1",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "x0",
+     "y0",
+     "x1",
+     "y1"
+    ],
+    "title": "BBox",
+    "type": "object"
+   },
+   "Body_compare_v1_compare_post": {
+    "properties": {
+     "build": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "Build",
+      "type": "string"
+     },
+     "design": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "Design",
+      "type": "string"
+     },
+     "dpr_build": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dpr Build"
+     },
+     "dpr_design": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Dpr Design"
+     }
+    },
+    "required": [
+     "design",
+     "build"
+    ],
+    "title": "Body_compare_v1_compare_post",
+    "type": "object"
+   },
+   "Body_detect_v1_detect_post": {
+    "properties": {
+     "image": {
+      "contentMediaType": "application/octet-stream",
+      "format": "binary",
+      "title": "Image",
+      "type": "string"
+     }
+    },
+    "required": [
+     "image"
+    ],
+    "title": "Body_detect_v1_detect_post",
+    "type": "object"
+   },
+   "Candidate": {
+    "additionalProperties": false,
+    "description": "One font candidate with its best-fit parameters (``params``: size, weight, tracking, ...).",
+    "properties": {
+     "d_score": {
+      "description": "Objective D at the best \u03b8; lower is better.",
+      "title": "D Score",
+      "type": "number"
+     },
+     "family": {
+      "title": "Family",
+      "type": "string"
+     },
+     "font_id": {
+      "title": "Font Id",
+      "type": "string"
+     },
+     "in_equivalent_set": {
+      "default": false,
+      "description": "True for the best candidate and the designs tied with it.",
+      "title": "In Equivalent Set",
+      "type": "boolean"
+     },
+     "license": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "License"
+     },
+     "margin_to_next": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "D of the next candidate of a different design minus this D; None if last.",
+      "title": "Margin To Next"
+     },
+     "params": {
+      "$ref": "#/components/schemas/RenderParams"
+     },
+     "rank": {
+      "default": 0,
+      "description": "0 = best (final order, after retrieval fusion).",
+      "title": "Rank",
+      "type": "integer"
+     },
+     "style": {
+      "title": "Style",
+      "type": "string"
+     }
+    },
+    "required": [
+     "font_id",
+     "family",
+     "style",
+     "license",
+     "params",
+     "d_score",
+     "rank",
+     "margin_to_next",
+     "in_equivalent_set"
+    ],
+    "title": "Candidate",
+    "type": "object"
+   },
+   "ComparePair": {
+    "additionalProperties": false,
+    "description": "A design region paired with a build region (either may be missing when unpaired).",
+    "properties": {
+     "build": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RegionResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "build_text": {
+      "default": "",
+      "title": "Build Text",
+      "type": "string"
+     },
+     "design": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RegionResult"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "design_text": {
+      "default": "",
+      "title": "Design Text",
+      "type": "string"
+     },
+     "fixes": {
+      "items": {
+       "$ref": "#/components/schemas/Fix"
+      },
+      "title": "Fixes",
+      "type": "array"
+     },
+     "index": {
+      "title": "Index",
+      "type": "integer"
+     },
+     "status": {
+      "enum": [
+       "mismatch",
+       "match",
+       "content_diff",
+       "unpaired"
+      ],
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "index",
+     "status",
+     "design",
+     "build",
+     "design_text",
+     "build_text",
+     "fixes"
+    ],
+    "title": "ComparePair",
+    "type": "object"
+   },
+   "CompareResponse": {
+    "additionalProperties": false,
+    "description": "``POST /v1/compare``.",
+    "properties": {
+     "fixes": {
+      "items": {
+       "$ref": "#/components/schemas/Fix"
+      },
+      "title": "Fixes",
+      "type": "array"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "pairs": {
+      "items": {
+       "$ref": "#/components/schemas/ComparePair"
+      },
+      "title": "Pairs",
+      "type": "array"
+     },
+     "summary": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Summary",
+      "type": "object"
+     }
+    },
+    "required": [
+     "id",
+     "pairs",
+     "fixes",
+     "summary"
+    ],
+    "title": "CompareResponse",
+    "type": "object"
+   },
+   "CssResult": {
+    "additionalProperties": false,
+    "description": "CSS reproducing the best candidate (values for the stated DPR).",
+    "properties": {
+     "css": {
+      "title": "Css",
+      "type": "string"
+     },
+     "font_family": {
+      "title": "Font Family",
+      "type": "string"
+     },
+     "font_size_px": {
+      "title": "Font Size Px",
+      "type": "number"
+     },
+     "font_weight": {
+      "title": "Font Weight",
+      "type": "number"
+     },
+     "letter_spacing_em": {
+      "title": "Letter Spacing Em",
+      "type": "number"
+     },
+     "line_height_px": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line Height Px"
+     }
+    },
+    "required": [
+     "font_family",
+     "font_size_px",
+     "font_weight",
+     "letter_spacing_em",
+     "line_height_px",
+     "css"
+    ],
+    "title": "CssResult",
+    "type": "object"
+   },
+   "DetectResponse": {
+    "additionalProperties": false,
+    "description": "``POST /v1/detect``: what the engine can see in an uploaded screenshot.",
+    "properties": {
+     "height_px": {
+      "title": "Height Px",
+      "type": "integer"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/DetectedLine"
+      },
+      "title": "Lines",
+      "type": "array"
+     },
+     "min_text_px": {
+      "title": "Min Text Px",
+      "type": "number"
+     },
+     "upload_id": {
+      "title": "Upload Id",
+      "type": "string"
+     },
+     "width_px": {
+      "title": "Width Px",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "upload_id",
+     "width_px",
+     "height_px",
+     "lines",
+     "min_text_px"
+    ],
+    "title": "DetectResponse",
+    "type": "object"
+   },
+   "DetectedLine": {
+    "additionalProperties": false,
+    "description": "One text line found by detection (image pixels, origin top-left).",
+    "properties": {
+     "bbox_px": {
+      "$ref": "#/components/schemas/BBox"
+     },
+     "id": {
+      "title": "Id",
+      "type": "integer"
+     },
+     "ocr": {
+      "$ref": "#/components/schemas/OcrLine"
+     },
+     "script": {
+      "default": "latin",
+      "enum": [
+       "latin",
+       "other"
+      ],
+      "title": "Script",
+      "type": "string"
+     },
+     "too_small": {
+      "description": "Ink height below ``min_text_px`` (results are ranges).",
+      "title": "Too Small",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "bbox_px",
+     "ocr",
+     "too_small",
+     "script"
+    ],
+    "title": "DetectedLine",
+    "type": "object"
+   },
+   "ErrorBody": {
+    "additionalProperties": false,
+    "description": "Every API error: a stable ``code``, a message and an id to quote in bug reports.",
+    "properties": {
+     "code": {
+      "title": "Code",
+      "type": "string"
+     },
+     "error_id": {
+      "title": "Error Id",
+      "type": "string"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     }
+    },
+    "required": [
+     "error_id",
+     "code",
+     "message"
+    ],
+    "title": "ErrorBody",
+    "type": "object"
+   },
+   "Evidence": {
+    "additionalProperties": false,
+    "description": "Paths to evidence artefacts, glyph boxes and per-glyph error.\n\n``original_png`` / ``reconstruction_png`` are 1x device-pixel ink masks (RGBA, black ink,\nalpha = coverage) of the same crop with the reconstruction aligned onto the original.\n``glyph_boxes`` and the image pixels share one coordinate system (the evidence crop);\n``crop_origin_px`` is where that crop starts inside ``RegionResult.region`` (add it to a\ncrop coordinate to get a region coordinate, e.g. to place ``metrics`` guides).",
+    "properties": {
+     "crop_origin_px": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "integer"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Crop Origin Px"
+     },
+     "crop_size_px": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "integer"
+         },
+         {
+          "type": "integer"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "(width, height).",
+      "title": "Crop Size Px"
+     },
+     "glyph_boxes": {
+      "items": {
+       "$ref": "#/components/schemas/GlyphBox"
+      },
+      "title": "Glyph Boxes",
+      "type": "array"
+     },
+     "glyph_error_ok": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Per-glyph L1 at or below: ok.",
+      "title": "Glyph Error Ok"
+     },
+     "glyph_error_warn": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Above this: clearly off.",
+      "title": "Glyph Error Warn"
+     },
+     "heatmap_png": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Heatmap Png"
+     },
+     "original_png": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Original Png"
+     },
+     "overlay_png": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Overlay Png"
+     },
+     "per_glyph_error": {
+      "items": {
+       "$ref": "#/components/schemas/GlyphError"
+      },
+      "title": "Per Glyph Error",
+      "type": "array"
+     },
+     "reconstruction_png": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reconstruction Png"
+     },
+     "trace_jsonl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Trace Jsonl"
+     }
+    },
+    "required": [
+     "overlay_png",
+     "heatmap_png",
+     "original_png",
+     "reconstruction_png",
+     "trace_jsonl",
+     "per_glyph_error",
+     "glyph_boxes",
+     "crop_origin_px",
+     "crop_size_px",
+     "glyph_error_ok",
+     "glyph_error_warn"
+    ],
+    "title": "Evidence",
+    "type": "object"
+   },
+   "Fix": {
+    "additionalProperties": false,
+    "description": "One property to change in the build so it matches the design (ranked by ``impact``).",
+    "properties": {
+     "build": {
+      "title": "Build",
+      "type": "string"
+     },
+     "css": {
+      "title": "Css",
+      "type": "string"
+     },
+     "design": {
+      "title": "Design",
+      "type": "string"
+     },
+     "impact": {
+      "description": "Normalised size of the difference (0-1).",
+      "minimum": 0.0,
+      "title": "Impact",
+      "type": "number"
+     },
+     "prop": {
+      "enum": [
+       "font-family",
+       "font-weight",
+       "font-size",
+       "letter-spacing"
+      ],
+      "title": "Prop",
+      "type": "string"
+     },
+     "region_index": {
+      "title": "Region Index",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "region_index",
+     "prop",
+     "design",
+     "build",
+     "impact",
+     "css"
+    ],
+    "title": "Fix",
+    "type": "object"
+   },
+   "GlyphBox": {
+    "additionalProperties": false,
+    "description": "Rendered glyph placement in the output coverage map (pixels).",
+    "properties": {
+     "char": {
+      "title": "Char",
+      "type": "string"
+     },
+     "cluster": {
+      "title": "Cluster",
+      "type": "integer"
+     },
+     "x0": {
+      "title": "X0",
+      "type": "number"
+     },
+     "x1": {
+      "title": "X1",
+      "type": "number"
+     },
+     "y0": {
+      "title": "Y0",
+      "type": "number"
+     },
+     "y1": {
+      "title": "Y1",
+      "type": "number"
+     }
+    },
+    "required": [
+     "char",
+     "cluster",
+     "x0",
+     "y0",
+     "x1",
+     "y1"
+    ],
+    "title": "GlyphBox",
+    "type": "object"
+   },
+   "GlyphError": {
+    "additionalProperties": false,
+    "description": "Per-glyph residual.",
+    "properties": {
+     "char": {
+      "title": "Char",
+      "type": "string"
+     },
+     "cluster": {
+      "title": "Cluster",
+      "type": "integer"
+     },
+     "l1": {
+      "title": "L1",
+      "type": "number"
+     }
+    },
+    "required": [
+     "char",
+     "cluster",
+     "l1"
+    ],
+    "title": "GlyphError",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "LineMetrics": {
+    "additionalProperties": false,
+    "description": "Line metrics in image pixels (device px, origin top-left, rows grow downward).\n\n``x_height_px`` is ``None`` with ``x_height_status=\"unmeasurable\"`` when the text has no\nlowercase x-height letters (or they could not be located); ``size_reference`` then falls\nback to the cap height. Heights are measured upward from ``baseline_px``.",
+    "properties": {
+     "ascender_px": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ascender Px"
+     },
+     "baseline_px": {
+      "title": "Baseline Px",
+      "type": "number"
+     },
+     "cap_height_px": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cap Height Px"
+     },
+     "descender_px": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Descender Px"
+     },
+     "ink_width_px": {
+      "title": "Ink Width Px",
+      "type": "number"
+     },
+     "ink_x0_px": {
+      "title": "Ink X0 Px",
+      "type": "number"
+     },
+     "ink_x1_px": {
+      "title": "Ink X1 Px",
+      "type": "number"
+     },
+     "ink_y0_px": {
+      "title": "Ink Y0 Px",
+      "type": "number"
+     },
+     "ink_y1_px": {
+      "title": "Ink Y1 Px",
+      "type": "number"
+     },
+     "size_reference": {
+      "enum": [
+       "x_height",
+       "cap_height",
+       "none"
+      ],
+      "title": "Size Reference",
+      "type": "string"
+     },
+     "stroke_width_px": {
+      "title": "Stroke Width Px",
+      "type": "number"
+     },
+     "x_height_note": {
+      "default": "",
+      "title": "X Height Note",
+      "type": "string"
+     },
+     "x_height_px": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "X Height Px"
+     },
+     "x_height_status": {
+      "enum": [
+       "measured",
+       "unmeasurable"
+      ],
+      "title": "X Height Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "baseline_px",
+     "x_height_px",
+     "x_height_status",
+     "x_height_note",
+     "cap_height_px",
+     "ascender_px",
+     "descender_px",
+     "stroke_width_px",
+     "ink_width_px",
+     "ink_x0_px",
+     "ink_x1_px",
+     "ink_y0_px",
+     "ink_y1_px",
+     "size_reference"
+    ],
+    "title": "LineMetrics",
+    "type": "object"
+   },
+   "OcrChar": {
+    "additionalProperties": false,
+    "description": "One recognised character with confidence in [0, 1] and its box (line-crop pixels).",
+    "properties": {
+     "alternatives": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Alternatives",
+      "type": "array"
+     },
+     "char": {
+      "title": "Char",
+      "type": "string"
+     },
+     "conf": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Conf",
+      "type": "number"
+     },
+     "x0": {
+      "default": 0.0,
+      "title": "X0",
+      "type": "number"
+     },
+     "x1": {
+      "default": 0.0,
+      "title": "X1",
+      "type": "number"
+     },
+     "y0": {
+      "default": 0.0,
+      "title": "Y0",
+      "type": "number"
+     },
+     "y1": {
+      "default": 0.0,
+      "title": "Y1",
+      "type": "number"
+     }
+    },
+    "required": [
+     "char",
+     "conf",
+     "x0",
+     "y0",
+     "x1",
+     "y1",
+     "alternatives"
+    ],
+    "title": "OcrChar",
+    "type": "object"
+   },
+   "OcrLine": {
+    "additionalProperties": false,
+    "description": "A recognised (or user-supplied) text line.\n\n``hypotheses`` holds up to 3 ``(text, score)`` for strings of <= 3 characters (best\nfirst); otherwise just the best. ``source`` is ``user`` when the text overrode OCR.",
+    "properties": {
+     "bbox_px": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/BBox"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "chars": {
+      "items": {
+       "$ref": "#/components/schemas/OcrChar"
+      },
+      "title": "Chars",
+      "type": "array"
+     },
+     "conf": {
+      "maximum": 1.0,
+      "minimum": 0.0,
+      "title": "Conf",
+      "type": "number"
+     },
+     "hypotheses": {
+      "items": {
+       "maxItems": 2,
+       "minItems": 2,
+       "prefixItems": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "number"
+        }
+       ],
+       "type": "array"
+      },
+      "title": "Hypotheses",
+      "type": "array"
+     },
+     "source": {
+      "default": "ocr",
+      "enum": [
+       "ocr",
+       "user"
+      ],
+      "title": "Source",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "text",
+     "conf",
+     "chars",
+     "bbox_px",
+     "hypotheses",
+     "source"
+    ],
+    "title": "OcrLine",
+    "type": "object"
+   },
+   "RegionResult": {
+    "additionalProperties": false,
+    "description": "Result for one text region.",
+    "properties": {
+     "assumed_dpr": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "number"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Assumed Dpr"
+     },
+     "best": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Candidate"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/Candidate"
+      },
+      "title": "Candidates",
+      "type": "array"
+     },
+     "css": {
+      "items": {
+       "$ref": "#/components/schemas/CssResult"
+      },
+      "title": "Css",
+      "type": "array"
+     },
+     "disambiguating_chars": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Disambiguating Chars",
+      "type": "array"
+     },
+     "dpr": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "DPR used for CSS (given or first assumed).",
+      "title": "Dpr"
+     },
+     "evidence": {
+      "$ref": "#/components/schemas/Evidence"
+     },
+     "index_families": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Families in the font index.",
+      "title": "Index Families"
+     },
+     "metrics": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LineMetrics"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Line metrics in region coordinates (device px)."
+     },
+     "ocr": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OcrLine"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Per-character OCR confidence."
+     },
+     "region": {
+      "$ref": "#/components/schemas/BBox"
+     },
+     "rendering_profile": {
+      "default": "unhinted_linear_advances",
+      "description": "'unhinted_linear_advances' or 'hinted_integer_advances' (the latter caps the verdict at approximate).",
+      "title": "Rendering Profile",
+      "type": "string"
+     },
+     "size_css_range": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Resolution interval of font-size in CSS px (+-0.5 device px of ink height).",
+      "title": "Size Css Range"
+     },
+     "size_px": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Fitted font size in device px.",
+      "title": "Size Px"
+     },
+     "text": {
+      "default": "",
+      "description": "The text that was fitted (OCR or user-supplied).",
+      "title": "Text",
+      "type": "string"
+     },
+     "timing_ms": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "title": "Timing Ms",
+      "type": "object"
+     },
+     "tracking_em_range": {
+      "anyOf": [
+       {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+         {
+          "type": "number"
+         },
+         {
+          "type": "number"
+         }
+        ],
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Resolution interval of letter-spacing in em (+-0.5 device px of line width).",
+      "title": "Tracking Em Range"
+     },
+     "verdict": {
+      "enum": [
+       "match",
+       "equivalent_set",
+       "approximate",
+       "unknown"
+      ],
+      "title": "Verdict",
+      "type": "string"
+     },
+     "warning_items": {
+      "description": "Structured form of ``warnings`` (same order).",
+      "items": {
+       "$ref": "#/components/schemas/WarningItem"
+      },
+      "title": "Warning Items",
+      "type": "array"
+     },
+     "warnings": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+     }
+    },
+    "required": [
+     "region",
+     "verdict",
+     "assumed_dpr",
+     "best",
+     "candidates",
+     "disambiguating_chars",
+     "css",
+     "evidence",
+     "timing_ms",
+     "size_css_range",
+     "tracking_em_range",
+     "rendering_profile",
+     "warnings",
+     "warning_items",
+     "text",
+     "ocr",
+     "metrics",
+     "size_px",
+     "dpr",
+     "index_families"
+    ],
+    "title": "RegionResult",
+    "type": "object"
+   },
+   "RegionSpec": {
+    "additionalProperties": false,
+    "description": "A region to analyse: a box (image px) and optional known text.",
+    "properties": {
+     "bbox_px": {
+      "$ref": "#/components/schemas/BBox"
+     },
+     "text": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Text"
+     }
+    },
+    "required": [
+     "bbox_px"
+    ],
+    "title": "RegionSpec",
+    "type": "object"
+   },
+   "RenderParams": {
+    "additionalProperties": false,
+    "description": "\u03b8 in ``R(font, text, \u03b8)``.",
+    "properties": {
+     "advance_mode": {
+      "default": "linear",
+      "description": "linear: unrounded advances; integer: advances rounded to whole CSS px (hinted Linux layout, low-confidence profile).",
+      "enum": [
+       "linear",
+       "integer"
+      ],
+      "title": "Advance Mode",
+      "type": "string"
+     },
+     "axes": {
+      "additionalProperties": {
+       "type": "number"
+      },
+      "description": "Explicit variable-axis overrides (e.g. opsz); beats weight/auto values.",
+      "title": "Axes",
+      "type": "object"
+     },
+     "dpr": {
+      "default": 1.0,
+      "description": "Device pixel ratio; opsz = size_px / dpr, integer-advance unit.",
+      "exclusiveMinimum": 0.0,
+      "title": "Dpr",
+      "type": "number"
+     },
+     "hinting": {
+      "default": "none",
+      "enum": [
+       "none",
+       "light"
+      ],
+      "title": "Hinting",
+      "type": "string"
+     },
+     "offset_x_px": {
+      "default": 0.0,
+      "title": "Offset X Px",
+      "type": "number"
+     },
+     "offset_y_px": {
+      "default": 0.0,
+      "title": "Offset Y Px",
+      "type": "number"
+     },
+     "size_px": {
+      "exclusiveMinimum": 0.0,
+      "title": "Size Px",
+      "type": "number"
+     },
+     "tracking_px": {
+      "default": 0.0,
+      "title": "Tracking Px",
+      "type": "number"
+     },
+     "weight": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Variable-axis wght value or static instance weight.",
+      "title": "Weight"
+     }
+    },
+    "required": [
+     "size_px",
+     "weight",
+     "tracking_px",
+     "offset_x_px",
+     "offset_y_px",
+     "hinting",
+     "dpr",
+     "advance_mode",
+     "axes"
+    ],
+    "title": "RenderParams",
+    "type": "object"
+   },
+   "TraceEvent": {
+    "additionalProperties": false,
+    "description": "One server-sent event of ``GET /v1/analyze/{id}/trace``.\n\n``stage``: a pipeline stage finished (``stage``, ``ms``); ``candidate``: the best D seen so\nfar for a font (``font_id``, ``d``, ``step`` = evaluation counter); ``region``: region\n``index`` finished; ``done`` / ``error`` end the stream.",
+    "properties": {
+     "d": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "D"
+     },
+     "error_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Error Id"
+     },
+     "font_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Font Id"
+     },
+     "message": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Message"
+     },
+     "ms": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Ms"
+     },
+     "region": {
+      "default": 0,
+      "title": "Region",
+      "type": "integer"
+     },
+     "stage": {
+      "anyOf": [
+       {
+        "enum": [
+         "preprocess",
+         "ocr",
+         "metrics",
+         "retrieval",
+         "screen",
+         "variants",
+         "refine",
+         "full_line",
+         "verdict_css"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stage"
+     },
+     "step": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Step"
+     },
+     "type": {
+      "enum": [
+       "stage",
+       "candidate",
+       "region",
+       "done",
+       "error"
+      ],
+      "title": "Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "type",
+     "region",
+     "stage",
+     "ms",
+     "font_id",
+     "d",
+     "step",
+     "message",
+     "error_id"
+    ],
+    "title": "TraceEvent",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "ctx": {
+      "title": "Context",
+      "type": "object"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "WarningItem": {
+    "additionalProperties": false,
+    "description": "A structured warning: a stable ``code`` the UI keys its copy on, plus the engine's text.",
+    "properties": {
+     "code": {
+      "enum": [
+       "dpr_assumed",
+       "hinted_input",
+       "size_unresolvable",
+       "tracking_unresolvable",
+       "low_ocr_confidence",
+       "degraded_image",
+       "thin_weight",
+       "seed_disagreement",
+       "ocr_failed",
+       "verdict_note"
+      ],
+      "title": "Code",
+      "type": "string"
+     },
+     "severity": {
+      "default": "warn",
+      "enum": [
+       "info",
+       "warn"
+      ],
+      "title": "Severity",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "severity",
+     "text"
+    ],
+    "title": "WarningItem",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "TypeTrace",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/v1/analyze": {
+   "post": {
+    "operationId": "analyze_v1_analyze_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "wait",
+      "required": false,
+      "schema": {
+       "default": true,
+       "title": "Wait",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnalyzeBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyzeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Internal Server Error"
+     }
+    },
+    "summary": "Analyze"
+   }
+  },
+  "/v1/analyze/{run_id}": {
+   "get": {
+    "operationId": "analysis_v1_analyze__run_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AnalyzeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Internal Server Error"
+     }
+    },
+    "summary": "Analysis"
+   }
+  },
+  "/v1/analyze/{run_id}/trace": {
+   "get": {
+    "operationId": "trace_v1_analyze__run_id__trace_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/TraceEvent"
+        }
+       }
+      },
+      "description": "text/event-stream of TraceEvent"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Trace"
+   }
+  },
+  "/v1/compare": {
+   "post": {
+    "operationId": "compare_v1_compare_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_compare_v1_compare_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CompareResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Internal Server Error"
+     }
+    },
+    "summary": "Compare"
+   }
+  },
+  "/v1/detect": {
+   "post": {
+    "operationId": "detect_v1_detect_post",
+    "requestBody": {
+     "content": {
+      "multipart/form-data": {
+       "schema": {
+        "$ref": "#/components/schemas/Body_detect_v1_detect_post"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DetectResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "400": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Bad Request"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Unprocessable Entity"
+     },
+     "500": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ErrorBody"
+        }
+       }
+      },
+      "description": "Internal Server Error"
+     }
+    },
+    "summary": "Detect"
+   }
+  },
+  "/v1/evidence/{run_id}/{region}/{name}": {
+   "get": {
+    "operationId": "evidence_v1_evidence__run_id___region___name__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "run_id",
+      "required": true,
+      "schema": {
+       "title": "Run Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "region",
+      "required": true,
+      "schema": {
+       "title": "Region",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Evidence"
+   }
+  },
+  "/v1/fonts/{font_id}/file": {
+   "get": {
+    "operationId": "font_file_v1_fonts__font_id__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "font_id",
+      "required": true,
+      "schema": {
+       "title": "Font Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Font File"
+   }
+  },
+  "/v1/health": {
+   "get": {
+    "operationId": "health_v1_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Health V1 Health Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health"
+   }
+  }
+ }
+}

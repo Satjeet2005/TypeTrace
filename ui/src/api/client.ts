@@ -1,0 +1,55 @@
+import type { AnalyzeBody, AnalyzeResponse, DetectResponse, ErrorBody } from "./types";
+
+/** An API failure. ``errorId`` is the server's id to quote in bug reports. */
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    public code: string,
+    message: string,
+    public errorId: string | null,
+  ) {
+    super(message);
+  }
+  /** The engine is not reachable at all (server not running). */
+  get offline(): boolean {
+    return this.status === 0;
+  }
+}
+
+async function parse<T>(res: Response): Promise<T> {
+  if (res.ok) return (await res.json()) as T;
+  let body: Partial<ErrorBody> = {};
+  try {
+    body = (await res.json()) as ErrorBody;
+  } catch {
+    /* not JSON */
+  }
+  throw new ApiError(res.status, body.code ?? "http_error", body.message ?? res.statusText, body.error_id ?? null);
+}
+
+async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(url, init);
+  } catch {
+    throw new ApiError(0, "offline", "TypeTrace engine isn't running.", null);
+  }
+  return parse<T>(res);
+}
+
+export const api = {
+  health: () => request<{ status: string; version: string; index_families: number }>("/v1/health"),
+  detect: (file: Blob, name = "screenshot") => {
+    const form = new FormData();
+    form.append("image", file, name);
+    return request<DetectResponse>("/v1/detect", { method: "POST", body: form });
+  },
+  analyze: (body: AnalyzeBody) =>
+    request<AnalyzeResponse>("/v1/analyze", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    }),
+  analysis: (id: string) => request<AnalyzeResponse>(`/v1/analyze/${id}`),
+  fontUrl: (fontId: string) => `/v1/fonts/${encodeURIComponent(fontId)}/file`,
+};

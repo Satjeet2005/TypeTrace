@@ -1,0 +1,596 @@
+{
+ "region": {
+  "x0": 71,
+  "y0": 109,
+  "x1": 462,
+  "y1": 199
+ },
+ "verdict": "approximate",
+ "assumed_dpr": null,
+ "best": {
+  "font_id": "DMSans[opsz,wght].ttf",
+  "family": "DM Sans",
+  "style": "9pt Regular",
+  "license": "OFL-1.1",
+  "params": {
+   "size_px": 84.19898650301931,
+   "weight": 701.0489908762974,
+   "tracking_px": -1.7430647780498945,
+   "offset_x_px": -0.2260894775390625,
+   "offset_y_px": -0.9375762939453125,
+   "hinting": "none",
+   "dpr": 3.0,
+   "advance_mode": "linear",
+   "axes": {}
+  },
+  "d_score": 0.37502,
+  "rank": 0,
+  "margin_to_next": 0.5518,
+  "in_equivalent_set": false
+ },
+ "candidates": [
+  {
+   "font_id": "DMSans[opsz,wght].ttf",
+   "family": "DM Sans",
+   "style": "9pt Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 84.19898650301931,
+    "weight": 701.0489908762974,
+    "tracking_px": -1.7430647780498945,
+    "offset_x_px": -0.2260894775390625,
+    "offset_y_px": -0.9375762939453125,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.37502,
+   "rank": 0,
+   "margin_to_next": 0.5518,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "Roboto[wdth,wght].ttf",
+   "family": "Roboto",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 81.93652925653511,
+    "weight": 722.958494840106,
+    "tracking_px": 1.4626578541561233,
+    "offset_x_px": 1.3020172119140625,
+    "offset_y_px": -0.3132896423339844,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.92681,
+   "rank": 1,
+   "margin_to_next": 0.07786,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "Inter[opsz,wght].ttf",
+   "family": "Inter",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 80.99837595277617,
+    "weight": 800.0,
+    "tracking_px": -1.7766313822088318,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.00467,
+   "rank": 2,
+   "margin_to_next": 0.41529,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "Poppins-BoldItalic.ttf",
+   "family": "Poppins",
+   "style": "Bold Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 78.95084619844717,
+    "weight": null,
+    "tracking_px": -3.2011768333759902,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.41997,
+   "rank": 3,
+   "margin_to_next": -0.38387,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "PlusJakartaSans[wght].ttf",
+   "family": "Plus Jakarta Sans",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 79.84064766879798,
+    "weight": 800.0,
+    "tracking_px": -0.6370698148719671,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.03609,
+   "rank": 4,
+   "margin_to_next": null,
+   "in_equivalent_set": false
+  }
+ ],
+ "disambiguating_chars": [
+  "1",
+  "%",
+  "@",
+  "W",
+  "0"
+ ],
+ "css": [
+  {
+   "font_family": "DM Sans",
+   "font_size_px": 28.07,
+   "font_weight": 701.0,
+   "letter_spacing_em": -0.021,
+   "line_height_px": null,
+   "css": "font-family: \"DM Sans\";\nfont-size: 28.07px;\nfont-weight: 701;\nletter-spacing: -0.021em;"
+  }
+ ],
+ "evidence": {
+  "overlay_png": "overlay.png",
+  "heatmap_png": "heatmap.png",
+  "original_png": "original.png",
+  "reconstruction_png": "reconstruction.png",
+  "trace_jsonl": null,
+  "per_glyph_error": [
+   {
+    "char": "M",
+    "cluster": 0,
+    "l1": 0.022495918459795036
+   },
+   {
+    "char": "e",
+    "cluster": 1,
+    "l1": 0.016901018107174145
+   },
+   {
+    "char": "s",
+    "cluster": 2,
+    "l1": 0.04349656071245072
+   },
+   {
+    "char": "s",
+    "cluster": 3,
+    "l1": 0.07820251535745844
+   },
+   {
+    "char": "a",
+    "cluster": 4,
+    "l1": 0.08294532426943341
+   },
+   {
+    "char": "g",
+    "cluster": 5,
+    "l1": 0.12182177279247632
+   },
+   {
+    "char": "e",
+    "cluster": 6,
+    "l1": 0.15993414617506682
+   },
+   {
+    "char": "s",
+    "cluster": 7,
+    "l1": 0.2041153420921942
+   }
+  ],
+  "glyph_boxes": [
+   {
+    "char": "M",
+    "cluster": 0,
+    "x0": 5.0,
+    "y0": 6.0,
+    "x1": 70.0,
+    "y1": 65.0
+   },
+   {
+    "char": "e",
+    "cluster": 1,
+    "x0": 76.0,
+    "y0": 22.0,
+    "x1": 120.0,
+    "y1": 67.0
+   },
+   {
+    "char": "s",
+    "cluster": 2,
+    "x0": 123.0,
+    "y0": 22.0,
+    "x1": 162.0,
+    "y1": 67.0
+   },
+   {
+    "char": "s",
+    "cluster": 3,
+    "x0": 165.0,
+    "y0": 22.0,
+    "x1": 203.0,
+    "y1": 67.0
+   },
+   {
+    "char": "a",
+    "cluster": 4,
+    "x0": 208.0,
+    "y0": 22.0,
+    "x1": 249.0,
+    "y1": 67.0
+   },
+   {
+    "char": "g",
+    "cluster": 5,
+    "x0": 254.0,
+    "y0": 22.0,
+    "x1": 297.0,
+    "y1": 85.0
+   },
+   {
+    "char": "e",
+    "cluster": 6,
+    "x0": 300.0,
+    "y0": 22.0,
+    "x1": 344.0,
+    "y1": 67.0
+   },
+   {
+    "char": "s",
+    "cluster": 7,
+    "x0": 347.0,
+    "y0": 22.0,
+    "x1": 386.0,
+    "y1": 67.0
+   }
+  ],
+  "crop_origin_px": [
+   0,
+   1
+  ],
+  "crop_size_px": [
+   391,
+   89
+  ],
+  "glyph_error_ok": 0.15,
+  "glyph_error_warn": 0.35
+ },
+ "timing_ms": {
+  "preprocess": 31.6,
+  "ocr": 134.5,
+  "metrics": 7.7,
+  "retrieval": 70.2,
+  "screen": 3851.0,
+  "refine": 3753.5,
+  "verdict_css": 74.2,
+  "total": 7966.2
+ },
+ "size_css_range": [
+  27.884,
+  28.249
+ ],
+ "tracking_em_range": [
+  -0.0216,
+  -0.0199
+ ],
+ "rendering_profile": "unhinted_linear_advances",
+ "warnings": [
+  "best D 0.375 above match threshold 0.15"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "best D 0.375 above match threshold 0.15"
+  }
+ ],
+ "text": "Messages",
+ "ocr": {
+  "text": "Messages",
+  "conf": 0.9953567400000001,
+  "chars": [
+   {
+    "char": "M",
+    "conf": 0.99487144,
+    "x0": 6.416666666666667,
+    "y0": 8.020833333333334,
+    "x1": 68.97916666666667,
+    "y1": 67.375,
+    "alternatives": [
+     [
+      "M",
+      0.92118279
+     ],
+     [
+      "A",
+      0.0
+     ],
+     [
+      "N",
+      0.0
+     ],
+     [
+      "P",
+      0.0
+     ],
+     [
+      "I",
+      0.0
+     ],
+     [
+      "d",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "e",
+    "conf": 0.99548439,
+    "x0": 77.0,
+    "y0": 22.458333333333332,
+    "x1": 118.70833333333334,
+    "y1": 67.375,
+    "alternatives": [
+     [
+      "e",
+      0.94194595
+     ],
+     [
+      "a",
+      0.0
+     ],
+     [
+      ".",
+      0.0
+     ],
+     [
+      "o",
+      0.0
+     ],
+     [
+      "-",
+      0.0
+     ],
+     [
+      "E",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "s",
+    "conf": 0.99574005,
+    "x0": 123.52083333333334,
+    "y0": 22.458333333333332,
+    "x1": 160.41666666666666,
+    "y1": 65.77083333333333,
+    "alternatives": [
+     [
+      "s",
+      0.94257713
+     ],
+     [
+      "e",
+      0.0
+     ],
+     [
+      "c",
+      0.0
+     ],
+     [
+      "n",
+      0.0
+     ],
+     [
+      "S",
+      0.0
+     ],
+     [
+      ":",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "s",
+    "conf": 0.99574348,
+    "x0": 165.22916666666666,
+    "y0": 22.458333333333332,
+    "x1": 202.125,
+    "y1": 65.77083333333333,
+    "alternatives": [
+     [
+      "s",
+      0.94254074
+     ],
+     [
+      "e",
+      0.0
+     ],
+     [
+      "S",
+      0.0
+     ],
+     [
+      "g",
+      0.0
+     ],
+     [
+      "c",
+      0.0
+     ],
+     [
+      "a",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "a",
+    "conf": 0.99572899,
+    "x0": 208.54166666666669,
+    "y0": 22.458333333333332,
+    "x1": 248.64583333333334,
+    "y1": 65.77083333333333,
+    "alternatives": [
+     [
+      "a",
+      0.94249977
+     ],
+     [
+      "e",
+      0.0
+     ],
+     [
+      "g",
+      0.0
+     ],
+     [
+      "o",
+      0.0
+     ],
+     [
+      "4",
+      0.0
+     ],
+     [
+      "d",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "g",
+    "conf": 0.99514191,
+    "x0": 255.0625,
+    "y0": 20.854166666666668,
+    "x1": 296.7708333333333,
+    "y1": 83.41666666666667,
+    "alternatives": [
+     [
+      "g",
+      0.9411683700000001
+     ],
+     [
+      "s",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "e",
+    "conf": 0.99563995,
+    "x0": 301.5833333333333,
+    "y0": 20.854166666666668,
+    "x1": 343.2916666666667,
+    "y1": 64.16666666666667,
+    "alternatives": [
+     [
+      "e",
+      0.94226151
+     ],
+     [
+      ".",
+      0.0
+     ],
+     [
+      "a",
+      0.0
+     ],
+     [
+      "é",
+      0.0
+     ],
+     [
+      "-",
+      0.0
+     ],
+     [
+      "c",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "s",
+    "conf": 0.99450371,
+    "x0": 348.1041666666667,
+    "y0": 20.854166666666668,
+    "x1": 385.0,
+    "y1": 64.16666666666667,
+    "alternatives": [
+     [
+      "s",
+      0.92023453
+     ],
+     [
+      "S",
+      0.0
+     ],
+     [
+      "e",
+      0.0
+     ],
+     [
+      "g",
+      0.0
+     ]
+    ]
+   }
+  ],
+  "bbox_px": {
+   "x0": 6,
+   "y0": 8,
+   "x1": 385,
+   "y1": 83
+  },
+  "hypotheses": [
+   [
+    "Messages",
+    0.9953567400000001
+   ]
+  ],
+  "source": "ocr"
+ },
+ "metrics": {
+  "baseline_px": 65.84748499393463,
+  "x_height_px": null,
+  "x_height_status": "unmeasurable",
+  "x_height_note": "only overshooting (round) x-height letters",
+  "cap_height_px": null,
+  "ascender_px": null,
+  "descender_px": null,
+  "stroke_width_px": 8.724560737609863,
+  "ink_width_px": 379.48009641468525,
+  "ink_x0_px": 5.727349042892456,
+  "ink_x1_px": 385.2074454575777,
+  "ink_y0_px": 7.3342337012290955,
+  "ink_y1_px": 83.31192603707314,
+  "size_reference": "none"
+ },
+ "size_px": 84.199,
+ "dpr": 3.0,
+ "index_families": 298
+}

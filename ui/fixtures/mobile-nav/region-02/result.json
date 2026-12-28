@@ -1,0 +1,425 @@
+{
+ "region": {
+  "x0": 364,
+  "y0": 272,
+  "x1": 457,
+  "y1": 312
+ },
+ "verdict": "approximate",
+ "assumed_dpr": null,
+ "best": {
+  "font_id": "DMSans[opsz,wght].ttf",
+  "family": "DM Sans",
+  "style": "9pt Regular",
+  "license": "OFL-1.1",
+  "params": {
+   "size_px": 39.21192293905408,
+   "weight": 506.0140032295041,
+   "tracking_px": -0.2423890326637451,
+   "offset_x_px": 0.31463623046875,
+   "offset_y_px": 0.13050079345703125,
+   "hinting": "none",
+   "dpr": 3.0,
+   "advance_mode": "linear",
+   "axes": {}
+  },
+  "d_score": 0.16836,
+  "rank": 0,
+  "margin_to_next": 0.20038,
+  "in_equivalent_set": false
+ },
+ "candidates": [
+  {
+   "font_id": "DMSans[opsz,wght].ttf",
+   "family": "DM Sans",
+   "style": "9pt Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 39.21192293905408,
+    "weight": 506.0140032295041,
+    "tracking_px": -0.2423890326637451,
+    "offset_x_px": 0.31463623046875,
+    "offset_y_px": 0.13050079345703125,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.16836,
+   "rank": 0,
+   "margin_to_next": 0.20038,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "Inter[opsz,wght].ttf",
+   "family": "Inter",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 37.234914642477406,
+    "weight": 570.3351526907176,
+    "tracking_px": 0.705081452326781,
+    "offset_x_px": -0.4919776916503906,
+    "offset_y_px": 0.5408420562744141,
+    "hinting": "light",
+    "dpr": 3.0,
+    "advance_mode": "integer",
+    "axes": {}
+   },
+   "d_score": 0.36873,
+   "rank": 1,
+   "margin_to_next": -0.07516,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "Manrope[wght].ttf",
+   "family": "Manrope",
+   "style": "ExtraLight",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 36.75149231217588,
+    "weight": 579.0717315374189,
+    "tracking_px": 0.7217413781459942,
+    "offset_x_px": -0.9827041625976562,
+    "offset_y_px": 0.179901123046875,
+    "hinting": "light",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.29357,
+   "rank": 2,
+   "margin_to_next": 0.11684,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "IBMPlexSans[wdth,wght].ttf",
+   "family": "IBM Plex Sans",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 39.44727144372343,
+    "weight": 500.0,
+    "tracking_px": 0.5764599806660318,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.41041,
+   "rank": 3,
+   "margin_to_next": 0.04751,
+   "in_equivalent_set": false
+  },
+  {
+   "font_id": "Roboto[wdth,wght].ttf",
+   "family": "Roboto",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 39.07134207184677,
+    "weight": 500.0,
+    "tracking_px": 1.4758292623061897,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.45791,
+   "rank": 4,
+   "margin_to_next": null,
+   "in_equivalent_set": false
+  }
+ ],
+ "disambiguating_chars": [
+  "%",
+  "1",
+  "Y",
+  "g",
+  "@"
+ ],
+ "css": [
+  {
+   "font_family": "DM Sans",
+   "font_size_px": 13.07,
+   "font_weight": 506.0,
+   "letter_spacing_em": -0.006,
+   "line_height_px": null,
+   "css": "font-family: \"DM Sans\";\nfont-size: 13.07px;\nfont-weight: 506;\nletter-spacing: -0.006em;"
+  }
+ ],
+ "evidence": {
+  "overlay_png": "overlay.png",
+  "heatmap_png": "heatmap.png",
+  "original_png": "original.png",
+  "reconstruction_png": "reconstruction.png",
+  "trace_jsonl": null,
+  "per_glyph_error": [
+   {
+    "char": "S",
+    "cluster": 0,
+    "l1": 0.07064676007014903
+   },
+   {
+    "char": "e",
+    "cluster": 1,
+    "l1": 0.03882032368128286
+   },
+   {
+    "char": "n",
+    "cluster": 2,
+    "l1": 0.051677945501989564
+   },
+   {
+    "char": "t",
+    "cluster": 3,
+    "l1": 0.11696510312213775
+   }
+  ],
+  "glyph_boxes": [
+   {
+    "char": "S",
+    "cluster": 0,
+    "x0": 6.0,
+    "y0": 6.0,
+    "x1": 26.0,
+    "y1": 35.0
+   },
+   {
+    "char": "e",
+    "cluster": 1,
+    "x0": 29.0,
+    "y0": 13.0,
+    "x1": 49.0,
+    "y1": 35.0
+   },
+   {
+    "char": "n",
+    "cluster": 2,
+    "x0": 52.0,
+    "y0": 13.0,
+    "x1": 71.0,
+    "y1": 35.0
+   },
+   {
+    "char": "t",
+    "cluster": 3,
+    "x0": 73.0,
+    "y0": 9.0,
+    "x1": 87.0,
+    "y1": 35.0
+   }
+  ],
+  "crop_origin_px": [
+   0,
+   0
+  ],
+  "crop_size_px": [
+   93,
+   40
+  ],
+  "glyph_error_ok": 0.15,
+  "glyph_error_warn": 0.35
+ },
+ "timing_ms": {
+  "preprocess": 15.9,
+  "ocr": 147.2,
+  "metrics": 2.8,
+  "retrieval": 54.8,
+  "screen": 1404.0,
+  "variants": 232.0,
+  "refine": 1068.5,
+  "verdict_css": 36.6,
+  "total": 2979.5
+ },
+ "size_css_range": [
+  12.845,
+  13.296
+ ],
+ "tracking_em_range": [
+  -0.0104,
+  -0.0019
+ ],
+ "rendering_profile": "unhinted_linear_advances",
+ "warnings": [
+  "best D 0.168 above match threshold 0.15"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "best D 0.168 above match threshold 0.15"
+  }
+ ],
+ "text": "Sent",
+ "ocr": {
+  "text": "Sent",
+  "conf": 0.9948094925,
+  "chars": [
+   {
+    "char": "S",
+    "conf": 0.9950720200000001,
+    "x0": 6.041666666666667,
+    "y0": 6.645833333333333,
+    "x1": 25.375,
+    "y1": 35.041666666666664,
+    "alternatives": [
+     [
+      "S",
+      0.92166016
+     ],
+     [
+      "s",
+      0.0
+     ],
+     [
+      "G",
+      0.0
+     ],
+     [
+      "$",
+      0.0
+     ],
+     [
+      "C",
+      0.0
+     ],
+     [
+      "5",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "e",
+    "conf": 0.9957354700000001,
+    "x0": 29.0,
+    "y0": 13.895833333333334,
+    "x1": 48.333333333333336,
+    "y1": 34.4375,
+    "alternatives": [
+     [
+      "e",
+      0.94255905
+     ],
+     [
+      "a",
+      0.0
+     ],
+     [
+      "o",
+      0.0
+     ],
+     [
+      "E",
+      0.0
+     ],
+     [
+      "c",
+      0.0
+     ],
+     [
+      "é",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "n",
+    "conf": 0.99454376,
+    "x0": 51.958333333333336,
+    "y0": 13.291666666666666,
+    "x1": 70.6875,
+    "y1": 33.833333333333336,
+    "alternatives": [
+     [
+      "n",
+      0.93559578
+     ],
+     [
+      "m",
+      0.0
+     ],
+     [
+      "N",
+      0.0
+     ],
+     [
+      "h",
+      0.0
+     ],
+     [
+      "p",
+      0.0
+     ],
+     [
+      "y",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "t",
+    "conf": 0.99388672,
+    "x0": 73.70833333333333,
+    "y0": 8.458333333333334,
+    "x1": 87.0,
+    "y1": 33.833333333333336,
+    "alternatives": [
+     [
+      "t",
+      0.9153153199999999
+     ],
+     [
+      "f",
+      0.0
+     ],
+     [
+      "k",
+      0.0
+     ],
+     [
+      "c",
+      0.0
+     ]
+    ]
+   }
+  ],
+  "bbox_px": {
+   "x0": 6,
+   "y0": 7,
+   "x1": 87,
+   "y1": 35
+  },
+  "hypotheses": [
+   [
+    "Sent",
+    0.9948094925
+   ]
+  ],
+  "source": "ocr"
+ },
+ "metrics": {
+  "baseline_px": 33.896550834178925,
+  "x_height_px": null,
+  "x_height_status": "unmeasurable",
+  "x_height_note": "only overshooting (round) x-height letters",
+  "cap_height_px": null,
+  "ascender_px": null,
+  "descender_px": null,
+  "stroke_width_px": 3.1125435829162598,
+  "ink_width_px": 81.30303468555212,
+  "ink_x0_px": 5.912258841097355,
+  "ink_x1_px": 87.21529352664948,
+  "ink_y0_px": 6.531010001897812,
+  "ink_y1_px": 35.25288325548172,
+  "size_reference": "none"
+ },
+ "size_px": 39.212,
+ "dpr": 3.0,
+ "index_families": 298
+}
