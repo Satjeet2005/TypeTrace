@@ -108,3 +108,5 @@ v0.1 = `ingest.deskew_mode="legacy"` with the clean v0.1 tune refit (w 8.0, tau 
 | data/results/m7/v01-unknown2.parquet | `fed2b34c2ead84e9734bcd69c64f195a27550d83b610691b9dd65ee88d89bccf` |
 | data/results/m7/v02-val2.parquet | `5829e28c950953656d164233e0f7b9798ea5de398ead2a355d9761051844f473` |
 | data/results/m7/v02-unknown2.parquet | `0bad0e693471549d7b1eaf8e487d49f844cb9b64733755793cda172ff83534af` |
+| data/results/m7/v01-short2.parquet | `2197b727280328fb1cfa7e59dd71d55bc79ccbd005d6ca05c0ccc3fc7d0a3678` |
+| data/results/m7/v02-short2.parquet | `cc16a00f49cd29956f4c6bb235a15cb3afb4ffd9ff37058516fbbab2597812bd` |
