@@ -13,3 +13,6 @@ tuning and research scripts must not read them (`tests/test_split_guard.py`).
 | 2026-12-29 07:35:14 | M7.0-short2-baseline | 64ff22d | bench m4 --suite synth-short2 --n 400 --name v01-short2 ['ingest.deskew_mode="legacy"', 'verdict.unknown_sim_weight=8.0', 'verdict.unknown_max_score=3.9241320997680664', 'verdict.match_max_d=0.4', 'verdict.equivalent_delta=0.1'] |
 | 2026-12-29 | M7.0 setup (short2) | 64ff22d | scripts/make_manifest.py after generating synth-short2 (labels only) |
 | 2026-12-29 07:45:40 | M7.0-short2-baseline | 51a0a2e | bench m4 --suite synth-short2 --n 400 --name v02-short2  |
+| 2026-12-29 11:21:21 | M7.1-gate | bea9027 | bench m4 --suite synth-val2 --n 1000 --name v03-val2  |
+| 2026-12-29 12:17:42 | M7.1-gate | bea9027 | bench m4 --suite synth-unknown2 --n 300 --name v03-unknown2  |
+| 2026-12-29 12:35:00 | M7.1-gate | bea9027 | bench m4 --suite synth-short2 --n 400 --name v03-short2  |

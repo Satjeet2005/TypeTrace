@@ -29,6 +29,7 @@ GATE_READERS = {
     "typetrace/cli.py",  # CLI option text
     "scripts/make_manifest.py",  # labels-only manifest (logged as a setup check)
     "scripts/gate_report.py",  # the gate report (reads gate runs once per milestone)
+    "scripts/gate_report_m71.py",  # the M7.1 gate report (reads gate runs once per milestone)
     "bench/generators/vocab.py",
     "bench/generators/vocab_gate.py",
     "tests/test_split_guard.py",
