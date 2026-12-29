@@ -46,10 +46,13 @@ class GlyphInstance:
     weight: float | None
     axes: tuple[tuple[str, float, float, float], ...]  # (tag, min, default, max)
     chars: tuple[int, ...]  # CHAR_IDX values covered by the font's cmap
+    gidx: int = 0  # row of ``group`` in the sorted list of designs
 
 
-def load_glyph_instances(index: FontIndex) -> list[GlyphInstance]:
-    """Every index instance with its variable axes and the supported characters."""
+def load_glyph_instances(index: FontIndex) -> tuple[list[GlyphInstance], list[str]]:
+    """Every index instance with its axes and supported characters, plus the sorted designs."""
+    groups = sorted({i.group for i in index.instances})
+    gi = {g: n for n, g in enumerate(groups)}
     info: dict[str, tuple[tuple[tuple[str, float, float, float], ...], tuple[int, ...]]] = {}
     out: list[GlyphInstance] = []
     for k, inst in enumerate(index.instances):
@@ -68,8 +71,10 @@ def load_glyph_instances(index: FontIndex) -> list[GlyphInstance]:
             info[p] = (axes, tuple(CHAR_IDX[c] for c in CHARSET if ord(c) in cmap))
             f.close()
         axes, chars = info[p]
-        out.append(GlyphInstance(k, inst.slug, inst.group, p, inst.weight, axes, chars))
-    return out
+        out.append(
+            GlyphInstance(k, inst.slug, inst.group, p, inst.weight, axes, chars, gi[inst.group])
+        )
+    return out, groups
 
 
 class GlyphRaster:
@@ -164,3 +169,71 @@ def resolve_path(p: str | Path, root: Path) -> Path:
     """``p`` if absolute, else relative to ``root``."""
     q = Path(p)
     return q if q.is_absolute() else root / q
+
+
+def augment(cov: Cov, rng: np.random.Generator) -> Cov:
+    """Screenshot-like degradations of a glyph coverage crop ``(h, w) float32`` in [0, 1].
+
+    Downscale, blur, gamma, JPEG, noise, contrast loss and OCR-box truncation, each at random.
+    """
+    c: Any = np.pad(cov, 3)  # cv2 stubs are loose; Any inside
+    if rng.random() < 0.25:
+        f = rng.uniform(0.5, 0.95)
+        h, w = c.shape
+        c = cv2.resize(
+            c, (max(1, round(w * f)), max(1, round(h * f))), interpolation=cv2.INTER_AREA
+        )
+    if rng.random() < 0.3:
+        c = cv2.GaussianBlur(c, (0, 0), rng.uniform(0.3, 0.8))
+    if rng.random() < 0.8:
+        c = np.clip(c, 0, 1) ** np.exp(rng.uniform(np.log(0.7), np.log(1.8)))
+    if rng.random() < 0.25:
+        q = int(rng.integers(50, 96))
+        g = np.clip(np.round((1 - c) * 255), 0, 255).astype(np.uint8)
+        ok, enc = cv2.imencode(".jpg", g, [cv2.IMWRITE_JPEG_QUALITY, q])
+        dec = cv2.imdecode(enc, cv2.IMREAD_GRAYSCALE) if ok else None
+        if dec is not None:
+            c = 1 - dec.astype(np.float32) / 255
+    if rng.random() < 0.2:
+        c = c + rng.normal(0, rng.uniform(0.01, 0.04), c.shape).astype(np.float32)
+    if rng.random() < 0.15:
+        c = c * rng.uniform(0.7, 1.0)
+    c = np.clip(c, 0, 1).astype(np.float32)
+    if rng.random() < 0.25:
+        h, w = c.shape
+        side = int(rng.integers(4))
+        k = round(rng.uniform(0, 0.08) * (h if side < 2 else w))
+        if k > 0:
+            if side == 0:
+                c = c[k:]
+            elif side == 1:
+                c = c[: h - k]
+            elif side == 2:
+                c = c[:, k:]
+            else:
+                c = c[:, : w - k]
+    return np.asarray(c, dtype=np.float32)
+
+
+def sample_render(
+    gr: GlyphRaster, inst: GlyphInstance, ch: str, rng: np.random.Generator, degrade: bool = True
+) -> Glyph | None:
+    """One randomly parameterised training glyph ``(SIDE, SIDE) uint8``, or None if it is empty."""
+    size = float(np.exp(rng.uniform(np.log(7.0), np.log(110.0))))
+    hinting = "none" if rng.random() < 0.7 else "light"
+    dpr = float(rng.choice([1.0, 2.0, 3.0]))
+    wght = None
+    if inst.weight is not None:
+        lo, hi = next(((a[1], a[3]) for a in inst.axes if a[0] == "wght"), (inst.weight,) * 2)
+        wght = float(np.clip(inst.weight + rng.uniform(-20, 20), lo, hi))
+    emb = rng.uniform(0, 0.03) * size if (degrade and rng.random() < 0.2) else 0.0
+    try:
+        cov = gr.render(
+            inst, ch, size, hinting=hinting, fx=rng.random(), fy=rng.random(), wght=wght,
+            dpr=dpr, embolden_px=emb,
+        )  # fmt: skip
+    except Exception:  # freetype raises assorted types on odd glyphs
+        return None
+    if cov.size == 0:
+        return None
+    return normalize_glyph(augment(cov, rng) if degrade else cov)
