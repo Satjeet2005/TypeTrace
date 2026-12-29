@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "valleysans",
    "canonical_family": "Valley Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "MonaSans[wdth,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "monasans",
    "canonical_family": "Mona Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "WorkSans[wght].ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "worksans",
    "canonical_family": "Work Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -582,15 +594,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 86.5,
-  "ocr": 118.1,
-  "metrics": 50.0,
-  "retrieval": 46.7,
-  "screen": 7260.4,
-  "refine": 11234.2,
-  "full_line": 315.2,
-  "verdict_css": 105.8,
-  "total": 19355.9
+  "preprocess": 84.8,
+  "ocr": 112.2,
+  "metrics": 45.7,
+  "retrieval": 40.2,
+  "screen": 6406.2,
+  "refine": 9148.1,
+  "full_line": 411.2,
+  "verdict_css": 143.5,
+  "total": 16588.6
  },
  "size_css_range": [
   55.619,

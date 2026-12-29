@@ -5,7 +5,7 @@
   "x1": 316,
   "y1": 522
  },
- "verdict": "match",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "ibmplexsans",
   "canonical_family": "IBM Plex Sans",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Inter[opsz,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Nunito[wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "nunito",
    "canonical_family": "Nunito",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -374,14 +386,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 26.8,
-  "ocr": 102.5,
-  "metrics": 4.2,
-  "retrieval": 32.3,
-  "screen": 3206.0,
-  "refine": 881.8,
-  "verdict_css": 19.2,
-  "total": 4289.9
+  "preprocess": 26.4,
+  "ocr": 106.2,
+  "metrics": 4.3,
+  "retrieval": 29.2,
+  "screen": 2838.4,
+  "refine": 832.0,
+  "verdict_css": 18.6,
+  "total": 3882.0
  },
  "size_css_range": [
   14.647,
@@ -392,8 +404,16 @@
   0.0042
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [],
- "warning_items": [],
+ "warnings": [
+  "1 other design(s) within 0.15"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "1 other design(s) within 0.15"
+  }
+ ],
  "text": "Basic analytics",
  "ocr": {
   "text": "Basic analytics",

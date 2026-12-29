@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "librebaskerville",
   "canonical_family": "Libre Baskerville",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "librebaskerville",
    "canonical_family": "Libre Baskerville",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Pacifico-Regular.ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "pacifico",
    "canonical_family": "Pacifico",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Lato-BlackItalic.ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "lato",
    "canonical_family": "Lato",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "NotoSerif-Italic[wdth,wght].ttf",
@@ -130,6 +138,16 @@
     "Noto Serif",
     "Noto Serif Ethiopic",
     "Noto Serif Lao"
+   ],
+   "member_font_ids": [
+    "NotoSerif-Italic[wdth,wght].ttf",
+    "NotoSerifEthiopic[wdth,wght].ttf",
+    "NotoSerifLao[wdth,wght].ttf"
+   ],
+   "member_licenses": [
+    "OFL-1.1",
+    "OFL-1.1",
+    "OFL-1.1"
    ]
   },
   {
@@ -154,7 +172,9 @@
    "in_equivalent_set": false,
    "group": "lato",
    "canonical_family": "Lato",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -391,22 +411,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 24.2,
-  "ocr": 105.4,
-  "metrics": 10.3,
-  "retrieval": 33.2,
-  "screen": 6343.6,
-  "refine": 7015.2,
-  "full_line": 282.8,
-  "verdict_css": 161.7,
-  "total": 14084.6
+  "preprocess": 25.8,
+  "ocr": 115.2,
+  "metrics": 10.8,
+  "retrieval": 48.7,
+  "screen": 6087.2,
+  "refine": 5265.3,
+  "full_line": 166.3,
+  "verdict_css": 103.1,
+  "total": 11897.5
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.924"
+  "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.131591531329346"
  ],
  "warning_items": [
   {
@@ -417,7 +437,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.924"
+   "text": "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.131591531329346"
   }
  ],
  "text": "Welcome back, Sam",

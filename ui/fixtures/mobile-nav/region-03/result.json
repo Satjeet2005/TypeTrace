@@ -5,7 +5,7 @@
   "x1": 767,
   "y1": 312
  },
- "verdict": "match",
+ "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
   "font_id": "DMSans[opsz,wght].ttf",
@@ -13,23 +13,25 @@
   "style": "9pt Regular",
   "license": "OFL-1.1",
   "params": {
-   "size_px": 39.13086853493835,
-   "weight": 502.32633201380366,
-   "tracking_px": -0.01937119066820685,
-   "offset_x_px": 1.0577354431152344,
-   "offset_y_px": 0.10918617248535156,
+   "size_px": 38.93008938461261,
+   "weight": 491.5021638724315,
+   "tracking_px": 0.1078436339416925,
+   "offset_x_px": 0.11481475830078125,
+   "offset_y_px": 0.03412628173828125,
    "hinting": "none",
    "dpr": 3.0,
    "advance_mode": "linear",
    "axes": {}
   },
-  "d_score": 0.1699,
+  "d_score": 0.10709,
   "rank": 0,
-  "margin_to_next": 0.39183,
+  "margin_to_next": 0.45084,
   "in_equivalent_set": false,
   "group": "dmsans",
   "canonical_family": "DM Sans",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -38,23 +40,25 @@
    "style": "9pt Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 39.13086853493835,
-    "weight": 502.32633201380366,
-    "tracking_px": -0.01937119066820685,
-    "offset_x_px": 1.0577354431152344,
-    "offset_y_px": 0.10918617248535156,
+    "size_px": 38.93008938461261,
+    "weight": 491.5021638724315,
+    "tracking_px": 0.1078436339416925,
+    "offset_x_px": 0.11481475830078125,
+    "offset_y_px": 0.03412628173828125,
     "hinting": "none",
     "dpr": 3.0,
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 0.1699,
+   "d_score": 0.10709,
    "rank": 0,
-   "margin_to_next": 0.39183,
+   "margin_to_next": 0.45084,
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Inter[opsz,wght].ttf",
@@ -62,23 +66,25 @@
    "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 37.24298312359026,
-    "weight": 595.678508580193,
-    "tracking_px": 0.8594678714667798,
-    "offset_x_px": 0.9906959533691406,
-    "offset_y_px": 0.21005630493164062,
+    "size_px": 37.07095448298128,
+    "weight": 552.2203173195768,
+    "tracking_px": 1.1002476570010817,
+    "offset_x_px": -0.047985076904296875,
+    "offset_y_px": 0.13784027099609375,
     "hinting": "none",
     "dpr": 3.0,
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 0.56173,
+   "d_score": 0.55793,
    "rank": 1,
-   "margin_to_next": -0.17988,
+   "margin_to_next": -0.31244,
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -86,23 +92,25 @@
    "style": "ExtraLight",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 37.934016008042185,
-    "weight": 641.3913833381268,
-    "tracking_px": -0.007125006614805696,
-    "offset_x_px": 0.43283843994140625,
-    "offset_y_px": 0.08924484252929688,
+    "size_px": 37.83171650829693,
+    "weight": 600.0,
+    "tracking_px": -0.052562249697298946,
+    "offset_x_px": -1.081787109375,
+    "offset_y_px": 0.07623100280761719,
     "hinting": "light",
     "dpr": 3.0,
-    "advance_mode": "linear",
+    "advance_mode": "integer",
     "axes": {}
    },
-   "d_score": 0.38185,
+   "d_score": 0.24549,
    "rank": 2,
-   "margin_to_next": 0.19267,
+   "margin_to_next": 0.32783,
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -110,9 +118,9 @@
    "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 38.729641854361674,
+    "size_px": 38.82884640656265,
     "weight": 500.0,
-    "tracking_px": 1.5276488031012776,
+    "tracking_px": 1.456367121322613,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
     "hinting": "none",
@@ -120,13 +128,15 @@
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 0.57452,
+   "d_score": 0.57332,
    "rank": 3,
-   "margin_to_next": 0.01761,
+   "margin_to_next": 0.01616,
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "WorkSans[wght].ttf",
@@ -134,9 +144,9 @@
    "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 40.03933529276916,
+    "size_px": 39.360590191750845,
     "weight": 500.0,
-    "tracking_px": -1.0167007836544912,
+    "tracking_px": -0.6496035589769888,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
     "hinting": "none",
@@ -144,30 +154,32 @@
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 0.59213,
+   "d_score": 0.58948,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
    "group": "worksans",
    "canonical_family": "Work Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
+  "@",
   "%",
-  "1",
-  "Y",
   "g",
-  "X"
+  "3",
+  "1"
  ],
  "css": [
   {
    "font_family": "DM Sans",
-   "font_size_px": 13.04,
-   "font_weight": 502.0,
-   "letter_spacing_em": -0.0,
+   "font_size_px": 12.98,
+   "font_weight": 492.0,
+   "letter_spacing_em": 0.003,
    "line_height_px": null,
-   "css": "font-family: \"DM Sans\";\nfont-size: 13.04px;\nfont-weight: 502;\nletter-spacing: -0.000em;"
+   "css": "font-family: \"DM Sans\";\nfont-size: 12.98px;\nfont-weight: 492;\nletter-spacing: 0.003em;"
   }
  ],
  "evidence": {
@@ -180,39 +192,39 @@
    {
     "char": "D",
     "cluster": 0,
-    "l1": 0.19759194729003587
+    "l1": 0.026674621433634495
    },
    {
     "char": "r",
     "cluster": 1,
-    "l1": 0.1837053946602997
+    "l1": 0.05298238712020337
    },
    {
     "char": "a",
     "cluster": 2,
-    "l1": 0.15812778256300902
+    "l1": 0.041439948914846765
    },
    {
     "char": "f",
     "cluster": 3,
-    "l1": 0.1427717567198981
+    "l1": 0.05327139259396674
    },
    {
     "char": "t",
     "cluster": 4,
-    "l1": 0.14754350061302662
+    "l1": 0.048935227595433166
    },
    {
     "char": "s",
     "cluster": 5,
-    "l1": 0.163974834279743
+    "l1": 0.04431971950323647
    }
   ],
   "glyph_boxes": [
    {
     "char": "D",
     "cluster": 0,
-    "x0": 4.0,
+    "x0": 5.0,
     "y0": 6.0,
     "x1": 28.0,
     "y1": 34.0
@@ -220,31 +232,31 @@
    {
     "char": "r",
     "cluster": 1,
-    "x0": 31.0,
+    "x0": 32.0,
     "y0": 13.0,
-    "x1": 44.0,
+    "x1": 45.0,
     "y1": 34.0
    },
    {
     "char": "a",
     "cluster": 2,
-    "x0": 46.0,
+    "x0": 47.0,
     "y0": 13.0,
-    "x1": 64.0,
+    "x1": 65.0,
     "y1": 35.0
    },
    {
     "char": "f",
     "cluster": 3,
-    "x0": 66.0,
+    "x0": 67.0,
     "y0": 5.0,
-    "x1": 79.0,
+    "x1": 80.0,
     "y1": 34.0
    },
    {
     "char": "t",
     "cluster": 4,
-    "x0": 81.0,
+    "x0": 82.0,
     "y0": 9.0,
     "x1": 95.0,
     "y1": 34.0
@@ -252,9 +264,9 @@
    {
     "char": "s",
     "cluster": 5,
-    "x0": 97.0,
+    "x0": 98.0,
     "y0": 13.0,
-    "x1": 114.0,
+    "x1": 115.0,
     "y1": 35.0
    }
   ],
@@ -270,50 +282,58 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 12.9,
-  "ocr": 100.2,
-  "metrics": 2.7,
-  "retrieval": 40.0,
-  "screen": 1304.7,
-  "variants": 191.9,
-  "refine": 784.5,
-  "verdict_css": 24.1,
-  "total": 2475.2
+  "preprocess": 14.6,
+  "ocr": 98.5,
+  "metrics": 2.5,
+  "retrieval": 39.0,
+  "screen": 1127.5,
+  "variants": 164.1,
+  "refine": 705.3,
+  "verdict_css": 22.6,
+  "total": 2188.4
  },
  "size_css_range": [
-  12.706,
-  13.381
+  12.641,
+  13.312
  ],
  "tracking_em_range": [
-  -0.0222,
-  0.0212
+  -0.0191,
+  0.0246
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [],
- "warning_items": [],
+ "warnings": [
+  "1 other design(s) within 0.15"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "1 other design(s) within 0.15"
+  }
+ ],
  "text": "Drafts",
  "ocr": {
   "text": "Drafts",
-  "conf": 0.9955135716666668,
+  "conf": 0.99552209,
   "chars": [
    {
     "char": "D",
-    "conf": 0.9955532100000001,
+    "conf": 0.99565659,
     "x0": 5.4375,
-    "y0": 7.25,
+    "y0": 6.645833333333333,
     "x1": 28.395833333333332,
-    "y1": 34.4375,
+    "y1": 33.833333333333336,
     "alternatives": [
      [
       "D",
-      0.93261101
-     ],
-     [
-      "b",
-      0.0
+      0.9328419499999999
      ],
      [
       "P",
+      0.0
+     ],
+     [
+      "b",
       0.0
      ],
      [
@@ -332,26 +352,18 @@
    },
    {
     "char": "r",
-    "conf": 0.9957321899999999,
+    "conf": 0.99524757,
     "x0": 32.020833333333336,
     "y0": 13.895833333333334,
     "x1": 44.104166666666664,
-    "y1": 34.4375,
+    "y1": 33.833333333333336,
     "alternatives": [
      [
       "r",
-      0.94254761
-     ],
-     [
-      "e",
-      0.0
+      0.9493615
      ],
      [
       "i",
-      0.0
-     ],
-     [
-      "v",
       0.0
      ],
      [
@@ -359,14 +371,22 @@
       0.0
      ],
      [
-      "t",
+      "e",
+      0.0
+     ],
+     [
+      "v",
+      0.0
+     ],
+     [
+      "-",
       0.0
      ]
     ]
    },
    {
     "char": "a",
-    "conf": 0.99570488,
+    "conf": 0.99568893,
     "x0": 47.125,
     "y0": 13.895833333333334,
     "x1": 64.64583333333333,
@@ -374,7 +394,7 @@
     "alternatives": [
      [
       "a",
-      0.95132195
+      0.94247978
      ],
      [
       "e",
@@ -392,15 +412,15 @@
    },
    {
     "char": "f",
-    "conf": 0.99541183,
-    "x0": 67.0625,
+    "conf": 0.99524162,
+    "x0": 67.66666666666667,
     "y0": 6.041666666666667,
     "x1": 79.14583333333333,
     "y1": 33.833333333333336,
     "alternatives": [
      [
       "f",
-      0.94162384
+      0.94388
      ],
      [
       "t",
@@ -411,7 +431,7 @@
       0.0
      ],
      [
-      "T",
+      "g",
       0.0
      ],
      [
@@ -422,7 +442,7 @@
    },
    {
     "char": "t",
-    "conf": 0.99494469,
+    "conf": 0.9955656399999999,
     "x0": 81.5625,
     "y0": 9.0625,
     "x1": 94.85416666666667,
@@ -430,7 +450,7 @@
     "alternatives": [
      [
       "t",
-      0.9498180399999999
+      0.9421869700000001
      ],
      [
       "f",
@@ -445,30 +465,22 @@
       0.0
      ],
      [
-      "c",
-      0.0
-     ],
-     [
-      "e",
+      "l",
       0.0
      ]
     ]
    },
    {
     "char": "s",
-    "conf": 0.9957346300000001,
-    "x0": 98.47916666666667,
-    "y0": 13.291666666666666,
+    "conf": 0.9957321899999999,
+    "x0": 97.875,
+    "y0": 13.895833333333334,
     "x1": 114.79166666666667,
     "y1": 34.4375,
     "alternatives": [
      [
       "s",
-      0.9329982
-     ],
-     [
-      "S",
-      0.0
+      0.93295807
      ],
      [
       "e",
@@ -479,11 +491,11 @@
       0.0
      ],
      [
-      "c",
+      "S",
       0.0
      ],
      [
-      "5",
+      "c",
       0.0
      ]
     ]
@@ -498,7 +510,7 @@
   "hypotheses": [
    [
     "Drafts",
-    0.9955135716666668
+    0.99552209
    ]
   ],
   "source": "ocr"
@@ -511,15 +523,15 @@
   "cap_height_px": null,
   "ascender_px": null,
   "descender_px": null,
-  "stroke_width_px": 3.101879596710205,
-  "ink_width_px": 108.91397926211357,
-  "ink_x0_px": 5.682365924119949,
-  "ink_x1_px": 114.59634518623352,
-  "ink_y0_px": 5.857829838991165,
-  "ink_y1_px": 34.60558348894119,
+  "stroke_width_px": 3.063566207885742,
+  "ink_width_px": 108.8169849216938,
+  "ink_x0_px": 5.763983577489853,
+  "ink_x1_px": 114.58096849918365,
+  "ink_y0_px": 6.0,
+  "ink_y1_px": 34.59767311811447,
   "size_reference": "none"
  },
- "size_px": 39.131,
+ "size_px": 38.93,
  "dpr": 3.0,
  "index_families": 298,
  "dpr_guess": null

@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Allerta-Regular.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "allerta",
    "canonical_family": "Allerta",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "DMSans-Italic[opsz,wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -517,22 +529,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 4.2,
-  "ocr": 109.1,
-  "metrics": 4.4,
-  "retrieval": 41.1,
-  "screen": 2697.4,
-  "refine": 976.6,
-  "full_line": 26.8,
-  "verdict_css": 15.4,
-  "total": 3889.8
+  "preprocess": 6.4,
+  "ocr": 157.6,
+  "metrics": 6.3,
+  "retrieval": 45.3,
+  "screen": 4200.9,
+  "refine": 934.9,
+  "full_line": 23.9,
+  "verdict_css": 14.2,
+  "total": 5411.8
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "7 other design(s) within 0.1"
+  "7 other design(s) within 0.15"
  ],
  "warning_items": [
   {
@@ -543,7 +555,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "7 other design(s) within 0.1"
+   "text": "7 other design(s) within 0.15"
   }
  ],
  "text": "Account settings and billing",

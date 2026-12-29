@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "ibmplexsans",
   "canonical_family": "IBM Plex Sans",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-SemiBold.ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Lilex[wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "lilex",
    "canonical_family": "Lilex",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Bold.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -231,15 +243,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 30.2,
-  "ocr": 95.4,
-  "metrics": 3.5,
-  "retrieval": 74.0,
-  "screen": 2783.7,
-  "variants": 284.3,
-  "refine": 1876.8,
-  "verdict_css": 113.1,
-  "total": 5291.6
+  "preprocess": 28.2,
+  "ocr": 104.8,
+  "metrics": 3.2,
+  "retrieval": 32.8,
+  "screen": 2508.6,
+  "variants": 279.2,
+  "refine": 1534.3,
+  "verdict_css": 79.2,
+  "total": 4593.8
  },
  "size_css_range": [
   47.528,
@@ -251,13 +263,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.1"
+  "1 other design(s) within 0.15"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.1"
+   "text": "1 other design(s) within 0.15"
   }
  ],
  "text": "$29",

@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "ibmplexsans",
   "canonical_family": "IBM Plex Sans",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "SignikaNegative[wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "signikanegative",
    "canonical_family": "Signika Negative",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Krub-Medium.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "krub",
    "canonical_family": "Krub",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -400,15 +412,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 37.7,
-  "ocr": 150.7,
-  "metrics": 6.5,
-  "retrieval": 45.8,
-  "screen": 3595.5,
-  "refine": 672.1,
-  "full_line": 24.8,
-  "verdict_css": 17.8,
-  "total": 4566.7
+  "preprocess": 29.6,
+  "ocr": 118.0,
+  "metrics": 4.9,
+  "retrieval": 39.4,
+  "screen": 2439.4,
+  "refine": 695.2,
+  "full_line": 25.0,
+  "verdict_css": 19.2,
+  "total": 3388.0
  },
  "size_css_range": [
   13.772,
@@ -420,13 +432,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "6 other design(s) within 0.1"
+  "6 other design(s) within 0.15"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "6 other design(s) within 0.1"
+   "text": "6 other design(s) within 0.15"
   }
  ],
  "text": "per user each month",

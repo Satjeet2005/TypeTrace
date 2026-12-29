@@ -32,7 +32,9 @@
   "in_equivalent_set": false,
   "group": "manrope",
   "canonical_family": "Manrope",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -57,7 +59,9 @@
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Itim-Regular.ttf",
@@ -81,7 +85,9 @@
    "in_equivalent_set": false,
    "group": "itim",
    "canonical_family": "Itim",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "ClarityCity[wght].ttf",
@@ -105,7 +111,9 @@
    "in_equivalent_set": false,
    "group": "claritycity",
    "canonical_family": "Clarity City",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Biryani-Bold.ttf",
@@ -129,7 +137,9 @@
    "in_equivalent_set": false,
    "group": "biryani",
    "canonical_family": "Biryani",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Biryani-SemiBold.ttf",
@@ -153,7 +163,9 @@
    "in_equivalent_set": false,
    "group": "biryani",
    "canonical_family": "Biryani",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -476,15 +488,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 3.5,
-  "ocr": 120.6,
-  "metrics": 10.5,
-  "retrieval": 41.4,
-  "screen": 3035.5,
-  "refine": 1072.3,
-  "full_line": 42.4,
-  "verdict_css": 18.6,
-  "total": 4361.7
+  "preprocess": 4.5,
+  "ocr": 113.4,
+  "metrics": 8.5,
+  "retrieval": 40.3,
+  "screen": 2324.0,
+  "refine": 697.4,
+  "full_line": 27.5,
+  "verdict_css": 11.7,
+  "total": 3239.1
  },
  "size_css_range": null,
  "tracking_em_range": null,
@@ -492,7 +504,7 @@
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.924"
+  "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.131591531329346"
  ],
  "warning_items": [
   {
@@ -508,7 +520,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.924"
+   "text": "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.131591531329346"
   }
  ],
  "text": "Last synced 4 minutes ago",

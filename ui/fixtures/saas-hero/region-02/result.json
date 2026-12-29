@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Lato-Regular.ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "lato",
    "canonical_family": "Lato",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "valleysans",
    "canonical_family": "Valley Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Lato-Medium.ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "lato",
    "canonical_family": "Lato",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -933,22 +945,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 45.7,
-  "ocr": 139.3,
-  "metrics": 17.0,
-  "retrieval": 34.4,
-  "screen": 2217.5,
-  "refine": 1514.4,
-  "full_line": 124.9,
-  "verdict_css": 25.4,
-  "total": 4186.0
+  "preprocess": 64.2,
+  "ocr": 193.8,
+  "metrics": 25.9,
+  "retrieval": 45.4,
+  "screen": 2948.6,
+  "refine": 1376.5,
+  "full_line": 109.3,
+  "verdict_css": 21.8,
+  "total": 4836.2
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "4 other design(s) within 0.1"
+  "5 other design(s) within 0.15"
  ],
  "warning_items": [
   {
@@ -959,7 +971,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "4 other design(s) within 0.1"
+   "text": "5 other design(s) within 0.15"
   }
  ],
  "text": "Plan, build and release from one place, with every change reviewed.",

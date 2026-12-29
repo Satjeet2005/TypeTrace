@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "ibmplexsansarabic",
   "canonical_family": "IBM Plex Sans Arabic",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "OpenSans[wdth,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "opensans",
    "canonical_family": "Open Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "SourceSans3[wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "sourcesans3",
    "canonical_family": "Source Sans 3",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -413,14 +425,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 27.5,
-  "ocr": 105.4,
-  "metrics": 5.0,
-  "retrieval": 42.2,
-  "screen": 3321.5,
-  "refine": 1020.6,
-  "verdict_css": 19.1,
-  "total": 4562.9
+  "preprocess": 26.7,
+  "ocr": 108.3,
+  "metrics": 4.9,
+  "retrieval": 38.0,
+  "screen": 3278.8,
+  "refine": 958.1,
+  "verdict_css": 17.3,
+  "total": 4451.1
  },
  "size_css_range": [
   14.622,
@@ -432,13 +444,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.1"
+  "1 other design(s) within 0.15"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.1"
+   "text": "1 other design(s) within 0.15"
   }
  ],
  "text": "Advanced analytics",

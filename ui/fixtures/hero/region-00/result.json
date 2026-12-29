@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "valleysans",
    "canonical_family": "Valley Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Montserrat[wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "montserrat",
    "canonical_family": "Montserrat",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -413,14 +425,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 43.4,
-  "ocr": 104.9,
-  "metrics": 14.9,
-  "retrieval": 37.5,
-  "screen": 11270.3,
-  "refine": 12850.9,
-  "verdict_css": 125.3,
-  "total": 24562.6
+  "preprocess": 40.4,
+  "ocr": 124.2,
+  "metrics": 17.9,
+  "retrieval": 48.7,
+  "screen": 10527.2,
+  "refine": 12020.5,
+  "verdict_css": 265.0,
+  "total": 23274.9
  },
  "size_css_range": [
   63.264,

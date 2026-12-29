@@ -32,7 +32,9 @@
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -57,7 +59,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "MonaSans[wdth,wght].ttf",
@@ -81,7 +85,9 @@
    "in_equivalent_set": false,
    "group": "monasans",
    "canonical_family": "Mona Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "DMSans[opsz,wght].ttf",
@@ -105,7 +111,9 @@
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Manrope[wght].ttf",
@@ -129,7 +137,9 @@
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "ValleySans[wght].ttf",
@@ -153,7 +163,9 @@
    "in_equivalent_set": false,
    "group": "valleysans",
    "canonical_family": "Valley Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -424,14 +436,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 20.7,
-  "ocr": 146.3,
-  "metrics": 11.1,
-  "retrieval": 46.3,
-  "screen": 6550.0,
-  "refine": 5184.4,
-  "verdict_css": 51.6,
-  "total": 12059.6
+  "preprocess": 18.1,
+  "ocr": 128.1,
+  "metrics": 9.2,
+  "retrieval": 47.8,
+  "screen": 5219.5,
+  "refine": 4832.8,
+  "verdict_css": 48.1,
+  "total": 10360.6
  },
  "size_css_range": null,
  "tracking_em_range": null,
@@ -439,7 +451,7 @@
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "2 other design(s) within 0.1"
+  "3 other design(s) within 0.15"
  ],
  "warning_items": [
   {
@@ -455,7 +467,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "2 other design(s) within 0.1"
+   "text": "3 other design(s) within 0.15"
   }
  ],
  "text": "Ideas into reality.",
