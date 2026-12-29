@@ -194,3 +194,7 @@ The lower match_max_d is what rule 2' returns: with the glyph penalty the open-s
 ## 2026-12-29: parallel agents (owner instruction)
 
 Agent B works in `~/Desktop/typetrace-b` on `track-b/real-data` (real-capture eval set, corpus-expansion prep: list and licence check only, M8 URL/CSS mode). Agent A alone reads gate sets, changes calibration/configs/CLAUDE.md/DECISIONS.md and merges. GPU jobs go through `flock ~/.typetrace-gpu.lock`; ports 8765/5173 stay with A. B's branch is reviewed like a PR (rebased on `main`) before merging; corpus expansion becomes its own milestone after M7.3 using B's vetted list. Rules recorded in CLAUDE.md under "Parallel agents". Reason: the two tracks are independent and the gate-set discipline needs a single reader.
+
+## 2026-12-29: M7.3 plan amendment (pre-read, owner instruction)
+
+Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre-set tune rules; "Inbox flips" is removed as an adoption criterion (one fixture is a diagnostic, not a gate). Inbox and Edit remain named before/after checks with a written explanation if they do not flip. UI tier precision is shown as the measured value with its 95% interval from the generated report, no "over 90%" wording. No M7.3 gate set has been read.
