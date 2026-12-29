@@ -198,3 +198,4 @@ Agent B works in `~/Desktop/typetrace-b` on `track-b/real-data` (real-capture ev
 ## 2026-12-29: M7.3 plan amendment (pre-read, owner instruction)
 
 Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre-set tune rules; "Inbox flips" is removed as an adoption criterion (one fixture is a diagnostic, not a gate). Inbox and Edit remain named before/after checks with a written explanation if they do not flip. UI tier precision is shown as the measured value with its 95% interval from the generated report, no "over 90%" wording. No M7.3 gate set has been read.
+- 2026-12-29: M7.2 SL-01 run per plan; both arms killed at pre-registered step 0 (true file refined 44% / 52% < 75%) although step 1 would pass (37/124 fixed, no harm); not adopted, options in docs/reports/M7.2-sl01.md. CLAUDE.md M7.1 row marked done, M7.2 row updated.
