@@ -1,0 +1,24 @@
+# Backlog and watch items
+
+Open items, newest first. Each names the test that would settle it.
+
+* **"Edit" (state-short-jpeg, region-00): glyph channel picks Bitcount Grid Single (truth Manrope
+  600, 11 px CSS, JPEG q22).** At M7.0 the best font was IBM Plex Sans (also wrong), at M7.1
+  Bitcount Grid Single. Hypothesis: the glyph model's augmentation (JPEG q 50-95, downscale
+  0.5-0.95) does not cover q22 and 11 px text; clean-render training. Candidate fix:
+  degradation-augmented glyph training (heavier JPEG q 15-60, downscale, blur) with the same
+  budget. Pre-register as a test in M7.2 or M7.4: retrain on tune-only criteria, compare on
+  synth-tune JPEG/downscaled lines (<= 6 chars slice) and this fixture; adopt only if the
+  tune slice improves with no tune-wide loss.
+* **IBM Plex Sans vs IBM Plex Sans Arabic naming flips** (six pricing-table fixture regions changed
+  best candidate at M7.1; outline distance 0.001). Display tie-break preferring the Latin-primary
+  family within near-duplicate sets: M7.3 (docs/plans/M7.3.md §2).
+* **"Inbox" (mobile-nav/region-01) still wrong-unknown.** Truth: DM Sans 500, 13 px CSS at DPR 3
+  (39 px device). Engine answer is right (DM Sans, weight 513, size 39.1, D 0.052, margin to next
+  0.386), the glyph channel also ranks DM Sans first. Failure stage: **verdict**, not retrieval or
+  fit: the line-embedding similarity of a 5-character, 39 px line is 0.55 and the unknown gate adds
+  w (1 - sim) = 5.4, above tau 5.181. The glyph evidence is not used by the unknown gate. Candidate
+  fixes (M7.3): a D-veto (best D <= 0.10 never `unknown` through the similarity term alone) and/or
+  a glyph-based similarity term in the gate; tested tune-only on simulated-open data.
+* Match share fell to 0.560 at M7.1 (cap 0.20): M7.3 revised rule.
+* Optional result-model fields (`retrieval_source`, glyph evidence block): not added at M7.1.

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from itertools import pairwise
 from pathlib import Path
 
 import pandas as pd
@@ -116,6 +117,18 @@ def main() -> None:
         for r in paired(a0, b0):
             note = "SIGNIFICANT DROP" if (r[6] > r[5] and r[7] < 0.05) else r[8]
             L.append("| " + " | ".join(str(x) for x in r[:8]) + f" | {note} |")
+    ap_ = v["v03"][v["v03"].verdict == "approximate"]
+    L += ["\n## Top-1 family precision inside the `approximate` band (M7.1, val2, by D)\n",
+          "| D bucket | lines | top-1 correct | precision |", "|---|---|---|---|"]  # fmt: skip
+    edges = [0.0, 0.1, 0.2, 0.35, 0.6, 1.0, 99.0]
+    for lo, hi in pairwise(edges):
+        sub = ap_[(ap_.d >= lo) & (ap_.d < hi)]
+        if len(sub):
+            L.append(
+                f"| {lo:g} - {hi if hi < 99 else 'inf'} | {len(sub)} | {int(fam(sub).sum())} | {fam(sub).mean():.3f} |"
+            )
+    L.append(f"| all approximate | {len(ap_)} | {int(fam(ap_).sum())} | {fam(ap_).mean():.3f} |")
+    # approximate lines whose rival is a near-identical design are split off by the diagnosis script
     a.out.write_text("\n".join(L) + "\n")
     print("\n".join(L[:30]))
 
