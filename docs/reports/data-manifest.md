@@ -64,3 +64,12 @@ Distribution vs synth-unknown:
 * The LoRA training pool is a random-text pool in which every 1-3 character string occurs, so exclusion is enforced for strings of 4+ non-space characters only (`POOL_MIN_CHARS`); the overlap shown above is limited to shorter strings.
 * synth-val2 and synth-unknown2 may share strings with each other (different roles); both are disjoint from synth-tune, synth-val and synth-unknown.
 * The 1-3 character slice of synth-val2 has 100 lines (synth-val 144, synth-tune 160): the short-string vocabulary is small and its tune-side items were all used.
+
+## Frozen v0.1 baseline (per-line results; every M7 milestone compares against these)
+
+Engine: this repo at the M6 merge plus the M7.0 seams, `ingest.deskew_mode="legacy"` (reproduces v0.1, checked: 20/20 tune lines identical D and file), verdict values from the clean v0.1 tune refit (w 8.0, tau 3.9241, match_max_d 0.4, equivalent_delta 0.1). Run once each (logged in gate-reads.md).
+
+| file | sha256 |
+|---|---|
+| data/results/m7/v01-val2.parquet | `73041e0235173c27d4580872ba33a1efe98b93f628350fd43d6d4479ad13a0fe` |
+| data/results/m7/v01-unknown2.parquet | `fed2b34c2ead84e9734bcd69c64f195a27550d83b610691b9dd65ee88d89bccf` |

@@ -39,3 +39,14 @@ data exists on disk (verifier check E4.6).
 `tests/test_split_guard.py` fails if a script under `scripts/` or `bench/` named like a
 calibration/tuning step reads `synth-unknown`, `synth-val` or `synth-test` for fitting
 (allow-list of reporting-only readers).
+
+## Resolution (M7.0, 2026-12-29)
+
+| # | Action | Result |
+|---|---|---|
+| 1, 2 | `w`, `tau` re-derived on synth-tune with a simulated open set (rule in `docs/plans/M7.0.md`) | v0.1: w 8.0 / tau 3.924 (same w, now clean); v0.2: w 12 / tau 5.132 |
+| 3 | `match_max_d` re-derived on tune under rule 2' (the written rule was vacuous, amendment A1 before any gate read); hard-coded val number removed from the script | v0.1 0.4, v0.2 0.35 (was 0.6) |
+| 4-11 | unchanged (tune only / reported only) | - |
+| 12 | fresh gate sets `synth-val2` / `synth-unknown2`; old val/unknown become diagnostic | gates of M7.0 measured there |
+| 13 | open-set numbers re-measured on `synth-unknown2` (clean v0.1 baseline 0.633 correct-unknown, 0.010 false match) | 0.553 / 0.513 kept only as "leaked reference" |
+| guard | `tests/test_split_guard.py` | calibration/tuning scripts cannot name held-out sets; gate suites only through `gate_read` |

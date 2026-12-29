@@ -119,7 +119,7 @@ def calibrate(a: pd.DataFrame, o: pd.DataFrame, sizes: dict[str, int]) -> dict[s
         vo = verdicts(o, w, tau, float(md), EPS_DEFAULT, sizes)
         n_open_match = int((vo == "match").sum())
         n_eff = n + n_open_match * len(a) / len(o)
-        lb_pooled = wilson_lb(k, int(round(n_eff)))
+        lb_pooled = wilson_lb(k, round(n_eff))
         md_rows.append(
             {
                 "match_max_d": float(md),
