@@ -50,6 +50,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--limit", type=int, default=0, help="first N approved pages (pilot)")
     p.add_argument("--per-page", type=int, default=pages_cap())
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--resume", action="store_true", help="continue an interrupted run of --name")
 
     i = sub.add_parser("import", help="import real screenshots + labels.csv")
     i.add_argument("folder", type=Path)
@@ -62,6 +63,11 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--use-label-text", action="store_true")
     e.add_argument("--dpr-unknown", action="store_true")
     e.add_argument("--limit", type=int, default=0)
+
+    v = sub.add_parser("review", help="contact sheet of N random crops with labels")
+    v.add_argument("dataset", type=Path)
+    v.add_argument("-n", type=int, default=20)
+    v.add_argument("--seed", type=int, default=7)
 
     r = sub.add_parser("compare", help="compare result files (label=path ...)")
     r.add_argument("results", nargs="+")
@@ -78,14 +84,17 @@ def main(argv: list[str] | None = None) -> None:
 
         approved = pages.read_approved(a.urls)
         if a.limit:
-            approved = approved[: a.limit]
+            approved = pages.spread(approved, a.limit, a.seed)
         out = DATA_B / "real" / a.name
-        if (out / "labels.jsonl").exists():
+        done = out / "pages_done.txt"
+        skip = frozenset(done.read_text().split()) if a.resume and done.exists() else frozenset()
+        if (out / "labels.jsonl").exists() and not a.resume:
             raise SystemExit(f"{out} already has captures; choose a new --name")
         opts = CaptureOptions(out_dir=out, per_page_cap=a.per_page, seed=a.seed)
         run_capture(
             [(c.url, c.category) for c in approved], opts, Corpus.load(),
-            lambda n, u, k: print(f"[{n + 1}/{len(approved)}] {u}: {k} samples", flush=True),
+            skip=skip,
+            progress=lambda n, u, k: print(f"[{n + 1}/{len(approved)}] {u}: {k} samples", flush=True),
         )  # fmt: skip
         df = finalize(
             out,
@@ -113,6 +122,10 @@ def main(argv: list[str] | None = None) -> None:
             ev.report(df, f"{a.dataset.name}: engine {label}")
         )
         print(f"wrote {path}")
+    elif a.cmd == "review":
+        from bench.capture.review import review
+
+        print(review(a.dataset, a.n, a.seed))
     elif a.cmd == "compare":
         from bench.capture import eval as ev
 

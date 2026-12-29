@@ -13,7 +13,7 @@ Metrics (never gated):
 * ``out_of_index`` and ``holdout``: share of verdict ``unknown`` (correct) and of ``match``
   (false match).
 * ``system`` (OS fallback face): verdict mix only; there is no usable truth.
-* ``mixed`` rows are never scored.
+* ``mixed`` and ``unnamed`` rows are never scored.
 """
 
 from __future__ import annotations
@@ -31,6 +31,8 @@ import numpy as np
 import pandas as pd
 from scipy.stats import binomtest
 from tabulate import tabulate
+
+from bench.capture.label import UNSCORED
 
 log = logging.getLogger(__name__)
 MARGIN_PX = 6
@@ -137,7 +139,7 @@ def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: boo
 def run(dataset: Path, analyzer: Analyzer, limit: int | None = None) -> pd.DataFrame:
     """Analyse every scorable row (``mixed`` skipped); one result row per sample."""
     labels = pd.read_parquet(dataset / "labels.parquet")
-    labels = labels[labels.label_class != "mixed"].reset_index(drop=True)
+    labels = labels[~labels.label_class.isin(UNSCORED)].reset_index(drop=True)
     if limit:
         labels = labels.iloc[:limit]
     rows: list[dict[str, Any]] = []

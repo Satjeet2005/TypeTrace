@@ -6,7 +6,12 @@
 * ``holdout``      it is one of the held-out families (never indexed);
 * ``out_of_index`` a named face we do not have (commercial, custom or unindexed Google Font);
 * ``system``       an OS fallback or local face, not a usable ground truth;
-* ``mixed``        more than one used face, or no used face: the sample is not scored.
+* ``mixed``        more than one used face, or no used face: the sample is not scored;
+* ``unnamed``      a custom face whose name table gives no readable family name (stripped
+  or obfuscated): the design cannot be labelled, so it is not scored.
+
+``system`` is any face that is not a web font of the page, even when the name matches an indexed
+family (a locally installed Inter is the capture machine's choice, not the page's design).
 """
 
 from __future__ import annotations
@@ -18,7 +23,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-LABEL_CLASSES = ("in_index", "holdout", "out_of_index", "system", "mixed")
+LABEL_CLASSES = ("in_index", "holdout", "out_of_index", "system", "mixed", "unnamed")
+UNSCORED = ("mixed", "unnamed")
 
 _STYLE_WORDS = re.compile(
     r"\b(variable|regular|italic|oblique|bold|semibold|light|medium|thin|black|heavy|"
@@ -99,13 +105,13 @@ def classify(used: list[dict[str, object]], corpus: Corpus) -> Label:
         return Label("mixed", "")
     name, custom = names[0], any(bool(f.get("isCustomFont")) for f in faces)
     key = normalise(name)
+    if sum(ch.isalpha() for ch in name) < 2 or not name.isprintable():
+        return Label("unnamed", name, custom_font=custom)
+    if not custom:  # OS / locally installed face: never the page's own design
+        return Label("system", name, custom_font=False)
     if key in corpus.indexed:
         ref = corpus.indexed[key]
-        return Label("in_index", name, ref.slug, ref.group, custom)
+        return Label("in_index", name, ref.slug, ref.group, True)
     if key in corpus.holdout:
-        return Label("holdout", name, corpus.holdout[key].slug, "", custom)
-    if not custom and key in _SYSTEM:
-        return Label("system", name, custom_font=False)
-    if not custom:  # a local face we cannot verify (OS font): never a truth
-        return Label("system", name, custom_font=False)
+        return Label("holdout", name, corpus.holdout[key].slug, "", True)
     return Label("out_of_index", name, custom_font=True)

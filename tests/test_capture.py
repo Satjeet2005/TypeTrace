@@ -160,6 +160,7 @@ def test_capture_fixture_page(server: str, tmp_path: Path) -> None:
     assert by_text["System fallback text"]["label_class"] == "system"
     # wrapped, invisible and mixed-face text never become in_index samples
     assert "Invisible text" not in by_text
+    assert "Screen reader only" not in by_text  # clipped text: no pixels change, so no sample
     assert not any(r["text"].startswith("This paragraph") for r in rows)
     mixed = [r for r in rows if "faces" in r["text"]]
     assert all(r["label_class"] == "mixed" for r in mixed)
@@ -257,3 +258,13 @@ def test_runner_with_stub_engine(tmp_path: Path) -> None:
     assert "McNemar" in ev.compare({"v1": df, "v2": other})
     lo, hi = ev.wilson(5, 10)
     assert 0.2 < lo < 0.5 < hi < 0.8
+
+
+def test_spread_one_per_domain_across_categories() -> None:
+    cs = [pages.Candidate(f"https://{h}/", c, True, "", True) for h, c in [
+        ("a.com", "saas"), ("www.a.com", "news"), ("b.com", "saas"), ("c.org", "news"),
+        ("d.net", "docs"), ("e.net", "docs"), ("f.io", "saas")]]  # fmt: skip
+    got = pages.spread(cs, 4)
+    assert len(got) == 4
+    assert len({pages.host_of(c.url).split(".")[-2] for c in got}) == 4
+    assert {c.category for c in got} == {"saas", "news", "docs"}

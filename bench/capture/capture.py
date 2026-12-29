@@ -26,7 +26,8 @@ from bench.capture.pages import USER_AGENT_VERSION
 from bench.capture.profiles import Profile, profiles_for
 
 log = logging.getLogger(__name__)
-PAD_CSS = 8  # CSS px of context around the text box
+PAD_CSS = 3  # CSS px of context around the text box (less: fewer neighbouring lines)
+MIN_CHANGED_PX = 12  # pixels that must change when the text is made transparent
 PER_PROFILE_CAP = 4
 PER_PAGE_CAP = 8
 PAGE_DELAY_S = 2.0
@@ -216,6 +217,29 @@ def _one_sample(
     img = cv2.imdecode(np.frombuffer(png, np.uint8), cv2.IMREAD_COLOR)
     if img is None:
         return None
+    # visibility proof: the text must change pixels inside its own box (not sr-only, clipped, covered)
+    sel = f'[data-tt="{c["idx"]}"]'
+    page.evaluate(
+        "s => { const e = document.querySelector(s); e.dataset.ttc = e.style.cssText;"
+        " e.style.setProperty('color','transparent','important');"
+        " e.style.setProperty('-webkit-text-fill-color','transparent','important');"
+        " e.style.setProperty('text-shadow','none','important'); }",
+        sel,
+    )
+    try:
+        ref = cv2.imdecode(
+            np.frombuffer(page.screenshot(clip=clip, type="png"), np.uint8), cv2.IMREAD_COLOR
+        )
+    finally:
+        page.evaluate(
+            "s => { const e = document.querySelector(s); e.style.cssText = e.dataset.ttc; delete e.dataset.ttc; }",
+            sel,
+        )
+    if ref is None or ref.shape != img.shape:
+        return None
+    diff = np.abs(img.astype(np.int16) - ref.astype(np.int16)).max(axis=2) >= 40
+    if int(diff.sum()) < MIN_CHANGED_PX:
+        return None
     dpr = prof.dpr
     # text box inside the crop, device px (outward rounding)
     bx0, by0 = (x - clip["x"]) * dpr, (y - clip["y"]) * dpr
@@ -265,6 +289,7 @@ def _one_sample(
         if (css_px(c["size"]) or 0) >= 28
         else ("small" if (css_px(c["size"]) or 99) <= 14 else "text"),
         "flat_bg": _flat_background(img, max(2, int(PAD_CSS * dpr / 2))),
+        "ink_px": int(diff.sum()),
         "profile": prof.name,
         "profile_dpr": float(dpr),
         "profile_mobile": prof.mobile,
@@ -281,6 +306,7 @@ def run_capture(
     opts: CaptureOptions,
     corpus: Corpus,
     progress: Callable[[int, str, int], None] | None = None,
+    skip: frozenset[str] = frozenset(),
 ) -> list[dict[str, Any]]:
     """Capture ``(url, category)`` pairs; returns label rows (also appended to ``labels.jsonl``)."""
     images = opts.out_dir / "images"
@@ -293,8 +319,11 @@ def run_capture(
         env = {"os": f"{platform.system()} {platform.release()}", "browser": ""}
         try:
             for i, (url, category) in enumerate(urls):
+                if url in skip:  # finished in an earlier run (resume); the index i stays stable
+                    continue
                 profs = profiles_for(i, opts.profiles_per_page)
                 got = 0
+                errs: list[str] = []
                 for prof in profs:
                     s = sessions.get(prof.hinting) or sessions.setdefault(
                         prof.hinting, _Session(prof.hinting, pw)
@@ -322,6 +351,21 @@ def run_capture(
                         )
                     finally:
                         ctx.close()
+                with open(opts.out_dir / "pages_done.txt", "a") as fh:
+                    fh.write(url + "\n")
+                with open(opts.out_dir / "pages.jsonl", "a") as fh:
+                    fh.write(
+                        json.dumps(
+                            {
+                                "i": i,
+                                "url": url,
+                                "category": category,
+                                "samples": got,
+                                "errors": errs,
+                            }
+                        )
+                        + "\n"
+                    )
                 if progress:
                     progress(i, url, got)
                 time.sleep(opts.delay_s)

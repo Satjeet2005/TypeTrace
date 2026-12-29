@@ -145,3 +145,34 @@ def read_approved(path: Path) -> list[Candidate]:
 
 def file_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def spread(cands: list[Candidate], n: int, seed: int = 1) -> list[Candidate]:
+    """``n`` candidates, at most one per registrable-ish host, round-robin over categories.
+
+    Order inside a category is a seeded shuffle, so the pilot is reproducible but not biased
+    to the top of the list.
+    """
+    import random
+
+    rng = random.Random(seed)
+    by_cat: dict[str, list[Candidate]] = {}
+    for c in cands:
+        by_cat.setdefault(c.category, []).append(c)
+    for cat in by_cat.values():
+        rng.shuffle(cat)
+    out: list[Candidate] = []
+    hosts: set[str] = set()
+    cats = sorted(by_cat)
+    while len(out) < n and any(by_cat.values()):
+        for k in cats:
+            while by_cat[k]:
+                c = by_cat[k].pop()
+                h = ".".join(host_of(c.url).split(".")[-2:])
+                if h not in hosts:
+                    hosts.add(h)
+                    out.append(c)
+                    break
+            if len(out) >= n:
+                break
+    return out

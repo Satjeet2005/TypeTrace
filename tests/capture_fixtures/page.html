@@ -8,12 +8,14 @@ h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 12p
 .small { font-size: 12px; margin: 8px 0 }
 .wrap { width: 160px; font-size: 16px }
 .hidden { opacity: 0 }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
 </style></head><body>
 <h1>Hello world</h1>
 <p class="lora">Typography matters</p>
 <p class="fallback">System fallback text</p>
 <p class="small">Small print here</p>
 <p class="wrap">This paragraph wraps over several lines because it is narrow</p>
+<span class="sr">Screen reader only</span>
 <p class="hidden">Invisible text</p>
 <p class="small">Tiny <b style="font-family: 'Serif Brand'">mixed</b> faces</p>
 </body></html>
