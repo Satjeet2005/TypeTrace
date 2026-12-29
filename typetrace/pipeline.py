@@ -704,7 +704,7 @@ class Engine:
             best.tracking_px,
             best.dpr,
             req.dpr is not None,
-            best.d <= cfg.verdict.match_max_d,
+            best.d <= cfg.identifiability.reliable_max_d,
             text,
             obs,
             cfg,
@@ -807,7 +807,7 @@ def _resolution(
     ``ink_h / size_css`` device px per CSS px. A parameter whose 0.01 em (tracking) or 1 CSS px
     (size) step moves the extent by less than ``tol_px`` cannot be resolved (warning).
     With an unknown DPR the size interval is the union over ``plausible_dprs``. When the fit is
-    unreliable (best D above ``match_max_d``) no interval is reported: a precise-looking range
+    unreliable (best D above ``identifiability.reliable_max_d``) no interval is reported: a precise-looking range
     around a poor fit would mislead, so a ``measurement_unreliable`` warning is added instead.
     """
     tol = cfg.identifiability.tol_px

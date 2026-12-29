@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-GATE = re.compile(r"synth[-_]val2|synth[-_]unknown2|val2|unknown2")
+GATE = re.compile(r"synth[-_]val2|synth[-_]unknown2|synth[-_]short2|val2|unknown2|short2")
 TEST = re.compile(r"synth[-_]test")
 OLD_HELD_OUT = re.compile(
     r"synth[-_]val\b|synth[-_]unknown\b|unknown[-_]baseline|research/baseline"

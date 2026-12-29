@@ -165,12 +165,16 @@ refine_retrieval_top = 2
 # gates, reported separately, and carry a warning and a resolution interval.
 tol_px = 0.5
 # Reported intervals: half-widths calibrated so the interval contains the true value on 90% of
-# synth-tune lines whose fit is reliable (D <= match_max_d): q90 of |error| in device px
+# synth-tune lines whose fit is reliable (D <= reliable_max_d): q90 of |error| in device px
 # (size 0.71 px of ink height, tracking 4.22 px of line width). Read-only check on synth-val:
 # 90.8% / 89.1%. The gate tolerance above is NOT an accuracy claim; these are.
 size_range_px = 0.75
 tracking_range_px = 4.25
 plausible_dprs = [1.0, 2.0, 3.0]
+# Intervals are reported only for fits with D <= this. It is the D range the half-widths above were
+# calibrated on (0.6, the old match_max_d); it is decoupled from match_max_d so that recalibrating
+# the verdict does not silently change which lines get ranges (M7.0).
+reliable_max_d = 0.6
 
 [research]
 # Experiments swap the objective ("scorer") or the rasteriser ("renderer") by name. Plugin modules

@@ -375,6 +375,13 @@ def _number(rng: random.Random) -> str:
     return f"#{rng.randint(1000, 99999)}"
 
 
+def make_short_text(rng: random.Random) -> tuple[str, str]:
+    """One 1-3 character string for ``synth-short2``: new short words and small numbers."""
+    from bench.generators import vocab_gate as g
+
+    return rng.choice(g.GATE_SHORT2), "short"
+
+
 def make_text(rng: random.Random, split: Split = "tune") -> tuple[str, str]:
     """Return ``(text, category)``; 1-40 Latin characters."""
     v = vocab_split(split)

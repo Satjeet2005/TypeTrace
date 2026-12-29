@@ -26,7 +26,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 from bench.generators.chromium_render import ChromiumRenderer
-from bench.generators.vocab import Split, make_text
+from bench.generators.vocab import Split, make_short_text, make_text
 from typetrace.fonts.loader import FontInfo, load_font_info
 
 log = logging.getLogger(__name__)
@@ -45,9 +45,9 @@ class SuiteSpec:
     hinting: tuple[tuple[str, float], ...]  # (Chromium flag, probability)
     split: Split = "tune"
     holdout: bool = False  # draw fonts from the held-out families instead of the indexed ones
-    exclude: tuple[
-        str, ...
-    ] = ()  # suites whose strings (and the LoRA training pool) are never drawn
+    short_only: bool = False  # 1-3 character strings only (synth-short2)
+    # suites whose strings (and the LoRA training pool) are never drawn
+    exclude: tuple[str, ...] = ()
 
 
 SUITES: dict[str, SuiteSpec] = {
@@ -84,11 +84,21 @@ SUITES: dict[str, SuiteSpec] = {
         holdout=True,
         exclude=("synth-tune", "synth-val", "synth-unknown", "train-pool"),
     ),
+    # Added before any M7.1 code was evaluated: the power set for the 1-3 character gate (~400 lines).
+    "synth-short2": SuiteSpec(
+        "synth-short2",
+        400,
+        6003,
+        (("none", 0.7), ("slight", 0.3)),
+        split="gate",
+        short_only=True,
+        exclude=("synth-tune", "synth-val", "synth-unknown", "synth-val2", "synth-unknown2"),
+    ),
     "synth-test": SuiteSpec("synth-test", 4000, 2001, (("none", 0.7), ("slight", 0.3)), "test"),
 }
 
 LOCKED_SUITES = frozenset({"synth-test"})
-GATE_SUITES = frozenset({"synth-val2", "synth-unknown2"})
+GATE_SUITES = frozenset({"synth-val2", "synth-unknown2", "synth-short2"})
 TEST_RUNS_LOG = REPO_ROOT / "docs" / "reports" / "test_runs.md"
 GATE_READS_LOG = REPO_ROOT / "docs" / "reports" / "gate-reads.md"
 TRAIN_POOL = DATA_DIR / "_exclusions" / "train_pool.txt"
@@ -302,11 +312,11 @@ def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
     for i in range(spec.n):
         rng = random.Random(f"{spec.seed}-{i}")
         f, weight = _draw_font(rng, fonts)
-        text, cat = make_text(rng, spec.split)
+        text, cat = make_short_text(rng) if spec.short_only else make_text(rng, spec.split)
         for _ in range(200):  # redraw until the string is new (same RNG stream, deterministic)
             if not is_banned(text):
                 break
-            text, cat = make_text(rng, spec.split)
+            text, cat = make_short_text(rng) if spec.short_only else make_text(rng, spec.split)
         else:
             raise ValueError(f"{spec.name}: no unseen string after 200 draws (sample {i})")
         while not f.covers(text):  # skip fonts that lack a glyph (no Chromium fallback fonts)

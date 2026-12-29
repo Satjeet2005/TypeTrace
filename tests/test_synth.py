@@ -143,6 +143,8 @@ def test_gate_vocabulary_is_disjoint_from_the_original_vocabulary() -> None:
         + vocab_gate.GATE_HEADINGS
         + vocab_gate.GATE_NAV
         + vocab_gate.GATE_SHORT
+        + vocab_gate.GATE_SHORT2
     )
+    assert all(len(x.replace(" ", "")) <= 3 for x in vocab_gate.GATE_SHORT2)
     assert len(new) == len(set(new))
     assert not [s for s in new if s.lower() in old]

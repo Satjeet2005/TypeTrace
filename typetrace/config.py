@@ -216,6 +216,7 @@ class IdentifiabilityConfig(_Section):
     size_range_px: float  # half-width of the reported size interval (device px of ink height)
     tracking_range_px: float  # half-width of the tracking interval (device px of line width)
     plausible_dprs: tuple[float, ...]  # size interval covers all of these when DPR is unknown
+    reliable_max_d: float  # intervals are reported only when the best D is at most this
 
 
 class ResearchConfig(_Section):
