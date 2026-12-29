@@ -521,7 +521,14 @@ class Engine:
         next weight among the family's screened files of the same kind (static or variable,
         upright or italic). Files already picked are skipped; order is deterministic.
         """
-        wt = {str(i.path): i.weight for i in self.index.instances}
+        from typetrace.fit.search import get_font
+
+        # instance weight for variable fonts, OS/2 weight class for static files (weight is None)
+        inst_w = {str(i.path): i.weight for i in self.index.instances}
+
+        def weight_of(path: str) -> float:
+            w = inst_w.get(path)
+            return float(w) if w is not None else float(get_font(path).os2_weight_class)
 
         def kind(path: str) -> tuple[bool, bool]:
             name = Path(path).name.lower()
@@ -535,8 +542,8 @@ class Engine:
                 extra = [g for g in fam if g.path not in have][:1]
             else:
                 same = sorted(
-                    (g for g in fam if kind(g.path) == kind(f.path) and wt.get(g.path) is not None),
-                    key=lambda g: (wt[g.path] or 0.0, g.path),
+                    (g for g in fam if kind(g.path) == kind(f.path)),
+                    key=lambda g: (weight_of(g.path), g.path),
                 )
                 paths = [g.path for g in same]
                 extra = []
