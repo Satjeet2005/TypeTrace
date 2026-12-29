@@ -267,11 +267,21 @@ def main(
     sets: list[str] | None = None,
     name: str = "",
     leave_group_out: bool = False,
+    gate_milestone: str = "",
 ) -> None:
+    from contextlib import nullcontext
+
+    from bench.generators.synth import GATE_SUITES, gate_read
     from bench.m4_diag import apply_overrides
     from typetrace.config import default_config
 
-    labels, root = load_labels(suite)
+    gate = (
+        gate_read(gate_milestone, f"bench m4 --suite {suite} --n {n} --name {name} {sets or ''}")
+        if suite in GATE_SUITES and gate_milestone
+        else nullcontext()
+    )
+    with gate:  # gate-only suites need a milestone and are logged in docs/reports/gate-reads.md
+        labels, root = load_labels(suite)
     if (
         "family_slug" not in labels.columns
     ):  # flat fixture-font suites (synth-hinted): slug = family

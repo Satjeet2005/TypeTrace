@@ -130,3 +130,19 @@ def test_probe_height_recovers_fractional_flat_edges(top: float, bottom: float) 
     for r in range(60):  # exact area coverage of rows by [top, bottom)
         cov[r, 10:30] = max(0.0, min(r + 1, bottom) - max(r, top))
     assert probe_height_px(cov) == pytest.approx(bottom - top, abs=0.02)
+
+
+def test_gate_vocabulary_is_disjoint_from_the_original_vocabulary() -> None:
+    from bench.generators import vocab, vocab_gate
+
+    old = {
+        s.lower() for s in vocab.BUTTONS + vocab.HEADINGS + vocab.NAV + vocab.WORDS + vocab.SHORT
+    }
+    new = (
+        vocab_gate.GATE_BUTTONS
+        + vocab_gate.GATE_HEADINGS
+        + vocab_gate.GATE_NAV
+        + vocab_gate.GATE_SHORT
+    )
+    assert len(new) == len(set(new))
+    assert not [s for s in new if s.lower() in old]

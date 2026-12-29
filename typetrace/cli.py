@@ -191,6 +191,9 @@ def bench_m4(
         bool,
         typer.Option(help="Remove each line's true group from retrieval (simulated open set)."),
     ] = False,
+    gate_milestone: Annotated[
+        str, typer.Option(help="Milestone label; required (and logged) for synth-val2/unknown2.")
+    ] = "",
 ) -> None:
     """M4 gate metrics: run the full pipeline on a Synth suite."""
     from bench.m4_eval import main as run_m4
@@ -203,6 +206,7 @@ def bench_m4(
         sets=set_ or [],
         name=name,
         leave_group_out=leave_group_out,
+        gate_milestone=gate_milestone,
     )
 
 

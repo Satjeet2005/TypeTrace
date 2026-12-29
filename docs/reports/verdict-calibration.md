@@ -1,5 +1,19 @@
 # Verdict calibration (M4 step 6)
 
+> **ERRATUM (2026-12-29): this calibration leaked.** `unknown_sim_weight` (w = 8) was chosen by
+> sweeping w and keeping the value that flagged the most `synth-unknown` lines at 3% in-index
+> unknown (`cv_flagged`, the "held-out flagged" table below). The held-out-family set was therefore
+> a fitting set, and "54.3% of held-out lines flagged" (and the 0.553 repeated in the research
+> report) are in-sample numbers, not evaluations. Separately, the rule form of `match_max_d`
+> (Wilson lower bound instead of the plain 95% rule) was chosen after reading `synth-val`
+> precision (92.7% for the plain rule). `tau`, `equivalent_delta` and the numeric `match_max_d`
+> came from `synth-tune` only. Fix (M7.0): `w`, `tau` and `match_max_d` are re-derived on
+> `synth-tune` only, with a simulated open set (each tune line analysed with its true group removed
+> from the candidates), under rules written in `docs/plans/M7.0.md` before fitting; open-set
+> numbers are reported on the fresh gate set `synth-unknown2`. See `docs/reports/split-audit.md`
+> and `docs/reports/M7.0.md`. The numbers below are kept as history ("leaked reference").
+
+
 Tuned only on `synth-tune` (989 analysable lines, all fonts indexed) and `synth-unknown`
 (293 lines rendered in the 30 held-out families; the correct verdict is `unknown`). `synth-val` and
 `synth-test` were not read. Reproduce: `python scripts/calibrate_verdict.py` (offline, from

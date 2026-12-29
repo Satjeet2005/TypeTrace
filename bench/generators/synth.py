@@ -82,7 +82,7 @@ SUITES: dict[str, SuiteSpec] = {
         (("none", 0.7), ("slight", 0.3)),
         split="gate",
         holdout=True,
-        exclude=("synth-tune", "synth-val", "synth-unknown", "synth-val2", "train-pool"),
+        exclude=("synth-tune", "synth-val", "synth-unknown", "train-pool"),
     ),
     "synth-test": SuiteSpec("synth-test", 4000, 2001, (("none", 0.7), ("slight", 0.3)), "test"),
 }
@@ -128,20 +128,29 @@ def gate_read(milestone: str, command: str) -> Iterator[None]:
         _gate_depth -= 1
 
 
-def excluded_strings(spec: SuiteSpec) -> set[str]:
-    """Strings a suite must not draw: other suites' texts and the LoRA training pool (exact)."""
+POOL_MIN_CHARS = 4  # shorter strings cannot avoid the random-text training pool (every 2-3 letter combination is in it)
+
+
+def excluded_strings(spec: SuiteSpec) -> tuple[set[str], set[str]]:
+    """``(banned, banned_long)``: other suites' texts (any length) and the LoRA training pool.
+
+    The training pool is enforced only for strings of ``POOL_MIN_CHARS`` or more characters
+    (non-space); short strings overlap the pseudo-text pool by construction, and that overlap is
+    reported in the data manifest instead.
+    """
     out: set[str] = set()
+    pool: set[str] = set()
     for name in spec.exclude:
         if name == "train-pool":
             if TRAIN_POOL.exists():
-                out |= {ln for ln in TRAIN_POOL.read_text().split("\n") if ln}
+                pool |= {ln for ln in TRAIN_POOL.read_text().split("\n") if ln}
             else:
                 raise FileNotFoundError(
                     f"{TRAIN_POOL} missing: run scripts/leakage_check.py --seed 7004 --dump-pool {TRAIN_POOL}"
                 )
         else:  # generation reads texts only, never metrics
             out |= set(pd.read_parquet(DATA_DIR / name / "labels.parquet", columns=["text"]).text)
-    return out
+    return out, pool
 
 
 @contextmanager
@@ -285,13 +294,17 @@ def _draw_font(rng: random.Random, fonts: list[FontInfo]) -> tuple[FontInfo, int
 def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
     """Deterministic parameter sampling: sample ``i`` depends only on (suite seed, i)."""
     out = []
-    banned = excluded_strings(spec) if spec.exclude else set()
+    banned, banned_long = excluded_strings(spec) if spec.exclude else (set(), set())
+
+    def is_banned(t: str) -> bool:
+        return t in banned or (len(t.replace(" ", "")) >= POOL_MIN_CHARS and t in banned_long)
+
     for i in range(spec.n):
         rng = random.Random(f"{spec.seed}-{i}")
         f, weight = _draw_font(rng, fonts)
         text, cat = make_text(rng, spec.split)
         for _ in range(200):  # redraw until the string is new (same RNG stream, deterministic)
-            if text not in banned:
+            if not is_banned(text):
                 break
             text, cat = make_text(rng, spec.split)
         else:
