@@ -296,8 +296,9 @@ class Engine:
         else:
             hits = self.index.search_families(vec, k)
         glyph_pen: dict[str, float] = {}
+        injected: dict[str, int] = {}
         if self.glyph is not None and line is not None:
-            hits, glyph_pen = self._glyph_inject(hits, cov, line, exclude_groups)
+            hits, glyph_pen, injected = self._glyph_inject(hits, cov, line, exclude_groups)
         entries = build_shortlist(hits, self.index, cfg, force_slugs)
         if exclude_groups:
             entries = [e for e in entries if e.group not in exclude_groups]
@@ -405,6 +406,8 @@ class Engine:
                 "d": items[i].d,
                 "sim": items[i].sim,
                 "fused": fscore[i],
+                "pen": glyph_pen.get(items[i].group),
+                "inj": injected.get(items[i].group),
             }
             for i in order
         ]
@@ -505,8 +508,10 @@ class Engine:
     # ----------------------------------------------------------------- helpers
     def _glyph_inject(
         self, hits: list[Any], cov: Cov, line: Any, exclude_groups: tuple[str, ...]
-    ) -> tuple[list[Any], dict[str, float]]:
+    ) -> tuple[list[Any], dict[str, float], dict[str, int]]:
         """Add the glyph ranking's top designs after retrieval's first hit; per-design penalty.
+
+        Returns ``(hits, penalty per design, {injected design: 1-based glyph rank})``.
 
         Injected designs carry the retrieval floor similarity, so ``top_sim`` is unchanged.
         """
@@ -514,20 +519,21 @@ class Engine:
         crops, chars = glyph_crops(cov, line)
         res = self.glyph.score(crops, chars)
         if res is None or not hits:
-            return hits, {}
+            return hits, {}, {}
         pen = res.penalty
         groups: list[str] = self.glyph.groups
         pen_by = {g: float(pen[i]) for i, g in enumerate(groups)}
         if gc.inject_m <= 0:
-            return hits, pen_by
+            return hits, pen_by, {}
         have = {h.instances[0].group for h in hits}
         floor = hits[-1].score
         order = sorted(
             (i for i, g in enumerate(groups) if g not in exclude_groups),
             key=lambda i: (float(pen[i]), groups[i]),
         )[: gc.inject_m]
-        extra = [self.index.hit_for_group(groups[i], floor) for i in order if groups[i] not in have]
-        return [hits[0], *extra, *hits[1:]], pen_by
+        new = [(r + 1, groups[i]) for r, i in enumerate(order) if groups[i] not in have]
+        extra = [self.index.hit_for_group(g, floor) for _, g in new]
+        return [hits[0], *extra, *hits[1:]], pen_by, {g: r for r, g in new}
 
     def _rescue_families(
         self,
