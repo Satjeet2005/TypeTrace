@@ -23,11 +23,11 @@ lambda_chamfer = 1.0         # PLACEHOLDER
 lambda_ssim = 1.0            # PLACEHOLDER
 
 [verdict]
-# Calibrated by scripts/calibrate_verdict.py on synth-tune + synth-unknown (docs/reports/verdict-calibration.md)
-match_max_d = 0.6            # max match coverage with Wilson-95% lower bound on family precision >= 95%
-equivalent_delta = 0.1       # a different design within this D makes the line 'approximate'; sets contain the truth 96% (tune)
-unknown_sim_weight = 8.0     # unknown when D + w * (1 - top retrieval similarity) > unknown_max_score
-unknown_max_score = 3.924    # 3% of in-index synth-tune lines; flags 54% of held-out-family lines
+# Calibrated by scripts/calibrate_verdict.py on synth-tune ONLY (M7.0: simulated open set via leave-group-out; docs/reports/M7.0.md, docs/plans/M7.0.md)
+match_max_d = 0.35           # largest D with pooled (in-index + simulated-open) match precision Wilson-95% LB >= 0.95 (rule 2')
+equivalent_delta = 0.15      # smallest value whose equivalent sets contain the truth on >= 95% of synth-tune lines
+unknown_sim_weight = 12.0    # unknown when D + w * (1 - top retrieval similarity) > unknown_max_score; w maximises simulated-open unknown
+unknown_max_score = 5.131591531329346  # 97th percentile of in-index synth-tune scores (3% in-index unknown)
 n_disambiguating_chars = 5
 glyph_error_ok = 0.09          # p75 of per-glyph L1 at the TRUE parameters, 300 synth-tune lines (scripts/calibrate_glyph_error.py)
 glyph_error_warn = 0.42        # p95 of the same distribution
