@@ -61,6 +61,25 @@ def index_build(
     typer.echo(f"index: {len(data.instances)} instances, {len(data.embeddings)} vectors -> {out}")
 
 
+@index_app.command("build-glyph")
+def index_build_glyph(
+    index: Annotated[Path, typer.Option(help="Index directory.")] = _REPO_ROOT / "data" / "index",
+    model: Annotated[Path, typer.Option(help="Trained glyph model.")] = _REPO_ROOT
+    / "data"
+    / "models"
+    / "glyph-v1.pt",
+    device: Annotated[str, typer.Option(help="torch device for embedding.")] = "cpu",
+) -> None:
+    """Embed clean renders of every (instance, character) into glyph prototypes (M7.1)."""
+    from typetrace.index.glyph_protos import build_protos
+    from typetrace.index.store import FontIndex
+    from typetrace.output.index_store import write_glyph_protos
+
+    arrays = build_protos(FontIndex(index), model, device, progress=_progress)
+    path = write_glyph_protos(arrays, index)
+    typer.echo(f"glyph prototypes: {len(arrays['emb'])} (instance, char) pairs -> {path}")
+
+
 @app.command()
 def analyze(
     image: Path,
