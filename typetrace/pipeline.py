@@ -60,6 +60,7 @@ from typetrace.output.evidence import (
     write_trace,
 )
 from typetrace.text import TesseractOcr, measure_line, read_line
+from typetrace.text.glyph_boxes import glyph_crops
 from typetrace.verdict import FusionInput, Ranked, decide, disambiguating_chars, fused_scores
 
 log = logging.getLogger(__name__)
@@ -143,6 +144,19 @@ class Engine:
         self.embedder = DinoEmbedder(self.cfg, device=device)
         self.index.check_embedder(self.embedder.adapter_sha256)
         self.ocr = TesseractOcr(self.cfg)
+        self.glyph: Any = None
+        if self.cfg.glyph.enabled:
+            from typetrace.index.glyph import GlyphScorer
+            from typetrace.index.glyph_render import resolve_path
+
+            gc = self.cfg.glyph
+            self.glyph = GlyphScorer(
+                resolve_path(gc.model, ROOT),
+                resolve_path(gc.protos, ROOT),
+                self.index.groups,
+                gc.proto_tau,
+                gc.head_weight,
+            )
         self.workers = self.cfg.search.workers if workers is None else workers
         self._pool: ProcessPoolExecutor | None = None
         self._cancel: Callable[[], bool] | None = None  # set for the duration of analyze()
@@ -281,6 +295,9 @@ class Engine:
             ][:k]
         else:
             hits = self.index.search_families(vec, k)
+        glyph_pen: dict[str, float] = {}
+        if self.glyph is not None and line is not None:
+            hits, glyph_pen = self._glyph_inject(hits, cov, line, exclude_groups)
         entries = build_shortlist(hits, self.index, cfg, force_slugs)
         if exclude_groups:
             entries = [e for e in entries if e.group not in exclude_groups]
@@ -371,7 +388,12 @@ class Engine:
         top_sim = hits[0].score if hits else 0.0
         floor_sim = hits[-1].score if hits else 0.0
         items = [
-            FusionInput(by_path[r.path].group, r.points[0].d, group_sim.get(by_path[r.path].group))
+            FusionInput(
+                by_path[r.path].group,
+                r.points[0].d,
+                group_sim.get(by_path[r.path].group),
+                glyph_pen.get(by_path[r.path].group, 0.0),
+            )
             for r in fitted
         ]
         fscore = fused_scores(items, top_sim, floor_sim, len(text.replace(" ", "")), cfg)
@@ -481,6 +503,32 @@ class Engine:
         )
 
     # ----------------------------------------------------------------- helpers
+    def _glyph_inject(
+        self, hits: list[Any], cov: Cov, line: Any, exclude_groups: tuple[str, ...]
+    ) -> tuple[list[Any], dict[str, float]]:
+        """Add the glyph ranking's top designs after retrieval's first hit; per-design penalty.
+
+        Injected designs carry the retrieval floor similarity, so ``top_sim`` is unchanged.
+        """
+        gc = self.cfg.glyph
+        crops, chars = glyph_crops(cov, line)
+        res = self.glyph.score(crops, chars)
+        if res is None or not hits:
+            return hits, {}
+        pen = res.penalty
+        groups: list[str] = self.glyph.groups
+        pen_by = {g: float(pen[i]) for i, g in enumerate(groups)}
+        if gc.inject_m <= 0:
+            return hits, pen_by
+        have = {h.instances[0].group for h in hits}
+        floor = hits[-1].score
+        order = sorted(
+            (i for i, g in enumerate(groups) if g not in exclude_groups),
+            key=lambda i: (float(pen[i]), groups[i]),
+        )[: gc.inject_m]
+        extra = [self.index.hit_for_group(groups[i], floor) for i in order if groups[i] not in have]
+        return [hits[0], *extra, *hits[1:]], pen_by
+
     def _rescue_families(
         self,
         screen: list[FileFit],

@@ -219,6 +219,22 @@ class IdentifiabilityConfig(_Section):
     reliable_max_d: float  # intervals are reported only when the best D is at most this
 
 
+class GlyphConfig(_Section):
+    """Glyph channel (M7.1): per-character evidence from a frozen glyph network.
+
+    ``lam`` weighs the glyph log-probability gap in the fused family score; the top ``inject_m``
+    designs by glyph score join the shortlist after retrieval's first hit.
+    """
+
+    enabled: bool = False
+    model: str = "data/models/glyph-v1.pt"
+    protos: str = "data/index/glyph_protos.npz"
+    proto_tau: float = 0.02  # softmax temperature of the max-cosine prototype similarity
+    head_weight: float = 0.5  # weight of the group-head log-probability next to the prototypes
+    lam: float = 0.0  # fused score += lam * (best glyph log-prob - design's glyph log-prob)
+    inject_m: int = 0  # designs added to the shortlist from the glyph ranking
+
+
 class ResearchConfig(_Section):
     """Pluggable scorer / renderer for research experiments (defaults reproduce the baseline)."""
 
@@ -256,6 +272,7 @@ class Config(_Section):
     shortlist: ShortlistConfig
     fusion: FusionConfig
     identifiability: IdentifiabilityConfig
+    glyph: GlyphConfig = GlyphConfig()
     research: ResearchConfig = ResearchConfig()
     api: ApiConfig = ApiConfig()
 
