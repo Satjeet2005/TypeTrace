@@ -41,7 +41,7 @@ for r in lab.itertuples():
     )
     try:
         bg, fg = estimate_colors(crop)
-    except Exception:  # noqa: BLE001
+    except Exception:
         continue
     truth = lum(hexc(r.fg))
     for q in qs:
