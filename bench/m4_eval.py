@@ -268,6 +268,7 @@ def main(
     name: str = "",
     leave_group_out: bool = False,
     gate_milestone: str = "",
+    ids_file: Path | None = None,
 ) -> None:
     from contextlib import nullcontext
 
@@ -286,8 +287,12 @@ def main(
         "family_slug" not in labels.columns
     ):  # flat fixture-font suites (synth-hinted): slug = family
         labels["family_slug"] = labels.family.str.lower().str.replace(" ", "", regex=False)
-    stride = stride or max(1, len(labels) // n)
-    sub = labels.iloc[::stride].head(n).reset_index(drop=True)
+    if ids_file is not None:  # an explicit id list (tune-side experiments)
+        keep = set(json.loads(Path(ids_file).read_text()))
+        sub = labels[labels.id.isin(keep)].sort_values("id").reset_index(drop=True)
+    else:
+        stride = stride or max(1, len(labels) // n)
+        sub = labels.iloc[::stride].head(n).reset_index(drop=True)
     engine = Engine(
         config=apply_overrides(default_config(), sets or []), workers=workers, device=device
     )

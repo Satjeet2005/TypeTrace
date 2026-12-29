@@ -154,6 +154,7 @@ class SearchConfig(_Section):
     screen_top_n: int
     size_line_steps: tuple[float, ...]
     refine_top_k: int
+    refine_extra: str = "none"  # SL-01: also refine "second" best / weight "neighbours" of a family
     powell_maxfev: int
     weight_coarse_step: int
     weight_fine_step: int

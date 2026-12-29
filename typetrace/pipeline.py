@@ -369,6 +369,8 @@ class Engine:
             if best_f is not None and best_f.path not in picked:
                 picks.append(best_f)
                 picked.add(best_f.path)
+        if cfg.search.refine_extra != "none":
+            picks = self._extra_files(picks, ranked, by_path, cfg.search.refine_extra)
         try_int = float("inf") if req.hinting_prior == "mac_win" else 0.25
         refined = self._map(
             _refine_job,
@@ -506,6 +508,47 @@ class Engine:
         )
 
     # ----------------------------------------------------------------- helpers
+    def _extra_files(
+        self,
+        picks: list[FileFit],
+        ranked: list[FileFit],
+        by_path: dict[str, ShortlistEntry],
+        mode: str,
+    ) -> list[FileFit]:
+        """SL-01: add more files of each picked family to the refinement set.
+
+        ``second``: the next-best screened file of the family. ``neighbours``: the previous and
+        next weight among the family's screened files of the same kind (static or variable,
+        upright or italic). Files already picked are skipped; order is deterministic.
+        """
+        wt = {str(i.path): i.weight for i in self.index.instances}
+
+        def kind(path: str) -> tuple[bool, bool]:
+            name = Path(path).name.lower()
+            return ("[" in name, "italic" in name)
+
+        have = {f.path for f in picks}
+        out = list(picks)
+        for f in picks:
+            fam = [g for g in ranked if by_path[g.path].slug == by_path[f.path].slug]
+            if mode == "second":
+                extra = [g for g in fam if g.path not in have][:1]
+            else:
+                same = sorted(
+                    (g for g in fam if kind(g.path) == kind(f.path) and wt.get(g.path) is not None),
+                    key=lambda g: (wt[g.path] or 0.0, g.path),
+                )
+                paths = [g.path for g in same]
+                extra = []
+                if f.path in paths:
+                    i = paths.index(f.path)
+                    extra = [same[j] for j in (i - 1, i + 1) if 0 <= j < len(same)]
+                extra = [g for g in extra if g.path not in have]
+            for g in extra:
+                have.add(g.path)
+                out.append(g)
+        return out
+
     def _glyph_inject(
         self, hits: list[Any], cov: Cov, line: Any, exclude_groups: tuple[str, ...]
     ) -> tuple[list[Any], dict[str, float], dict[str, int]]:
