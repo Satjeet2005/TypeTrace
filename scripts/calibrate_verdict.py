@@ -12,8 +12,11 @@ Selection rules (written in docs/plans/M7.0.md before any fit):
 1. ``unknown <=> D + w * (1 - top_sim) > tau``. For each ``w`` in the grid, ``tau`` is the 97th
    percentile of in-index scores (in-index unknown <= 3%); pick the ``w`` with the highest
    simulated-open flag rate (ties: smaller ``w``).
-2. ``match_max_d``: largest D whose family precision (Wilson 95% lower bound) among in-index lines
-   that would be ``match`` is >= 0.95.
+2. ``match_max_d`` (amendment A1; the plain rule, in-index precision only, is vacuous because
+   in-index tune precision never falls below the bound): the largest D whose *pooled* precision
+   has a Wilson 95% lower bound >= 0.95. The pool is the in-index lines that would be ``match``
+   plus the simulated-open lines that would be ``match`` (always wrong), the open lines weighted
+   to the size of the in-index set (half of all queries out-of-index).
 3. ``equivalent_delta``: smallest value whose equivalent sets contain the truth in >= 95% of lines.
 
 No held-out-family, validation, gate or test result is read here (tests/test_split_guard.py).
@@ -114,6 +117,9 @@ def calibrate(a: pd.DataFrame, o: pd.DataFrame, sizes: dict[str, int]) -> dict[s
         k, n = int(fam[m].sum()), int(m.sum())
         lb = wilson_lb(k, n)
         vo = verdicts(o, w, tau, float(md), EPS_DEFAULT, sizes)
+        n_open_match = int((vo == "match").sum())
+        n_eff = n + n_open_match * len(a) / len(o)
+        lb_pooled = wilson_lb(k, int(round(n_eff)))
         md_rows.append(
             {
                 "match_max_d": float(md),
@@ -121,9 +127,11 @@ def calibrate(a: pd.DataFrame, o: pd.DataFrame, sizes: dict[str, int]) -> dict[s
                 "precision": k / n if n else 0.0,
                 "wilson_lb": lb,
                 "open_sim_match": float((vo == "match").mean()),
+                "pooled_precision": k / n_eff if n_eff else 0.0,
+                "pooled_wilson_lb": lb_pooled,
             }
         )
-        if n and lb >= MIN_PRECISION:
+        if n and lb_pooled >= MIN_PRECISION:
             chosen_md = float(md)
     if chosen_md is None:
         raise SystemExit("no match_max_d reaches the Wilson lower bound; stop and report")
@@ -192,7 +200,15 @@ def main() -> None:
     print(
         table(
             res["match_d_grid"],
-            ["match_max_d", "n_match", "precision", "wilson_lb", "open_sim_match"],
+            [
+                "match_max_d",
+                "n_match",
+                "precision",
+                "wilson_lb",
+                "open_sim_match",
+                "pooled_precision",
+                "pooled_wilson_lb",
+            ],
         )
     )  # type: ignore[arg-type]
     print("\nequivalent_delta sweep:\n")

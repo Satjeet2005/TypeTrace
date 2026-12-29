@@ -75,6 +75,21 @@ def main() -> None:
         out.append(
             f"* families: {d.family_slug.nunique()} ({'held-out' if spec.holdout else 'indexed'})\n"
         )
+    out += [
+        "## Notes",
+        "",
+        "* Phrases come from `bench/generators/vocab_gate.py` (new items, disjoint from the original "
+        "vocabulary, asserted in `tests/test_synth.py`); body strings are new combinations of the tune "
+        "words; numbers use the same generators.",
+        "* The LoRA training pool is a random-text pool in which every 1-3 character string occurs, so "
+        "exclusion is enforced for strings of 4+ non-space characters only (`POOL_MIN_CHARS`); the "
+        "overlap shown above is limited to shorter strings.",
+        "* synth-val2 and synth-unknown2 may share strings with each other (different roles); both are "
+        "disjoint from synth-tune, synth-val and synth-unknown.",
+        "* The 1-3 character slice of synth-val2 has 100 lines (synth-val 144, synth-tune 160): the "
+        "short-string vocabulary is small and its tune-side items were all used.",
+        "",
+    ]
     (ROOT / "docs" / "reports" / "data-manifest.md").write_text("\n".join(out))
     print("\n".join(out))
 

@@ -1,0 +1,9 @@
+# Gate-set reads (synth-val2, synth-unknown2)
+
+Each row is one read of a gate-only suite. Rule: once per milestone, at the gate. Calibration,
+tuning and research scripts must not read them (`tests/test_split_guard.py`).
+
+| UTC time | milestone | commit | command |
+|---|---|---|---|
+| 2026-12-29 | M7.0 setup | c7040d4 | scripts/make_manifest.py (labels only: strings, distributions, hashes; no engine result) |
+| 2026-12-29 04:18:39 | M7.0-v0.1-baseline | c7040d4 | bench m4 --suite synth-val2 --n 1000 --name v01-val2 ['ingest.deskew_mode="legacy"', 'verdict.unknown_sim_weight=8.0', 'verdict.unknown_max_score=3.9241320997680664', 'verdict.match_max_d=0.4', 'verdict.equivalent_delta=0.1'] |
