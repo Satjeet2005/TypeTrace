@@ -180,3 +180,12 @@ m=3 identical to m=2; lam 0.05 adds 0.1-0.2 pt. Chosen: `lam = 0.03`, `inject_m 
 `refine_retrieval_top = 3`, glyph enabled. The verdict is then refitted tune-only (plan §2).
 Limitation: the post-hoc subset approximates the refined set of the real inject_m = 2 run; the final
 tune runs below use the committed config.
+
+## 2026-12-29: M7.1 verdict refit (tune-only, rules of docs/plans/M7.0.md incl. A1)
+
+Final tune runs on the committed glyph config (in-index `tune-v03`, leave-group-out `tune-v03-lgo`):
+family top-1 0.906 (M7.0 0.884), <= 6 chars 0.868 (0.832), p50 1.91 s. Refit: w 12.0 (unchanged),
+tau 5.1814 (was 5.1316), match_max_d 0.20 (was 0.35), equivalent_delta 0.10 (was 0.15). In-index
+verdicts match 573 / approximate 363 / unknown 30 / equivalent_set 23; simulated-open unknown 704.
+The lower match_max_d is what rule 2' returns: with the glyph penalty the open-set lines that reach
+`match` sit at larger D. Consequence to report at the gate: match share falls.
