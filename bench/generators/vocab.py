@@ -12,7 +12,7 @@ import hashlib
 import random
 from typing import Literal
 
-Split = Literal["tune", "test"]
+Split = Literal["tune", "test", "gate"]
 
 BUTTONS = [
     "Sign in",
@@ -339,7 +339,20 @@ def _pool(items: list[str], split: Split) -> list[str]:
 
 
 def vocab_split(split: Split) -> dict[str, list[str]]:
-    """Category -> items belonging to ``split`` (sorted, deterministic)."""
+    """Category -> items belonging to ``split`` (sorted, deterministic).
+
+    ``gate`` (synth-val2 / synth-unknown2): new phrases from ``vocab_gate`` plus the tune words.
+    """
+    if split == "gate":
+        from bench.generators import vocab_gate as g
+
+        return {
+            "button": sorted(g.GATE_BUTTONS),
+            "heading": sorted(g.GATE_HEADINGS),
+            "nav": sorted(g.GATE_NAV),
+            "word": _pool(WORDS, "tune"),
+            "short": sorted(g.GATE_SHORT),
+        }
     return {
         "button": _pool(BUTTONS, split),
         "heading": _pool(HEADINGS, split),

@@ -22,23 +22,14 @@ from train_retrieval import ROOT, RenderSet, pseudo_text
 from typetrace.index.corpus import load_corpus_config
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--seed", type=int, default=7003)
-    ap.add_argument("--steps", type=int, default=16000)
-    ap.add_argument("--bs", type=int, default=48)
-    ap.add_argument("--suite", default="synth-tune")
-    a = ap.parse_args()
-    ds = RenderSet(a.steps * a.bs, a.seed)
+def training_pool(seed: int, steps: int, bs: int) -> tuple[set[str], set[str], RenderSet]:
+    """Replay the LoRA training text draws; returns ``(pool, held-out slugs, dataset)``."""
+    ds = RenderSet(steps * bs, seed)
     _, holdout = load_corpus_config()
     held = {h.slug for h in holdout}
-    train_groups = set(ds.slugs)
-    assert not train_groups & held, "held-out family among training classes"
-    paths = {p.parent.name for fonts in ds.fonts for f in fonts for p in [f.path]}
-    assert not paths & held, "held-out font file used in training"
     pool: set[str] = set()
     for i in range(len(ds)):
-        rng = random.Random(f"{a.seed}-{i}")
+        rng = random.Random(f"{seed}-{i}")
         while True:  # same draw order as RenderSet.__getitem__ (render failures ignored)
             label = rng.randrange(len(ds.slugs))
             info = rng.choice(ds.fonts[label])
@@ -48,6 +39,27 @@ def main() -> None:
             pool.add(text)
             if info.covers(text):
                 break
+    return pool, held, ds
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=7003)
+    ap.add_argument("--steps", type=int, default=16000)
+    ap.add_argument("--bs", type=int, default=48)
+    ap.add_argument("--suite", default="synth-tune")
+    ap.add_argument("--dump-pool", type=Path, default=None, help="write the training pool here")
+    a = ap.parse_args()
+    pool, held, ds = training_pool(a.seed, a.steps, a.bs)
+    train_groups = set(ds.slugs)
+    assert not train_groups & held, "held-out family among training classes"
+    paths = {p.parent.name for fonts in ds.fonts for f in fonts for p in [f.path]}
+    assert not paths & held, "held-out font file used in training"
+    if a.dump_pool:
+        a.dump_pool.parent.mkdir(parents=True, exist_ok=True)
+        a.dump_pool.write_text("\n".join(sorted(pool)) + "\n")
+        print(f"wrote {len(pool)} strings to {a.dump_pool}")
+        return
     if a.suite == "synth-test":
         raise SystemExit("synth-test is locked (read only by the frozen run)")
     labels = pd.read_parquet(ROOT / "data" / "datasets" / a.suite / "labels.parquet")

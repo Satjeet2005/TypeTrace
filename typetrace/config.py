@@ -78,7 +78,9 @@ class ParityConfig(_Section):
 class IngestConfig(_Section):
     """Preprocessing thresholds."""
 
+    deskew_mode: Literal["off", "confident", "legacy"]
     deskew_threshold_deg: float
+    deskew_min_gain: float
     skew_max_deg: float
     skew_step_deg: float
     min_color_distance: float

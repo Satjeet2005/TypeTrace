@@ -243,7 +243,7 @@ class Engine:
                     emit(TraceEvent(type="candidate", font_id=fid, d=round(d, 5), step=step))
 
         t = time.perf_counter()
-        pre = preprocess(load_image(req.image_path), req.bbox_px)
+        pre = preprocess(load_image(req.image_path), req.bbox_px, cfg.ingest)
         cov = pre.coverage
         t = lap("preprocess", t)
         warnings: list[WarningItem] = []

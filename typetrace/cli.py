@@ -188,7 +188,8 @@ def bench_m4(
         list[str] | None, typer.Option("--set", help="section.key=json override")
     ] = None,
     leave_group_out: Annotated[
-        bool, typer.Option(help="Remove each line's true group from retrieval (simulated open set).")
+        bool,
+        typer.Option(help="Remove each line's true group from retrieval (simulated open set)."),
     ] = False,
 ) -> None:
     """M4 gate metrics: run the full pipeline on a Synth suite."""

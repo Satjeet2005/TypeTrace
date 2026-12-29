@@ -44,7 +44,10 @@ n_samples = 200
 seed = 1234
 
 [ingest]
-deskew_threshold_deg = 0.5   # deskew only above this
+deskew_mode = "confident"    # off | confident | legacy (v0.1: rotate whenever |angle| > threshold)
+deskew_threshold_deg = 0.5   # never rotate below this
+deskew_min_gain = 0.05       # confident: row-profile sharpness gain over level text; 0 false rotations on
+                             # 400 level synth-tune lines (max gain 0.032), scripts/experiments/deskew_gain.py
 skew_max_deg = 5.0
 skew_step_deg = 0.1
 min_color_distance = 8.0     # k-means centres closer than this -> no text
