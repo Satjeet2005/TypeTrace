@@ -67,7 +67,7 @@ def decide(
             "unknown",
             [],
             f"best D {best.d:.3f}, retrieval similarity {sim:.2f}: "
-            f"score {score:.2f} above {vc.unknown_max_score}",
+            f"score {score:.2f} above {vc.unknown_max_score:.3f}",
         )
     rivals = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
     label: VerdictLabel
