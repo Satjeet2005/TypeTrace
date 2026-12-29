@@ -85,5 +85,5 @@ for a in ("base", "second", "neighbours"):
         print(
             f"step 0 ({a}): true file among refined files {k}/{n} = {k / n:.3f} (kill below 0.75)"
         )
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         print("step 0", a, "n/a", e)

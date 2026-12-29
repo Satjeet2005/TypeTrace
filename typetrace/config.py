@@ -84,6 +84,9 @@ class IngestConfig(_Section):
     skew_max_deg: float
     skew_step_deg: float
     min_color_distance: float
+    fg_mode: Literal["kmeans", "extreme"] = "kmeans"  # W2: extend the fg endpoint to extreme ink
+    fg_extreme_q: float = 0.02  # quantile of ink pixels (t > 0.5) that sets the extreme endpoint
+    fg_extreme_max: float = 1.5  # cap on the endpoint extension (x the k-means fg-bg distance)
 
 
 class OcrConfig(_Section):
@@ -154,6 +157,8 @@ class SearchConfig(_Section):
     screen_top_n: int
     size_line_steps: tuple[float, ...]
     refine_top_k: int
+    weight_search_margin: float = 0.0  # W1 trigger theta (0 = off): refine every static weight
+    weight_search_max_files: int = 12
     refine_extra: str = "none"  # SL-01: also refine "second" best / weight "neighbours" of a family
     powell_maxfev: int
     weight_coarse_step: int

@@ -377,6 +377,14 @@ class Engine:
             [(f.path, f.points[0], text, obs, facts, cfg, try_int, ex) for f in picks],
         )
         candidates(refined)
+        w1_info: dict[str, float] = {}
+        if cfg.search.weight_search_margin > 0:
+            more, w1_info = self._weight_search(
+                picks, ranked, by_path, text, obs, facts, cfg, try_int, ex
+            )
+            if more:
+                refined = refined + more
+                candidates(more)
         t = lap("refine", t)
         if win is not None:
             text, facts, obs = full_text, full_facts, full_obs
@@ -414,6 +422,7 @@ class Engine:
             for i in order
         ]
         meta_info = {
+            **w1_info,
             "top_sim": top_sim,
             "floor_sim": floor_sim,
             "n_chars": len(text.replace(" ", "")),
@@ -508,6 +517,66 @@ class Engine:
         )
 
     # ----------------------------------------------------------------- helpers
+    def _weight_search(
+        self,
+        picks: list[FileFit],
+        ranked: list[FileFit],
+        by_path: dict[str, ShortlistEntry],
+        text: str,
+        obs: Any,
+        facts: Any,
+        cfg: Config,
+        try_int: float,
+        ex: Any,
+    ) -> tuple[list[FileFit], dict[str, float]]:
+        """W1: weight-only refinement of the static files of weight-uncertain families.
+
+        For each picked design with a static best file, ``margin`` = screening D of the best file
+        of a different weight class minus the best file's D. Below ``search.weight_search_margin``
+        every other static file of the family (same upright/italic kind, at most
+        ``weight_search_max_files``) is refined from its own screening point.
+        """
+        from typetrace.fit.search import get_font
+
+        theta = cfg.search.weight_search_margin
+        have = {f.path for f in picks}
+        todo: list[FileFit] = []
+        margins: list[float] = []
+        for f in picks:
+            name = Path(f.path).name.lower()
+            if "[" in name:
+                continue  # variable file: continuous weight sweep already in the fit
+            fam = [
+                g
+                for g in ranked
+                if by_path[g.path].slug == by_path[f.path].slug
+                and "[" not in Path(g.path).name.lower()
+                and ("italic" in Path(g.path).name.lower()) == ("italic" in name)
+            ]
+            wcls = {g.path: get_font(g.path).os2_weight_class for g in fam}
+            others = [g for g in fam if wcls[g.path] != wcls[f.path]]
+            if not others:
+                continue
+            m = min(g.points[0].d for g in others) - f.points[0].d
+            margins.append(m)
+            if m < theta:
+                n_fam = 0
+                for g in sorted(others, key=lambda g: (g.points[0].d, g.path)):
+                    if g.path not in have and n_fam < cfg.search.weight_search_max_files:
+                        have.add(g.path)
+                        todo.append(g)
+                        n_fam += 1
+        info = {
+            "w1_margin": min(margins) if margins else float("nan"),
+            "w1_triggered": float(bool(todo)),
+        }
+        if not todo:
+            return [], info
+        out = self._map(
+            _refine_job, [(g.path, g.points[0], text, obs, facts, cfg, try_int, ex) for g in todo]
+        )
+        return out, info
+
     def _extra_files(
         self,
         picks: list[FileFit],
