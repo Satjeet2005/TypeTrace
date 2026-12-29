@@ -5,7 +5,11 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-d = Path(__file__).resolve().parents[1] / "docs/ui/screenshots" / (sys.argv[1] if len(sys.argv) > 1 else "landing-parity")
+d = (
+    Path(__file__).resolve().parents[1]
+    / "docs/ui/screenshots"
+    / (sys.argv[1] if len(sys.argv) > 1 else "landing-parity")
+)
 for proto in sorted(d.glob("*-proto.png")):
     react = d / proto.name.replace("-proto", "-react")
     if not react.exists():
