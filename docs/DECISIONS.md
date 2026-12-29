@@ -189,3 +189,4 @@ tau 5.1814 (was 5.1316), match_max_d 0.20 (was 0.35), equivalent_delta 0.10 (was
 verdicts match 573 / approximate 363 / unknown 30 / equivalent_set 23; simulated-open unknown 704.
 The lower match_max_d is what rule 2' returns: with the glyph penalty the open-set lines that reach
 `match` sit at larger D. Consequence to report at the gate: match share falls.
+- 2026-12-29: CLAUDE.md M7.1 row marked gates met, pending merge (report docs/reports/M7.1.md).
