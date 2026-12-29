@@ -1,0 +1,457 @@
+{
+ "region": {
+  "x0": 18,
+  "y0": 22,
+  "x1": 51,
+  "y1": 42
+ },
+ "verdict": "unknown",
+ "assumed_dpr": null,
+ "best": {
+  "font_id": "AlegreyaSans-LightItalic.ttf",
+  "family": "Alegreya Sans",
+  "style": "Light Italic",
+  "license": "OFL-1.1",
+  "params": {
+   "size_px": 22.076822903846065,
+   "weight": null,
+   "tracking_px": -1.7661458323076853,
+   "offset_x_px": -1.714768409729004,
+   "offset_y_px": 2.8431997299194336,
+   "hinting": "light",
+   "dpr": 1.0,
+   "advance_mode": "linear",
+   "axes": {}
+  },
+  "d_score": 1.76312,
+  "rank": 0,
+  "margin_to_next": 0.07965,
+  "in_equivalent_set": false,
+  "group": "alegreyasans",
+  "canonical_family": "Alegreya Sans",
+  "members": []
+ },
+ "candidates": [
+  {
+   "font_id": "AlegreyaSans-LightItalic.ttf",
+   "family": "Alegreya Sans",
+   "style": "Light Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 22.076822903846065,
+    "weight": null,
+    "tracking_px": -1.7661458323076853,
+    "offset_x_px": -1.714768409729004,
+    "offset_y_px": 2.8431997299194336,
+    "hinting": "light",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.76312,
+   "rank": 0,
+   "margin_to_next": 0.07965,
+   "in_equivalent_set": false,
+   "group": "alegreyasans",
+   "canonical_family": "Alegreya Sans",
+   "members": []
+  },
+  {
+   "font_id": "MonaSans-Italic[wdth,wght].ttf",
+   "family": "Mona Sans",
+   "style": "ExtraLight Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 19.469678598235717,
+    "weight": 400.0,
+    "tracking_px": -1.5575742878588574,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.84277,
+   "rank": 1,
+   "margin_to_next": -0.13004,
+   "in_equivalent_set": false,
+   "group": "monasans",
+   "canonical_family": "Mona Sans",
+   "members": []
+  },
+  {
+   "font_id": "Lilex-Italic[wght].ttf",
+   "family": "Lilex",
+   "style": "Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 19.883141464160886,
+    "weight": 515.899469641621,
+    "tracking_px": -1.590651317132871,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.71273,
+   "rank": 2,
+   "margin_to_next": 0.04858,
+   "in_equivalent_set": false,
+   "group": "lilex",
+   "canonical_family": "Lilex",
+   "members": []
+  },
+  {
+   "font_id": "SourceSans3[wght].ttf",
+   "family": "Source Sans 3",
+   "style": "ExtraLight",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 21.234278144608346,
+    "weight": 700.0,
+    "tracking_px": -1.592570860845626,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.76131,
+   "rank": 3,
+   "margin_to_next": -0.04226,
+   "in_equivalent_set": false,
+   "group": "sourcesans3",
+   "canonical_family": "Source Sans 3",
+   "members": []
+  },
+  {
+   "font_id": "AlegreyaSans-Italic.ttf",
+   "family": "Alegreya Sans",
+   "style": "Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 21.990520954033634,
+    "weight": null,
+    "tracking_px": -1.7592416763226908,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.71905,
+   "rank": 4,
+   "margin_to_next": null,
+   "in_equivalent_set": false,
+   "group": "alegreyasans",
+   "canonical_family": "Alegreya Sans",
+   "members": []
+  }
+ ],
+ "disambiguating_chars": [
+  "J",
+  "3",
+  "Y",
+  "j",
+  "9"
+ ],
+ "css": [
+  {
+   "font_family": "Alegreya Sans",
+   "font_size_px": 22.08,
+   "font_weight": 400.0,
+   "letter_spacing_em": -0.08,
+   "line_height_px": null,
+   "css": "font-family: \"Alegreya Sans\";\nfont-size: 22.08px;\nfont-weight: 400;\nletter-spacing: -0.080em;"
+  }
+ ],
+ "evidence": {
+  "overlay_png": "overlay.png",
+  "heatmap_png": "heatmap.png",
+  "original_png": "original.png",
+  "reconstruction_png": "reconstruction.png",
+  "trace_jsonl": null,
+  "per_glyph_error": [
+   {
+    "char": "E",
+    "cluster": 0,
+    "l1": 0.5636649260060804
+   },
+   {
+    "char": "d",
+    "cluster": 1,
+    "l1": 0.5786642579588714
+   },
+   {
+    "char": "i",
+    "cluster": 2,
+    "l1": 0.6354699593786463
+   },
+   {
+    "char": "t",
+    "cluster": 3,
+    "l1": 0.6588882969307385
+   }
+  ],
+  "glyph_boxes": [
+   {
+    "char": "E",
+    "cluster": 0,
+    "x0": 5.0,
+    "y0": -1.0,
+    "x1": 15.0,
+    "y1": 14.0
+   },
+   {
+    "char": "d",
+    "cluster": 1,
+    "x0": 12.0,
+    "y0": -2.0,
+    "x1": 21.0,
+    "y1": 14.0
+   },
+   {
+    "char": "i",
+    "cluster": 2,
+    "x0": 20.0,
+    "y0": -1.0,
+    "x1": 24.0,
+    "y1": 14.0
+   },
+   {
+    "char": "t",
+    "cluster": 3,
+    "x0": 23.0,
+    "y0": 0.0,
+    "x1": 30.0,
+    "y1": 14.0
+   }
+  ],
+  "crop_origin_px": [
+   0,
+   0
+  ],
+  "crop_size_px": [
+   33,
+   20
+  ],
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
+ },
+ "timing_ms": {
+  "preprocess": 1.8,
+  "ocr": 94.6,
+  "metrics": 2.0,
+  "retrieval": 44.1,
+  "screen": 1461.1,
+  "refine": 585.2,
+  "verdict_css": 18.2,
+  "total": 2221.9
+ },
+ "size_css_range": null,
+ "tracking_em_range": null,
+ "rendering_profile": "unhinted_linear_advances",
+ "warnings": [
+  "font size cannot be resolved at this size (ink height too small)",
+  "the fit is poor: size and letter spacing cannot be reported reliably",
+  "best D 1.763, retrieval similarity 0.49: score 5.86 above 3.924"
+ ],
+ "warning_items": [
+  {
+   "code": "size_unresolvable",
+   "severity": "warn",
+   "text": "font size cannot be resolved at this size (ink height too small)"
+  },
+  {
+   "code": "measurement_unreliable",
+   "severity": "warn",
+   "text": "the fit is poor: size and letter spacing cannot be reported reliably"
+  },
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "best D 1.763, retrieval similarity 0.49: score 5.86 above 3.924"
+  }
+ ],
+ "text": "Edit",
+ "ocr": {
+  "text": "Edit",
+  "conf": 0.9952035925,
+  "chars": [
+   {
+    "char": "E",
+    "conf": 0.99559517,
+    "x0": 6.0,
+    "y0": 6.0,
+    "x1": 12.25,
+    "y1": 14.75,
+    "alternatives": [
+     [
+      "E",
+      0.8761657700000001
+     ],
+     [
+      "e",
+      0.0
+     ],
+     [
+      "-",
+      0.0
+     ],
+     [
+      "c",
+      0.0
+     ],
+     [
+      "F",
+      0.0
+     ],
+     [
+      "C",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "d",
+    "conf": 0.99553101,
+    "x0": 10.5,
+    "y0": 5.75,
+    "x1": 15.5,
+    "y1": 14.75,
+    "alternatives": [
+     [
+      "d",
+      0.9360691099999999
+     ],
+     [
+      "q",
+      0.056345081
+     ],
+     [
+      "c",
+      0.0
+     ],
+     [
+      "g",
+      0.0
+     ],
+     [
+      "a",
+      0.0
+     ],
+     [
+      "n",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "i",
+    "conf": 0.9942268400000001,
+    "x0": 12.75,
+    "y0": 5.75,
+    "x1": 21.75,
+    "y1": 14.25,
+    "alternatives": [
+     [
+      "i",
+      0.9440459400000001
+     ],
+     [
+      "l",
+      0.0
+     ],
+     [
+      "I",
+      0.0
+     ],
+     [
+      "j",
+      0.0
+     ],
+     [
+      "d",
+      0.0
+     ],
+     [
+      "'",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "t",
+    "conf": 0.99546135,
+    "x0": 21.75,
+    "y0": 6.25,
+    "x1": 26.5,
+    "y1": 14.25,
+    "alternatives": [
+     [
+      "t",
+      0.95133385
+     ],
+     [
+      "k",
+      0.0
+     ],
+     [
+      "f",
+      0.0
+     ],
+     [
+      "i",
+      0.0
+     ],
+     [
+      "r",
+      0.0
+     ],
+     [
+      "<",
+      0.0
+     ]
+    ]
+   }
+  ],
+  "bbox_px": {
+   "x0": 6,
+   "y0": 6,
+   "x1": 26,
+   "y1": 15
+  },
+  "hypotheses": [
+   [
+    "Edit",
+    0.9952035925
+   ]
+  ],
+  "source": "ocr"
+ },
+ "metrics": {
+  "baseline_px": 12.931878441843493,
+  "x_height_px": null,
+  "x_height_status": "unmeasurable",
+  "x_height_note": "only overshooting (round) x-height letters",
+  "cap_height_px": 5.888497060546751,
+  "ascender_px": 4.931878441843493,
+  "descender_px": null,
+  "stroke_width_px": 1.1066668033599854,
+  "ink_width_px": 24.081982173025608,
+  "ink_x0_px": 5.918017826974392,
+  "ink_x1_px": 30.0,
+  "ink_y0_px": 2.053068383767303,
+  "ink_y1_px": 17.67151250760094,
+  "size_reference": "cap_height"
+ },
+ "size_px": 22.077,
+ "dpr": 1.0,
+ "index_families": 298,
+ "dpr_guess": null
+}

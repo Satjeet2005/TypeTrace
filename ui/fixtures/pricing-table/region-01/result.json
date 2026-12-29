@@ -1,0 +1,451 @@
+{
+ "region": {
+  "x0": 486,
+  "y0": 85,
+  "x1": 585,
+  "y1": 123
+ },
+ "verdict": "approximate",
+ "assumed_dpr": null,
+ "best": {
+  "font_id": "IBMPlexSans[wdth,wght].ttf",
+  "family": "IBM Plex Sans",
+  "style": "Regular",
+  "license": "OFL-1.1",
+  "params": {
+   "size_px": 36.13861486818197,
+   "weight": 638.6963593068209,
+   "tracking_px": -0.15425816702184705,
+   "offset_x_px": 1.0499305725097656,
+   "offset_y_px": 0.11795425415039062,
+   "hinting": "none",
+   "dpr": 2.0,
+   "advance_mode": "linear",
+   "axes": {}
+  },
+  "d_score": 0.11896,
+  "rank": 0,
+  "margin_to_next": 0.01143,
+  "in_equivalent_set": false,
+  "group": "ibmplexsans",
+  "canonical_family": "IBM Plex Sans",
+  "members": []
+ },
+ "candidates": [
+  {
+   "font_id": "IBMPlexSans[wdth,wght].ttf",
+   "family": "IBM Plex Sans",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 36.13861486818197,
+    "weight": 638.6963593068209,
+    "tracking_px": -0.15425816702184705,
+    "offset_x_px": 1.0499305725097656,
+    "offset_y_px": 0.11795425415039062,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.11896,
+   "rank": 0,
+   "margin_to_next": 0.01143,
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
+   "members": []
+  },
+  {
+   "font_id": "IBMPlexSansArabic-SemiBold.ttf",
+   "family": "IBM Plex Sans Arabic",
+   "style": "SemiBold",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 36.310043460686316,
+    "weight": null,
+    "tracking_px": -0.14322810210968603,
+    "offset_x_px": 1.0033302307128906,
+    "offset_y_px": 0.1888599395751953,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.13039,
+   "rank": 1,
+   "margin_to_next": 0.10287,
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
+  },
+  {
+   "font_id": "SourceSans3[wght].ttf",
+   "family": "Source Sans 3",
+   "style": "ExtraLight",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 38.44975994493044,
+    "weight": 606.6425513767801,
+    "tracking_px": 0.35868797400029295,
+    "offset_x_px": 0.9209022521972656,
+    "offset_y_px": 0.14923858642578125,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.23326,
+   "rank": 2,
+   "margin_to_next": -0.04795,
+   "in_equivalent_set": false,
+   "group": "sourcesans3",
+   "canonical_family": "Source Sans 3",
+   "members": []
+  },
+  {
+   "font_id": "IBMPlexSansArabic-Bold.ttf",
+   "family": "IBM Plex Sans Arabic",
+   "style": "Bold",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 35.76753699454241,
+    "weight": null,
+    "tracking_px": -0.017413128442162435,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.18532,
+   "rank": 3,
+   "margin_to_next": 0.10412,
+   "in_equivalent_set": false,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": []
+  },
+  {
+   "font_id": "Manrope[wght].ttf",
+   "family": "Manrope",
+   "style": "ExtraLight",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 34.565539042748604,
+    "weight": 800.0,
+    "tracking_px": -0.20989039434228593,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.28944,
+   "rank": 4,
+   "margin_to_next": null,
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": []
+  }
+ ],
+ "disambiguating_chars": [
+  "W",
+  "w",
+  "i",
+  "j",
+  "r"
+ ],
+ "css": [
+  {
+   "font_family": "IBM Plex Sans",
+   "font_size_px": 18.07,
+   "font_weight": 639.0,
+   "letter_spacing_em": -0.004,
+   "line_height_px": null,
+   "css": "font-family: \"IBM Plex Sans\";\nfont-size: 18.07px;\nfont-weight: 639;\nletter-spacing: -0.004em;"
+  }
+ ],
+ "evidence": {
+  "overlay_png": "overlay.png",
+  "heatmap_png": "heatmap.png",
+  "original_png": "original.png",
+  "reconstruction_png": "reconstruction.png",
+  "trace_jsonl": null,
+  "per_glyph_error": [
+   {
+    "char": "T",
+    "cluster": 0,
+    "l1": 0.17608140518844875
+   },
+   {
+    "char": "e",
+    "cluster": 1,
+    "l1": 0.1404423858053209
+   },
+   {
+    "char": "a",
+    "cluster": 2,
+    "l1": 0.10180359682826216
+   },
+   {
+    "char": "m",
+    "cluster": 3,
+    "l1": 0.17507311530911804
+   }
+  ],
+  "glyph_boxes": [
+   {
+    "char": "T",
+    "cluster": 0,
+    "x0": 4.0,
+    "y0": 5.0,
+    "x1": 25.0,
+    "y1": 31.0
+   },
+   {
+    "char": "e",
+    "cluster": 1,
+    "x0": 23.0,
+    "y0": 11.0,
+    "x1": 42.0,
+    "y1": 32.0
+   },
+   {
+    "char": "a",
+    "cluster": 2,
+    "x0": 44.0,
+    "y0": 11.0,
+    "x1": 62.0,
+    "y1": 32.0
+   },
+   {
+    "char": "m",
+    "cluster": 3,
+    "x0": 65.0,
+    "y0": 11.0,
+    "x1": 93.0,
+    "y1": 31.0
+   }
+  ],
+  "crop_origin_px": [
+   0,
+   0
+  ],
+  "crop_size_px": [
+   99,
+   38
+  ],
+  "glyph_error_ok": 0.09,
+  "glyph_error_warn": 0.42
+ },
+ "timing_ms": {
+  "preprocess": 26.1,
+  "ocr": 96.8,
+  "metrics": 2.2,
+  "retrieval": 42.0,
+  "screen": 1197.2,
+  "refine": 516.3,
+  "verdict_css": 22.7,
+  "total": 1917.3
+ },
+ "size_css_range": [
+  17.548,
+  18.591
+ ],
+ "tracking_em_range": [
+  -0.0435,
+  0.0349
+ ],
+ "rendering_profile": "unhinted_linear_advances",
+ "warnings": [
+  "2 other design(s) within 0.1"
+ ],
+ "warning_items": [
+  {
+   "code": "verdict_note",
+   "severity": "info",
+   "text": "2 other design(s) within 0.1"
+  }
+ ],
+ "text": "Team",
+ "ocr": {
+  "text": "Team",
+  "conf": 0.994593735,
+  "chars": [
+   {
+    "char": "T",
+    "conf": 0.99273453,
+    "x0": 5.416666666666666,
+    "y0": 5.958333333333333,
+    "x1": 24.916666666666664,
+    "y1": 31.416666666666664,
+    "alternatives": [
+     [
+      "T",
+      0.90699242
+     ],
+     [
+      "f",
+      0.0
+     ],
+     [
+      "t",
+      0.0
+     ],
+     [
+      "Y",
+      0.0
+     ],
+     [
+      "F",
+      0.0
+     ],
+     [
+      "J",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "e",
+    "conf": 0.9948902900000001,
+    "x0": 24.916666666666664,
+    "y0": 11.916666666666666,
+    "x1": 42.25,
+    "y1": 31.958333333333332,
+    "alternatives": [
+     [
+      "e",
+      0.9206289700000001
+     ],
+     [
+      "c",
+      0.0
+     ],
+     [
+      "s",
+      0.0
+     ],
+     [
+      "a",
+      0.0
+     ],
+     [
+      "o",
+      0.0
+     ],
+     [
+      "g",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "a",
+    "conf": 0.99533134,
+    "x0": 44.95833333333333,
+    "y0": 11.916666666666666,
+    "x1": 62.83333333333333,
+    "y1": 31.416666666666664,
+    "alternatives": [
+     [
+      "a",
+      0.9320211
+     ],
+     [
+      "e",
+      0.0
+     ],
+     [
+      "i",
+      0.0
+     ],
+     [
+      "s",
+      0.0
+     ],
+     [
+      "g",
+      0.0
+     ],
+     [
+      "u",
+      0.0
+     ]
+    ]
+   },
+   {
+    "char": "m",
+    "conf": 0.99541878,
+    "x0": 66.08333333333333,
+    "y0": 11.375,
+    "x1": 93.70833333333333,
+    "y1": 30.875,
+    "alternatives": [
+     [
+      "m",
+      0.91316261
+     ],
+     [
+      "M",
+      0.0
+     ],
+     [
+      "n",
+      0.0
+     ],
+     [
+      "w",
+      0.0
+     ],
+     [
+      "i",
+      0.0
+     ],
+     [
+      "a",
+      0.0
+     ]
+    ]
+   }
+  ],
+  "bbox_px": {
+   "x0": 5,
+   "y0": 6,
+   "x1": 94,
+   "y1": 32
+  },
+  "hypotheses": [
+   [
+    "Team",
+    0.994593735
+   ]
+  ],
+  "source": "ocr"
+ },
+ "metrics": {
+  "baseline_px": 31.087359577417374,
+  "x_height_px": null,
+  "x_height_status": "unmeasurable",
+  "x_height_note": "only overshooting (round) x-height letters",
+  "cap_height_px": 24.803920537233353,
+  "ascender_px": null,
+  "descender_px": null,
+  "stroke_width_px": 3.671818733215332,
+  "ink_width_px": 87.71849110722542,
+  "ink_x0_px": 5.698642671108246,
+  "ink_x1_px": 93.41713377833366,
+  "ink_y0_px": 6.283439040184021,
+  "ink_y1_px": 32.08248680084944,
+  "size_reference": "cap_height"
+ },
+ "size_px": 36.139,
+ "dpr": 2.0,
+ "index_families": 298,
+ "dpr_guess": null
+}

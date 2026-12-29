@@ -15,7 +15,7 @@ import random
 import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -44,6 +44,7 @@ class SuiteSpec:
     seed: int
     hinting: tuple[tuple[str, float], ...]  # (Chromium flag, probability)
     split: Split = "tune"
+    holdout: bool = False  # draw fonts from the held-out families instead of the indexed ones
 
 
 SUITES: dict[str, SuiteSpec] = {
@@ -55,6 +56,11 @@ SUITES: dict[str, SuiteSpec] = {
     "synth-val": SuiteSpec("synth-val", 1000, 4001, (("none", 0.7), ("slight", 0.3))),
     # Locked: held-out vocabulary, full corpus. Readable only through ``frozen_test_access``
     # (``bench run --suite synth-test --frozen``); every access is logged. Generated in M5.
+    # TypeTrace-Unknown: the same line distribution rendered in the 30 held-out families (not in the
+    # index), so the correct verdict is ``unknown``. Used only to calibrate verdict thresholds.
+    "synth-unknown": SuiteSpec(
+        "synth-unknown", 300, 5001, (("none", 0.7), ("slight", 0.3)), holdout=True
+    ),
     "synth-test": SuiteSpec("synth-test", 4000, 2001, (("none", 0.7), ("slight", 0.3)), "test"),
 }
 
@@ -247,12 +253,13 @@ def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
 
 
 def load_suite_fonts(
-    fonts_dir: Path,
+    fonts_dir: Path, holdout: bool = False
 ) -> tuple[dict[str, FontInfo], dict[str, str], dict[str, str]]:
     """Fonts for a suite: ``{font_id: info}``, ``{font_id: family slug}``, ``{font_id: category}``.
 
     A flat directory of TTFs (the M2 fixtures) or a corpus directory (``<slug>/*.ttf``), in
-    which case only the indexed families of ``configs/corpus.toml`` are used (never the holdout).
+    which case only the indexed families of ``configs/corpus.toml`` are used (the holdout families
+    only when ``holdout`` is set, for the Unknown suite).
     """
     flat = sorted(fonts_dir.glob("*.ttf"))
     fonts: dict[str, FontInfo] = {}
@@ -265,8 +272,8 @@ def load_suite_fonts(
         return fonts, slugs, cats
     from typetrace.index.corpus import load_corpus_config
 
-    indexed, _ = load_corpus_config()
-    for fam in sorted(indexed, key=lambda e: e.slug):
+    indexed, held = load_corpus_config()
+    for fam in sorted(held if holdout else indexed, key=lambda e: e.slug):
         for p in sorted((fonts_dir / fam.slug).glob("*.ttf")):
             try:
                 info = load_font_info(p)
@@ -287,10 +294,10 @@ def generate(
     """Render a suite to ``out_dir/<suite>/{images,labels.parquet}`` and return the labels."""
     spec = SUITES[suite]
     if n is not None:
-        spec = SuiteSpec(spec.name, n, spec.seed, spec.hinting, spec.split)
+        spec = replace(spec, n=n)
     root = (out_dir or DATA_DIR) / suite
     (root / "images").mkdir(parents=True, exist_ok=True)
-    fonts, slugs, cats = load_suite_fonts(fonts_dir)
+    fonts, slugs, cats = load_suite_fonts(fonts_dir, spec.holdout)
     samples = sample_params(spec, list(fonts.values()))
     rows: dict[int, dict[str, object]] = {}
     for flag in sorted({s.hinting for s in samples}):

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeTrace — Developers · CLI, REST API &amp; MCP</title>
+
+  <!-- Pairing C (Editorial Twist): Switzer, Instrument Serif, Commit Mono (+ IBM Plex Mono fallback) -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/700.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM TOKENS (DESIGN.md v4 — Strictly White / Light Theme)
+       ========================================================================= */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-panel: #FAFAFA;
+      --bg-canvas: #EBEEF2;
+      --border-hairline: #E4E6EB;
+      --border-subtle: #F0F1F4;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0062E6;
+      --verdict-match: #0E9F6E;
+      --warning-amber: #B45309;
+      --sky-wash: rgba(46, 164, 255, 0.08);
+
+      /* Syntax Highlighting (Swiss Light) */
+      --syn-prop: #0052CC;
+      --syn-val: #111317;
+      --syn-str: #0E7C56;
+      --syn-punct: #8A919E;
+      --syn-comment: #8A919E;
+
+      /* Kobayakawa Glossy Beveled Pill (Primary CTA ONLY) */
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #E6F1FF 100%);
+      --pill-text: #004EC2;
+      --pill-border: rgba(255, 255, 255, 0.96);
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.14),
+        0 3px 10px rgba(0, 62, 168, 0.16);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.2),
+        0 5px 16px rgba(0, 62, 168, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .font-mono-tab {
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* Flat Swiss Hairline Tabs */
+    .hairline-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      white-space: nowrap;
+      transition: color 140ms ease-out;
+      cursor: pointer;
+    }
+    .hairline-tab:hover { color: var(--ink-primary); }
+    .hairline-tab.is-active { color: var(--ink-primary); }
+    .hairline-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+    }
+
+    /* Kobayakawa Glossy Beveled Pill */
+    .pill-glossy {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .pill-glossy:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+    .pill-glossy:active {
+      transform: scale(0.985);
+    }
+
+    /* Unified Dot-Free Toast */
+    .toast-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast-hidden { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col bg-white text-[#111317]">
+
+  <!-- =========================================================================
+       COMPONENT 1: WORKSPACE HEADER (48px fixed, horizontal sky-wash)
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 h-12 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-5 flex items-center justify-between overflow-hidden">
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background: linear-gradient(90deg, var(--sky-wash) 0%, transparent 32%, transparent 68%, var(--sky-wash) 100%);"
+    ></div>
+
+    <div class="relative z-10 flex items-center gap-3 min-w-0">
+      <span class="font-semibold tracking-[-0.03em] text-[15px] text-[#111317] shrink-0">TypeTrace</span>
+      <span class="h-3.5 w-px bg-[#E4E6EB] shrink-0"></span>
+      <span class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#8A919E] hidden sm:inline truncate">
+        DEVELOPERS / CLI · REST · MCP
+      </span>
+    </div>
+
+    <nav aria-label="Primary" class="relative z-10 flex items-center gap-5 h-full text-[13px] font-medium shrink-0">
+      <button type="button" onclick="showToast('Switching to Analyse…')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Analyse
+      </button>
+      <button type="button" onclick="showToast('Switching to Compare…')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Compare
+      </button>
+      <button type="button" onclick="showToast('Opening Benchmark proof…')" class="relative h-full hidden sm:flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Benchmark
+      </button>
+      <button type="button" aria-current="page" class="relative h-full flex items-center text-[#111317] cursor-pointer">
+        Developers
+        <span class="absolute bottom-0 inset-x-0 h-[1.5px] bg-[#111317]"></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Sticky Section Jump Bar -->
+  <nav
+    aria-label="Documentation sections"
+    class="sticky top-12 z-20 w-full border-b border-[#E4E6EB] bg-white/95 backdrop-blur-sm"
+  >
+    <div class="max-w-6xl mx-auto px-5 flex items-center justify-between gap-4 overflow-x-auto">
+      <div class="flex items-center gap-6">
+        <a href="#cli" class="hairline-tab text-[#111317]">
+          <span class="font-mono-tab text-[10px] text-[#0062E6]">01</span>
+          <span>CLI</span>
+        </a>
+        <a href="#rest-api" class="hairline-tab">
+          <span class="font-mono-tab text-[10px] text-[#8A919E]">02</span>
+          <span>REST API</span>
+        </a>
+        <a href="#mcp" class="hairline-tab">
+          <span class="font-mono-tab text-[10px] text-[#8A919E]">03</span>
+          <span>MCP Server</span>
+        </a>
+        <a href="#schema" class="hairline-tab">
+          <span class="font-mono-tab text-[10px] text-[#8A919E]">04</span>
+          <span>Result Schema</span>
+        </a>
+      </div>
+      <span class="hidden md:inline font-mono-tab text-[10.5px] text-[#8A919E] shrink-0">
+        ENGINE V1.2.0 / LOCALHOST:8420
+      </span>
+    </div>
+  </nav>
+
+  <!-- =========================================================================
+       MAIN DEVELOPERS DOCUMENTATION CONTENT
+       ========================================================================= -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-5 py-10 sm:py-12 space-y-16">
+
+    <!-- =======================================================================
+         COMPONENT 2: HERO + CLI INSTALL & EXAMPLE (01 / CLI)
+         ======================================================================= -->
+    <section id="cli" class="scroll-mt-28">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <!-- Left Intro -->
+        <div class="lg:col-span-5">
+          <div class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+            01 / COMMAND LINE INTERFACE
+          </div>
+          <h1
+            class="mt-2 font-semibold text-[#111317]"
+            style="font-size: clamp(32px, 4vw, 44px); line-height: 1.04; letter-spacing: -0.03em;"
+          >
+            Install and <em class="font-editorial italic font-normal text-[1.16em]">integrate</em> the optical solver.
+          </h1>
+          <p class="mt-3 text-[14.5px] leading-[1.55] text-[#5C626E]">
+            Run TypeTrace locally from your terminal, call the HTTP engine from CI pipelines, or expose font forensics directly to Claude Code and Cursor over MCP.
+          </p>
+
+          <!-- Key Runtime Facts (Unboxed Hairline List) -->
+          <div class="mt-6 border-y border-[#E4E6EB] divide-y divide-[#F0F1F4] font-mono-tab text-[11.5px]">
+            <div class="py-2 flex items-center justify-between">
+              <span class="text-[#8A919E]">RUNTIME</span>
+              <span class="text-[#111317]">Local CPU · zero cloud upload</span>
+            </div>
+            <div class="py-2 flex items-center justify-between">
+              <span class="text-[#8A919E]">INDEX</span>
+              <span class="text-[#111317]">298 open-licence Latin families</span>
+            </div>
+            <div class="py-2 flex items-center justify-between">
+              <span class="text-[#8A919E]">DEFAULT PORT</span>
+              <span class="text-[#111317]">http://127.0.0.1:8420</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right CLI Install + Example Run Code Cards -->
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Install Card (Primary CTA .pill-glossy Copy) -->
+          <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden">
+            <div class="px-3.5 border-b border-[#E4E6EB] bg-white flex items-center justify-between gap-3">
+              <div class="flex items-center gap-5" role="tablist" aria-label="Package manager">
+                <button type="button" role="tab" data-pm="npm" class="hairline-tab is-active">npm</button>
+                <button type="button" role="tab" data-pm="pnpm" class="hairline-tab">pnpm</button>
+                <button type="button" role="tab" data-pm="brew" class="hairline-tab">Homebrew</button>
+                <button type="button" role="tab" data-pm="pip" class="hairline-tab">pip / uv</button>
+              </div>
+              <button
+                id="copyInstallBtn"
+                type="button"
+                class="pill-glossy px-3.5 py-1 rounded-full text-[11.5px] font-semibold tracking-[-0.01em] cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="m-0 p-4 font-mono-tab text-[12.5px] leading-[1.6] overflow-x-auto select-text"><code id="installCodeMount"></code></pre>
+          </div>
+
+          <!-- CLI Usage & Output Example -->
+          <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden">
+            <div class="px-3.5 py-2 border-b border-[#E4E6EB] bg-white flex items-center justify-between">
+              <span class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#8A919E]">EXAMPLE RUN / ANALYZE + SERVE</span>
+              <button
+                type="button"
+                data-copy-raw="typetrace analyze hero.png --dpr 2 --format css"
+                class="copy-link font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+              >
+                Copy
+              </button>
+            </div>
+            <pre class="m-0 p-4 font-mono-tab text-[12px] leading-[1.65] overflow-x-auto select-text"><code><span style="color:var(--syn-punct)">$ </span><span style="color:var(--syn-prop)">typetrace</span> analyze hero.png --dpr 2 --format css
+<span style="color:var(--syn-str)">✓ Match: Inter 600</span>  <span style="color:var(--syn-punct)">(residual 0.031 / margin +0.018 / 2.4s)</span>
+
+<span style="color:var(--syn-prop)">font-family</span><span style="color:var(--syn-punct)">: </span><span style="color:var(--syn-str)">'Inter'</span><span style="color:var(--syn-punct)">, sans-serif;</span>
+<span style="color:var(--syn-prop)">font-weight</span><span style="color:var(--syn-punct)">: </span>600<span style="color:var(--syn-punct)">;</span>
+<span style="color:var(--syn-prop)">font-size</span><span style="color:var(--syn-punct)">: </span>48px<span style="color:var(--syn-punct)">;</span>
+<span style="color:var(--syn-prop)">letter-spacing</span><span style="color:var(--syn-punct)">: </span>-0.029em<span style="color:var(--syn-punct)">;</span>
+
+<span style="color:var(--syn-comment)"># Start the local HTTP &amp; Web UI engine on :8420</span>
+<span style="color:var(--syn-punct)">$ </span><span style="color:var(--syn-prop)">typetrace</span> serve</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         COMPONENT 3: REST API ENDPOINT TABLE + EXAMPLE REQUEST & RESPONSE
+         ======================================================================= -->
+    <section id="rest-api" class="scroll-mt-28 pt-2 border-t border-[#E4E6EB]">
+      <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4 pt-6">
+        <div>
+          <span class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">02 / REST API</span>
+          <h2 class="mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-[#111317]">
+            Local HTTP <em class="font-editorial italic font-normal text-[1.16em]">endpoints</em>
+          </h2>
+        </div>
+        <span class="font-mono-tab text-[11px] text-[#8A919E]">Click any endpoint row to inspect its request &amp; response</span>
+      </div>
+
+      <!-- Flush 1px Hairline Endpoint Table -->
+      <div class="overflow-x-auto border-y border-[#E4E6EB]">
+        <table class="w-full text-left border-collapse min-w-[640px]">
+          <thead>
+            <tr class="border-b border-[#E4E6EB] bg-[#FAFAFA] font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+              <th class="py-2.5 pl-3 pr-4 font-medium w-[92px]">Method</th>
+              <th class="py-2.5 px-4 font-medium w-[210px]">Endpoint</th>
+              <th class="py-2.5 px-4 font-medium">Purpose</th>
+              <th class="py-2.5 pl-4 pr-3 font-medium text-right">Content-Type</th>
+            </tr>
+          </thead>
+          <tbody id="endpointsBody" class="divide-y divide-[#E4E6EB] text-[13px]"></tbody>
+        </table>
+      </div>
+
+      <!-- Paired Example Request & Example Response Code Cards -->
+      <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Example Request -->
+        <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2 border-b border-[#E4E6EB] bg-white flex items-center justify-between gap-2">
+            <span id="reqCardTitle" class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+              REQUEST / POST /V1/ANALYZE
+            </span>
+            <button
+              id="copyReqBtn"
+              type="button"
+              class="font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="m-0 p-3.5 font-mono-tab text-[11.5px] leading-[1.6] overflow-x-auto select-text flex-1"><code id="reqCodeMount"></code></pre>
+        </div>
+
+        <!-- Example Response -->
+        <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2 border-b border-[#E4E6EB] bg-white flex items-center justify-between gap-2">
+            <span id="resCardTitle" class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#0E9F6E]">
+              RESPONSE / 200 OK
+            </span>
+            <button
+              id="copyResBtn"
+              type="button"
+              class="font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="m-0 p-3.5 font-mono-tab text-[11.5px] leading-[1.6] overflow-x-auto select-text flex-1"><code id="resCodeMount"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         COMPONENT 4: MCP SETUP FOR CLAUDE CODE & CURSOR (One Code Card Each)
+         ======================================================================= -->
+    <section id="mcp" class="scroll-mt-28 pt-2 border-t border-[#E4E6EB]">
+      <div class="flex flex-wrap items-baseline justify-between gap-3 mb-4 pt-6">
+        <div>
+          <span class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">03 / MODEL CONTEXT PROTOCOL</span>
+          <h2 class="mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-[#111317]">
+            MCP setup for <em class="font-editorial italic font-normal text-[1.16em]">agents</em>
+          </h2>
+        </div>
+        <span class="font-mono-tab text-[11px] text-[#5C626E]">
+          Tools: <span class="text-[#111317]">detect_regions</span> · <span class="text-[#111317]">analyze_region</span> · <span class="text-[#111317]">compare_screenshots</span>
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Card 1: Claude Code -->
+        <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-[#E4E6EB] bg-white flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono-tab text-[9.5px] font-semibold px-1 py-0.5 rounded-[2px] border border-[#CBD0D8] text-[#111317]">01</span>
+              <span class="text-[13px] font-semibold text-[#111317]">Claude Code</span>
+              <span class="font-mono-tab text-[10.5px] text-[#8A919E]">CLI or .mcp.json</span>
+            </div>
+            <button
+              type="button"
+              data-copy-raw="claude mcp add typetrace -- npx -y @typetrace/mcp-server"
+              class="copy-link font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="m-0 p-4 font-mono-tab text-[12px] leading-[1.6] overflow-x-auto select-text flex-1"><code><span style="color:var(--syn-comment)"># Add to current project or user scope</span>
+<span style="color:var(--syn-punct)">$ </span><span style="color:var(--syn-prop)">claude</span> mcp add typetrace -- npx -y @typetrace/mcp-server
+
+<span style="color:var(--syn-comment)"># Verify tools are registered</span>
+<span style="color:var(--syn-punct)">$ </span><span style="color:var(--syn-prop)">claude</span> mcp list</code></pre>
+        </div>
+
+        <!-- Card 2: Cursor -->
+        <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden flex flex-col">
+          <div class="px-3.5 py-2.5 border-b border-[#E4E6EB] bg-white flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="font-mono-tab text-[9.5px] font-semibold px-1 py-0.5 rounded-[2px] border border-[#CBD0D8] text-[#111317]">02</span>
+              <span class="text-[13px] font-semibold text-[#111317]">Cursor</span>
+              <span class="font-mono-tab text-[10.5px] text-[#8A919E]">.cursor/mcp.json</span>
+            </div>
+            <button
+              id="copyCursorBtn"
+              type="button"
+              class="font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Copy
+            </button>
+          </div>
+          <pre class="m-0 p-4 font-mono-tab text-[12px] leading-[1.6] overflow-x-auto select-text flex-1"><code><span style="color:var(--syn-punct)">{</span>
+  <span style="color:var(--syn-prop)">"mcpServers"</span><span style="color:var(--syn-punct)">: {</span>
+    <span style="color:var(--syn-prop)">"typetrace"</span><span style="color:var(--syn-punct)">: {</span>
+      <span style="color:var(--syn-prop)">"command"</span><span style="color:var(--syn-punct)">: </span><span style="color:var(--syn-str)">"npx"</span><span style="color:var(--syn-punct)">,</span>
+      <span style="color:var(--syn-prop)">"args"</span><span style="color:var(--syn-punct)">: [</span><span style="color:var(--syn-str)">"-y"</span><span style="color:var(--syn-punct)">, </span><span style="color:var(--syn-str)">"@typetrace/mcp-server"</span><span style="color:var(--syn-punct)">],</span>
+      <span style="color:var(--syn-prop)">"env"</span><span style="color:var(--syn-punct)">: { </span><span style="color:var(--syn-prop)">"TYPETRACE_URL"</span><span style="color:var(--syn-punct)">: </span><span style="color:var(--syn-str)">"http://127.0.0.1:8420"</span> <span style="color:var(--syn-punct)">}</span>
+    <span style="color:var(--syn-punct)">}</span>
+  <span style="color:var(--syn-punct)">}</span>
+<span style="color:var(--syn-punct)">}</span></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         COMPONENT 5: RESULT JSON SCHEMA FIELD TABLE (Name, Type, Meaning)
+         ======================================================================= -->
+    <section id="schema" class="scroll-mt-28 pt-2 border-t border-[#E4E6EB]">
+      <div class="border-b border-[#E4E6EB] flex flex-wrap items-end justify-between gap-4 pt-6">
+        <div class="pb-3">
+          <span class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">04 / RESULT JSON SCHEMA</span>
+          <h2 class="mt-0.5 text-[22px] font-semibold tracking-[-0.025em] text-[#111317]">
+            <span class="font-mono-tab text-[19px] font-semibold">AnalyzeResult</span> field reference
+          </h2>
+        </div>
+
+        <!-- Flat Hairline Group Filter Tabs -->
+        <div class="flex items-center gap-5 overflow-x-auto" role="tablist" aria-label="Filter schema fields">
+          <button type="button" role="tab" data-schema-group="all" class="hairline-tab is-active">All fields (14)</button>
+          <button type="button" role="tab" data-schema-group="verdict" class="hairline-tab">Verdict &amp; best</button>
+          <button type="button" role="tab" data-schema-group="params" class="hairline-tab">Parameters</button>
+          <button type="button" role="tab" data-schema-group="evidence" class="hairline-tab">Candidates &amp; warnings</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto border-b border-[#E4E6EB]">
+        <table class="w-full text-left border-collapse min-w-[680px]">
+          <thead>
+            <tr class="border-b border-[#E4E6EB] bg-[#FAFAFA] font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+              <th class="py-2.5 pl-3 pr-4 font-medium w-[240px]">Field</th>
+              <th class="py-2.5 px-4 font-medium w-[230px]">Type</th>
+              <th class="py-2.5 pl-4 pr-3 font-medium">Meaning</th>
+            </tr>
+          </thead>
+          <tbody id="schemaBody" class="divide-y divide-[#E4E6EB] text-[13px]"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="border-t border-[#E4E6EB] bg-[#FAFAFA] mt-8">
+    <div class="max-w-6xl mx-auto px-5 py-5 flex flex-wrap items-center justify-between gap-3 font-mono-tab text-[11px] text-[#5C626E]">
+      <span>TypeTrace Engine v1.2.0 · OpenAPI 3.1 &amp; MCP 1.0 compatible</span>
+      <button
+        id="copySchemaJsonBtn"
+        type="button"
+        class="text-[#0062E6] hover:text-[#111317] font-medium transition-colors cursor-pointer"
+      >
+        Copy TypeScript interface
+      </button>
+    </div>
+  </footer>
+
+  <!-- Unified Dot-Free Toast -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-hidden fixed bottom-5 left-1/2 z-50 px-4 py-2 rounded-[6px] border border-[#262C36] bg-[#111317] text-white text-[12.5px] font-medium shadow-lg transition-all duration-150 whitespace-nowrap"
+  >
+    <span id="toastText">Copied to clipboard</span>
+  </div>
+
+  <!-- =========================================================================
+       INTERACTIVE DOCUMENTATION DATA & CONTROLLER
+       ========================================================================= -->
+  <script>
+    const INSTALL_COMMANDS = {
+      npm:  'npm install -g @typetrace/cli',
+      pnpm: 'pnpm add -g @typetrace/cli',
+      brew: 'brew install typetrace/tap/typetrace',
+      pip:  'uv tool install typetrace'
+    };
+
+    const ENDPOINTS = [
+      {
+        id: 'analyze',
+        method: 'POST',
+        path: '/v1/analyze',
+        purpose: 'Fit a single line or selected bounding boxes and return verdict, CSS, parameters, and per-glyph residuals.',
+        ctype: 'multipart/form-data',
+        request: `curl -X POST http://127.0.0.1:8420/v1/analyze \\\n  -F image=@hero.png \\\n  -F dpr=2 \\\n  -F known_text="Ideas into reality."`,
+        response: JSON.stringify(
+          {
+            verdict: 'match',
+            best: {
+              family: 'Inter',
+              weight: 600,
+              variable_wght: 612,
+              license: 'OFL',
+              score: 0.031,
+              margin_to_next: 0.018
+            },
+            parameters: {
+              size_px: 48,
+              size_css_range: [47.5, 48.5],
+              letter_spacing_em: -0.029,
+              tracking_em_range: [-0.034, -0.024],
+              line_height_px: null
+            },
+            rendering_profile: 'macos_coretext',
+            warnings: []
+          },
+          null,
+          2
+        )
+      },
+      {
+        id: 'detect',
+        method: 'POST',
+        path: '/v1/detect',
+        purpose: 'Detect text line bounding boxes, OCR strings, confidence scores, script tags, and style clusters.',
+        ctype: 'multipart/form-data',
+        request: `curl -X POST http://127.0.0.1:8420/v1/detect \\\n  -F image=@saas-hero.png`,
+        response: JSON.stringify(
+          {
+            width: 1440,
+            height: 900,
+            lines: [
+              { id: 'box-1', text: 'Ideas into reality.', bbox: [146, 132, 388, 56], ocr_confidence: 0.99, script: 'Latin', cluster: 0 },
+              { id: 'box-2', text: 'Read docurnentation →', bbox: [344, 294, 162, 32], ocr_confidence: 0.78, script: 'Latin', cluster: 2 }
+            ]
+          },
+          null,
+          2
+        )
+      },
+      {
+        id: 'compare',
+        method: 'POST',
+        path: '/v1/compare',
+        purpose: 'Pair regions between a reference design and an implementation screenshot and emit ranked CSS fixes.',
+        ctype: 'multipart/form-data',
+        request: `curl -X POST http://127.0.0.1:8420/v1/compare \\\n  -F reference=@figma@2x.png \\\n  -F implementation=@prod@2x.png \\\n  -F dpr=2`,
+        response: JSON.stringify(
+          {
+            regions_checked: 3,
+            mismatches: 2,
+            fixes: [
+              { region_id: 1, property: 'font-weight', expected: '600', found: '500', css: 'font-weight: 600;' },
+              { region_id: 1, property: 'letter-spacing', expected: '-0.029em', found: '0em', css: 'letter-spacing: -0.029em;' }
+            ]
+          },
+          null,
+          2
+        )
+      },
+      {
+        id: 'fonts',
+        method: 'GET',
+        path: '/v1/fonts',
+        purpose: 'List all 298 indexed open-licence font families, available axes, and licence tags.',
+        ctype: 'application/json',
+        request: `curl http://127.0.0.1:8420/v1/fonts?limit=3`,
+        response: JSON.stringify(
+          {
+            total: 298,
+            families: [
+              { family: 'Inter', variable: true, wght_range: [100, 900], license: 'OFL' },
+              { family: 'Manrope', variable: true, wght_range: [200, 800], license: 'OFL' },
+              { family: 'Plus Jakarta Sans', variable: true, wght_range: [200, 800], license: 'OFL' }
+            ]
+          },
+          null,
+          2
+        )
+      },
+      {
+        id: 'health',
+        method: 'GET',
+        path: '/health',
+        purpose: 'Liveness and engine version probe used by the Web UI and MCP server.',
+        ctype: 'application/json',
+        request: `curl http://127.0.0.1:8420/health`,
+        response: JSON.stringify(
+          { status: 'ok', version: '1.2.0', index_families: 298 },
+          null,
+          2
+        )
+      }
+    ];
+
+    const SCHEMA_FIELDS = [
+      { field: 'verdict',               type: '"match" | "equivalent_set" | "approximate" | "unknown"', group: 'verdict',  meaning: 'Engine decision governing specimen header, default canvas mode, and CSS comments.' },
+      { field: 'best.family',           type: 'string',                  group: 'verdict',  meaning: 'Top-ranked open-licence family name (or closest open alternative when unknown).' },
+      { field: 'best.weight',           type: 'number',                  group: 'verdict',  meaning: 'Nearest standard CSS font-weight step (100–900).' },
+      { field: 'best.variable_wght',    type: 'number | null',           group: 'verdict',  meaning: 'Exact fitted variable-font wght axis value when the family supports variable weights.' },
+      { field: 'best.license',          type: '"OFL" | "Apache-2.0"',    group: 'verdict',  meaning: 'Open-licence identifier for the matched typeface.' },
+      { field: 'best.score',            type: 'number',                  group: 'verdict',  meaning: 'Mean pixel residual error (lower is better; typical exact match < 0.045).' },
+      { field: 'best.margin_to_next',   type: 'number',                  group: 'verdict',  meaning: 'Residual gap separating the winner from the runner-up candidate.' },
+      { field: 'parameters.size_px',    type: 'number',                  group: 'params',   meaning: 'Fitted CSS font-size in pixels, adjusted for the supplied or assumed DPR.' },
+      { field: 'parameters.size_css_range', type: '[number, number] | null', group: 'params', meaning: 'Plausible CSS px bounds when text is small or hinting limits exact measurement.' },
+      { field: 'parameters.letter_spacing_em', type: 'number',           group: 'params',   meaning: 'Fitted CSS letter-spacing in em units (negative values tighten tracking).' },
+      { field: 'parameters.tracking_em_range', type: '[number, number] | null', group: 'params', meaning: 'Plausible tracking range in em; surfaced as unresolvable when span is wide.' },
+      { field: 'parameters.line_height_px', type: 'number | null',       group: 'params',   meaning: 'Measured line-height in CSS px across multi-line blocks; null for single lines.' },
+      { field: 'candidates[]',          type: 'Candidate[]',             group: 'evidence', meaning: 'Top-ranked candidates with family, weight, license, score, and in_equivalent_set flag.' },
+      { field: 'disambiguating_chars',  type: 'string[]',                group: 'evidence', meaning: 'Up to 5 characters (e.g. a, G, R, t, 1) that would separate an equivalent_set tie.' },
+      { field: 'warnings[]',            type: 'Warning[]',               group: 'evidence', meaning: 'Structured flags (dpr_assumed, hinted_input, low_ocr, size_unresolvable, degraded).' },
+      { field: 'per_glyph_error[]',     type: '{ char: string; error: number }[]', group: 'evidence', meaning: 'Per-character residual map powering the Result screen Foundry Keycap strip.' }
+    ];
+
+    const CURSOR_JSON = JSON.stringify(
+      {
+        mcpServers: {
+          typetrace: {
+            command: 'npx',
+            args: ['-y', '@typetrace/mcp-server'],
+            env: { TYPETRACE_URL: 'http://127.0.0.1:8420' }
+          }
+        }
+      },
+      null,
+      2
+    );
+
+    const state = {
+      pm: 'npm',
+      activeEndpointId: 'analyze',
+      schemaGroup: 'all'
+    };
+
+    // DOM References
+    const installCodeMount = document.getElementById('installCodeMount');
+    const copyInstallBtn = document.getElementById('copyInstallBtn');
+    const endpointsBody = document.getElementById('endpointsBody');
+    const reqCardTitle = document.getElementById('reqCardTitle');
+    const resCardTitle = document.getElementById('resCardTitle');
+    const reqCodeMount = document.getElementById('reqCodeMount');
+    const resCodeMount = document.getElementById('resCodeMount');
+    const copyReqBtn = document.getElementById('copyReqBtn');
+    const copyResBtn = document.getElementById('copyResBtn');
+    const schemaBody = document.getElementById('schemaBody');
+
+    // Toast & Clipboard
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('toast-hidden');
+      el.classList.add('toast-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('toast-visible');
+        el.classList.add('toast-hidden');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    // Render CLI Install Command
+    function renderInstallCard() {
+      document.querySelectorAll('[data-pm]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.pm === state.pm);
+      });
+      const cmd = INSTALL_COMMANDS[state.pm];
+      const [bin, ...rest] = cmd.split(' ');
+      installCodeMount.innerHTML = `<span style="color:var(--syn-punct)">$ </span><span style="color:var(--syn-prop)">${bin}</span> ${rest.join(' ')}`;
+    }
+
+    // Render REST API Table & Paired Request/Response
+    function renderEndpoints() {
+      const activeEp = ENDPOINTS.find((e) => e.id === state.activeEndpointId) || ENDPOINTS[0];
+
+      endpointsBody.innerHTML = ENDPOINTS.map((ep) => {
+        const selected = ep.id === activeEp.id;
+        const isPost = ep.method === 'POST';
+        return `
+          <tr
+            data-ep-id="${ep.id}"
+            class="ep-row cursor-pointer transition-colors ${selected ? 'bg-[#F5F9FF]' : 'bg-white hover:bg-[#FAFAFA]'}"
+          >
+            <td class="py-3 pl-3 pr-4">
+              <span
+                class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-[2px] border font-mono-tab text-[10px] font-semibold ${
+                  isPost
+                    ? 'border-[#0062E6]/35 text-[#0062E6] bg-white'
+                    : 'border-[#0E9F6E]/35 text-[#0E9F6E] bg-white'
+                }"
+              >${ep.method}</span>
+            </td>
+            <td class="py-3 px-4 font-mono-tab text-[12.5px] ${selected ? 'font-semibold text-[#111317]' : 'text-[#111317]'}">
+              ${ep.path}
+            </td>
+            <td class="py-3 px-4 text-[#5C626E]">${ep.purpose}</td>
+            <td class="py-3 pl-4 pr-3 font-mono-tab text-[11px] text-right text-[#8A919E]">${ep.ctype}</td>
+          </tr>
+        `;
+      }).join('');
+
+      endpointsBody.querySelectorAll('.ep-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          state.activeEndpointId = row.dataset.epId;
+          renderEndpoints();
+        });
+      });
+
+      reqCardTitle.textContent = `REQUEST / ${activeEp.method} ${activeEp.path.toUpperCase()}`;
+      resCardTitle.textContent = `RESPONSE / 200 OK`;
+      reqCodeMount.textContent = activeEp.request;
+      resCodeMount.textContent = activeEp.response;
+    }
+
+    // Render Result JSON Schema Table
+    function renderSchemaTable() {
+      document.querySelectorAll('[data-schema-group]').forEach((btn) => {
+        btn.classList.toggle('is-active', btn.dataset.schemaGroup === state.schemaGroup);
+      });
+
+      const items =
+        state.schemaGroup === 'all'
+          ? SCHEMA_FIELDS
+          : SCHEMA_FIELDS.filter((f) => f.group === state.schemaGroup);
+
+      schemaBody.innerHTML = items
+        .map(
+          (row) => `
+            <tr class="bg-white hover:bg-[#FAFAFA] transition-colors">
+              <td class="py-2.5 pl-3 pr-4 font-mono-tab text-[12px] font-semibold text-[#0052CC] align-top">
+                ${row.field}
+              </td>
+              <td class="py-2.5 px-4 font-mono-tab text-[11.5px] text-[#0E7C56] align-top">
+                ${row.type}
+              </td>
+              <td class="py-2.5 pl-4 pr-3 text-[#5C626E] align-top">
+                ${row.meaning}
+              </td>
+            </tr>
+          `
+        )
+        .join('');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('[data-pm]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.pm = btn.dataset.pm;
+        renderInstallCard();
+      });
+    });
+
+    copyInstallBtn.addEventListener('click', () => {
+      copyText(INSTALL_COMMANDS[state.pm]);
+      copyInstallBtn.textContent = 'Copied ✓';
+      showToast(`Copied: ${INSTALL_COMMANDS[state.pm]}`);
+      setTimeout(() => { copyInstallBtn.textContent = 'Copy'; }, 1400);
+    });
+
+    copyReqBtn.addEventListener('click', () => {
+      const ep = ENDPOINTS.find((e) => e.id === state.activeEndpointId);
+      if (!ep) return;
+      copyText(ep.request);
+      copyReqBtn.textContent = 'Copied ✓';
+      showToast(`Copied curl request for ${ep.path}`);
+      setTimeout(() => { copyReqBtn.textContent = 'Copy'; }, 1400);
+    });
+
+    copyResBtn.addEventListener('click', () => {
+      const ep = ENDPOINTS.find((e) => e.id === state.activeEndpointId);
+      if (!ep) return;
+      copyText(ep.response);
+      copyResBtn.textContent = 'Copied ✓';
+      showToast(`Copied JSON response for ${ep.path}`);
+      setTimeout(() => { copyResBtn.textContent = 'Copy'; }, 1400);
+    });
+
+    document.getElementById('copyCursorBtn').addEventListener('click', (e) => {
+      copyText(CURSOR_JSON);
+      e.target.textContent = 'Copied ✓';
+      showToast('Copied Cursor .cursor/mcp.json config');
+      setTimeout(() => { e.target.textContent = 'Copy'; }, 1400);
+    });
+
+    document.querySelectorAll('.copy-link').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        copyText(btn.dataset.copyRaw);
+        btn.textContent = 'Copied ✓';
+        showToast('Copied to clipboard');
+        setTimeout(() => { btn.textContent = 'Copy'; }, 1400);
+      });
+    });
+
+    document.querySelectorAll('[data-schema-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.schemaGroup = btn.dataset.schemaGroup;
+        renderSchemaTable();
+      });
+    });
+
+    document.getElementById('copySchemaJsonBtn').addEventListener('click', () => {
+      const ts = `export interface AnalyzeResult {\n  verdict: 'match' | 'equivalent_set' | 'approximate' | 'unknown';\n  best: { family: string; weight: number; variable_wght: number | null; license: 'OFL' | 'Apache-2.0'; score: number; margin_to_next: number; };\n  parameters: { size_px: number; size_css_range: [number, number] | null; letter_spacing_em: number; tracking_em_range: [number, number] | null; line_height_px: number | null; };\n  candidates: Array<{ family: string; weight: number; license: string; score: number; in_equivalent_set?: boolean }>;\n  disambiguating_chars: string[];\n  warnings: Array<{ code: string; message: string }>;\n  per_glyph_error: Array<{ char: string; error: number }>;\n}`;
+      copyText(ts);
+      showToast('Copied TypeScript AnalyzeResult interface');
+    });
+
+    window.onload = function () {
+      renderInstallCard();
+      renderEndpoints();
+      renderSchemaTable();
+    };
+  </script>
+</body>
+</html>

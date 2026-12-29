@@ -23,10 +23,17 @@ lambda_chamfer = 1.0         # PLACEHOLDER
 lambda_ssim = 1.0            # PLACEHOLDER
 
 [verdict]
-match_max_d = 0.15           # PLACEHOLDER until bench/tune_verdict.py
-equivalent_delta = 0.02      # PLACEHOLDER
-approximate_max_d = 0.40     # PLACEHOLDER
+# Calibrated by scripts/calibrate_verdict.py on synth-tune + synth-unknown (docs/reports/verdict-calibration.md)
+match_max_d = 0.6            # max match coverage with Wilson-95% lower bound on family precision >= 95%
+equivalent_delta = 0.1       # a different design within this D makes the line 'approximate'; sets contain the truth 96% (tune)
+unknown_sim_weight = 8.0     # unknown when D + w * (1 - top retrieval similarity) > unknown_max_score
+unknown_max_score = 3.924    # 3% of in-index synth-tune lines; flags 54% of held-out-family lines
 n_disambiguating_chars = 5
+glyph_error_ok = 0.09          # p75 of per-glyph L1 at the TRUE parameters, 300 synth-tune lines (scripts/calibrate_glyph_error.py)
+glyph_error_warn = 0.42        # p95 of the same distribution
+low_ocr_conf = 0.60            # characters below this are flagged as possibly misread
+thin_weight_max = 200
+thin_ink_px = 30.0
 
 [licenses]
 accepted = ["OFL-1.1", "Apache-2.0", "UFL-1.0"]
@@ -50,6 +57,10 @@ psm_line = 7                 # single line crop
 psm_page = 11                # full screenshots (sparse text); 6 is the block alternative
 max_hypothesis_chars = 3     # keep top-N hypotheses only for strings this short
 n_hypotheses = 3
+osd_line_height_px = 64      # OSD-only rescale of the line crop (scripts/experiments/osd_script.py: 48 px -> 64 px improved recall)
+osd_tiles = 12               # line crop stacked this many times for Tesseract OSD (a single line is too little text)
+osd_min_conf_confusable = 3.5 # Cyrillic, Greek and Han labels below this are short Latin lines misread (scripts/experiments/osd_script.py)
+osd_min_conf = 0.0            # other accepted scripts (Arabic, Hebrew, Japanese, Korean, Han, Thai)
 
 [metrics]
 component_thresholds = [0.3, 0.5, 0.15, 0.7, 0.85]   # tried in order until components match the text
@@ -150,6 +161,13 @@ refine_retrieval_top = 2
 # below this many device px cannot be resolved: such lines are excluded from the tracking / size
 # gates, reported separately, and carry a warning and a resolution interval.
 tol_px = 0.5
+# Reported intervals: half-widths calibrated so the interval contains the true value on 90% of
+# synth-tune lines whose fit is reliable (D <= match_max_d): q90 of |error| in device px
+# (size 0.71 px of ink height, tracking 4.22 px of line width). Read-only check on synth-val:
+# 90.8% / 89.1%. The gate tolerance above is NOT an accuracy claim; these are.
+size_range_px = 0.75
+tracking_range_px = 4.25
+plausible_dprs = [1.0, 2.0, 3.0]
 
 [research]
 # Experiments swap the objective ("scorer") or the rasteriser ("renderer") by name. Plugin modules
@@ -158,3 +176,12 @@ tol_px = 0.5
 scorer = "default"
 renderer = "default"
 plugins = []
+
+[api]
+data_dir = "out/api"          # uploads, runs and evidence (gitignored)
+max_upload_mb = 10
+min_text_px = 8.0             # detected line ink height (device px) below this: results are ranges only
+many_lines = 40               # more detected lines than this: the UI warns before analysing all
+max_compare_pairs = 12
+region_pad_px = 6
+cors_origins = ["http://localhost:5173", "http://127.0.0.1:5173"]

@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeTrace — Candidate Compare · N-Way Equivalent Set</title>
+
+  <!-- Pairing C (Editorial Twist): Switzer, Instrument Serif, Commit Mono (+ IBM Plex Mono) & 6 Specimen Fonts -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/700.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Manrope:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600&family=Work+Sans:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM TOKENS (DESIGN.md v4 — Archival Light Foundry Proof Sheet)
+       ========================================================================= */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-bench: #F7F8FA;
+      --bg-ledger: #FAFAFA;
+      --border-hairline: #E4E6EB;
+      --border-subtle: #F0F1F4;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0052CC;
+      --evidence-reconstruct: #0066FF;
+      --evidence-mismatch: #E65C00;
+      --verdict-match: #0E9F6E;
+
+      /* Syntax Highlighting (Swiss Light) */
+      --syn-prop: #0052CC;
+      --syn-str: #0E7C56;
+      --syn-punct: #8A919E;
+
+      /* Signature Kobayakawa Glossy Beveled Pill (Primary CTA ONLY) */
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #E6F1FF 100%);
+      --pill-text: #004EC2;
+      --pill-border: #FFFFFF;
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.14),
+        0 4px 14px rgba(0, 62, 168, 0.18);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.2),
+        0 6px 18px rgba(0, 62, 168, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .font-mono-tab {
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* 16px Optical Proof Bench Grid */
+    .proof-grid {
+      background-color: var(--bg-bench);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.032) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Flat Swiss Hairline Tabs */
+    .hairline-tab {
+      position: relative;
+      padding: 10px 0;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-tertiary);
+      transition: color 140ms ease-out;
+      cursor: pointer;
+    }
+    .hairline-tab:hover {
+      color: var(--ink-primary);
+    }
+    .hairline-tab.is-active {
+      color: var(--ink-primary);
+    }
+    .hairline-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+    }
+
+    /* Live-Editable Specimen Input */
+    .specimen-editable {
+      outline: none;
+      border-radius: 3px;
+      transition: background-color 140ms ease-out;
+    }
+    .specimen-editable:hover {
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+    .specimen-editable:focus {
+      background-color: #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(0, 82, 204, 0.35);
+    }
+
+    /* Crisp Silhouette Diff Outline (#E65C00) */
+    .diff-outline-text {
+      color: transparent;
+      -webkit-text-stroke: 0.85px var(--evidence-mismatch);
+      opacity: 0.82;
+    }
+
+    /* Divergent Glyph Matrix Cell Highlight (#E65C00 outline vs row above) */
+    .matrix-cell-divergent {
+      box-shadow: inset 0 0 0 1.5px var(--evidence-mismatch);
+      background-color: rgba(230, 92, 0, 0.04);
+    }
+    .matrix-cell-divergent:hover {
+      background-color: rgba(230, 92, 0, 0.08);
+    }
+
+    /* Signature Primary Decision Pill */
+    .pill-glossy {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .pill-glossy:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+    .pill-glossy:active {
+      transform: translateY(0px);
+    }
+
+    /* Unified Dot-Free Toast */
+    .toast-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast-hidden { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+  </style>
+</head>
+<body class="min-h-screen w-full flex flex-col bg-white text-[#111317]">
+
+  <!-- =========================================================================
+       1. COMPONENT 1: MINIMAL EDITORIAL HEADER (48px fixed, zero pills/dots)
+       ========================================================================= -->
+  <header class="sticky top-0 z-30 h-12 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-5 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3 min-w-0">
+      <button
+        type="button"
+        onclick="showToast('Returning to Result screen…')"
+        class="text-[12.5px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors duration-150 shrink-0 cursor-pointer"
+      >
+        ← Result
+      </button>
+      <span class="h-3.5 w-px bg-[#E4E6EB] shrink-0"></span>
+      <span class="font-semibold tracking-[-0.03em] text-[15px] text-[#111317] shrink-0">
+        TypeTrace
+      </span>
+    </div>
+
+    <!-- Quiet Editorial Matchup Title -->
+    <div class="flex items-baseline gap-2.5 text-[14px] font-medium tracking-[-0.015em] text-[#111317] truncate">
+      <span>Equivalent <em class="font-editorial italic font-normal text-[1.22em] text-[#5C626E]">set</em></span>
+      <span class="font-mono-tab text-[11px] text-[#8A919E]"><span id="headerSetCount">4</span> tied fonts</span>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       2. ASYMMETRIC FOUNDRY PROOF SHEET (Left Proof Bench | Right 340px Ledger)
+       ========================================================================= -->
+  <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-[1fr_340px]">
+
+    <!-- LEFT PRIMARY BENCH: N-Way Stacked Phrase Proof + N × 5 Decisive Matrix -->
+    <section class="flex flex-col min-w-0 bg-white">
+
+      <!-- COMPONENT 2: FLUSH HAIRLINE CONTROL BAR -->
+      <div class="px-6 border-b border-[#E4E6EB] bg-white flex flex-wrap items-center justify-between gap-4">
+        <div class="flex items-center gap-6" role="tablist" aria-label="Phrase comparison layout">
+          <button id="tabStacked" type="button" role="tab" class="hairline-tab is-active">
+            Stacked (<span id="stackedTabCount">4</span>)
+          </button>
+          <button id="tabOverlay" type="button" role="tab" class="hairline-tab">
+            Superimpose active
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5">
+          <!-- Quiet Flat Outline Diff Toggle -->
+          <button
+            id="diffToggleBtn"
+            type="button"
+            title="Overlay reference outline on other rows (D)"
+            class="flex items-center gap-2 py-2 text-[12px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors duration-150 cursor-pointer"
+          >
+            <span
+              id="diffCheckBox"
+              aria-hidden="true"
+              class="h-3.5 w-3.5 rounded-[2px] border flex items-center justify-center text-[9px] font-bold transition-colors duration-150"
+            >✓</span>
+            <span>Outline diff</span>
+          </button>
+
+          <span class="h-3.5 w-px bg-[#E4E6EB] hidden sm:inline-block"></span>
+
+          <!-- Preview Set Size Switcher (3 / 4 / 6 fonts) -->
+          <div class="flex items-center gap-3 font-mono-tab text-[11px]" role="group" aria-label="Test equivalent set size">
+            <span class="text-[#8A919E] hidden sm:inline">Set size:</span>
+            <button type="button" data-set-size="3" class="size-btn py-2 transition-colors cursor-pointer">3</button>
+            <button type="button" data-set-size="4" class="size-btn py-2 transition-colors cursor-pointer">4</button>
+            <button type="button" data-set-size="6" class="size-btn py-2 transition-colors cursor-pointer">6</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPONENT 3: N-WAY OPTICAL PHRASE PROOF STAGE -->
+      <div class="proof-grid relative px-6 sm:px-10 py-8 border-b border-[#E4E6EB] overflow-x-auto">
+        <!-- MODE 1: STACKED (Same Baseline Origin, Same Size, 10px Uppercase Mono Label + Residual) -->
+        <div id="stackedStage" class="relative w-full max-w-3xl">
+          <!-- Shared 0px Left Origin Hairline -->
+          <span aria-hidden="true" class="pointer-events-none absolute left-0 -top-2 -bottom-2 w-px bg-[#111317]/18"></span>
+          <div id="stackedRowsMount" class="divide-y divide-[#E4E6EB]"></div>
+        </div>
+
+        <!-- MODE 2: SUPERIMPOSE ACTIVE (Top Reference vs Selected Font on Same Baseline) -->
+        <div id="overlayStage" class="hidden relative w-full max-w-3xl py-8 pl-4">
+          <div class="flex flex-wrap items-center gap-5 mb-5 text-[12px] text-[#5C626E]">
+            <span class="flex items-center gap-2">
+              <span class="h-[2px] w-3.5 bg-[#111317]"></span>
+              <span id="overlayRefLegend">Inter (01)</span>
+            </span>
+            <span class="flex items-center gap-2">
+              <span class="h-[2px] w-3.5 bg-[#0066FF]"></span>
+              <span id="overlayCompLegend">Plus Jakarta Sans (02)</span>
+            </span>
+            <span class="ml-auto font-mono-tab text-[10.5px] text-[#8A919E]">
+              Click any font in the ledger to swap overlay
+            </span>
+          </div>
+
+          <div class="relative inline-block">
+            <span aria-hidden="true" class="pointer-events-none absolute -inset-x-4 top-[7px] bottom-[8px] border-y border-dashed border-black/[0.11]"></span>
+            <div
+              id="overlayRefText"
+              class="text-[36px] sm:text-[48px] leading-none font-medium tracking-[0.06em] text-[#111317] whitespace-nowrap"
+            >SPECIMEN ENGINE 2.4</div>
+            <div
+              id="overlayCompText"
+              aria-hidden="true"
+              class="pointer-events-none absolute inset-0 text-[36px] sm:text-[48px] leading-none font-medium tracking-[0.06em] text-[#0066FF] opacity-70 whitespace-nowrap"
+            >SPECIMEN ENGINE 2.4</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPONENT 4: N × 5 DECISIVE CHARACTERS MATRIX (Rows = Fonts, Cols = a G R t 1) -->
+      <div class="bg-white flex-1 flex flex-col">
+        <div class="px-6 py-3 border-b border-[#E4E6EB] flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-baseline gap-2.5">
+            <h2 class="text-[14px] font-semibold tracking-[-0.015em] text-[#111317]">
+              Decisive characters matrix
+            </h2>
+            <span class="text-[12.5px] text-[#8A919E]">
+              Click any cell to superimpose against 01
+            </span>
+          </div>
+
+          <div class="flex items-center gap-4 font-mono-tab text-[10.5px] text-[#5C626E]">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="inline-block h-2.5 w-2.5 border-[1.5px] border-[#E65C00] bg-[#E65C00]/[0.06]"></span>
+              <span>Most divergent vs. row above</span>
+            </span>
+            <button
+              id="clearOverlaysBtn"
+              type="button"
+              class="hidden text-[#0052CC] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Clear overlays
+            </button>
+          </div>
+        </div>
+
+        <!-- Edge-to-Edge Hairline Table Matrix -->
+        <div class="overflow-x-auto flex-1">
+          <table class="w-full text-left border-collapse min-w-[600px]">
+            <thead>
+              <tr class="border-b border-[#E4E6EB] bg-[#FAFAFA] font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+                <th class="py-2.5 pl-6 pr-4 font-medium w-[190px] border-r border-[#E4E6EB]">
+                  Typeface / Residual
+                </th>
+                <th class="py-2.5 px-3 font-medium text-center border-r border-[#E4E6EB]">a <span class="text-[#CBD0D8] ml-1">U+0061</span></th>
+                <th class="py-2.5 px-3 font-medium text-center border-r border-[#E4E6EB]">G <span class="text-[#CBD0D8] ml-1">U+0047</span></th>
+                <th class="py-2.5 px-3 font-medium text-center border-r border-[#E4E6EB]">R <span class="text-[#CBD0D8] ml-1">U+0052</span></th>
+                <th class="py-2.5 px-3 font-medium text-center border-r border-[#E4E6EB]">t <span class="text-[#CBD0D8] ml-1">U+0074</span></th>
+                <th class="py-2.5 px-3 font-medium text-center">1 <span class="text-[#CBD0D8] ml-1">U+0031</span></th>
+              </tr>
+            </thead>
+            <tbody id="matrixBody" class="divide-y divide-[#E4E6EB]"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         COMPONENT 5: RIGHT STICKY DECISION LEDGER (340px)
+         ========================================================================= -->
+    <aside class="border-t lg:border-t-0 lg:border-l border-[#E4E6EB] bg-[#FAFAFA] flex flex-col justify-between">
+      <div>
+        <!-- Set Summary Plate -->
+        <div class="p-5 border-b border-[#E4E6EB]">
+          <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+            <span>EQUIVALENT SET</span>
+            <span class="text-[#0052CC] font-semibold">= TIED</span>
+          </div>
+
+          <!-- 3-Column Hairline Metric Plate -->
+          <div class="mt-2.5 grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB] bg-white">
+            <div class="py-2 px-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Fonts</div>
+              <div id="ledgerCount" class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">4</div>
+            </div>
+            <div class="py-2 px-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Spread</div>
+              <div id="ledgerSpread" class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">0.005</div>
+            </div>
+            <div class="py-2 px-2.5">
+              <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Weight</div>
+              <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">500</div>
+            </div>
+          </div>
+
+          <p class="mt-2.5 text-[12.5px] leading-[1.45] text-[#5C626E]">
+            All fonts below draw the captured characters identically. Pick one to lock in, or export the full set as a CSS fallback stack.
+          </p>
+        </div>
+
+        <!-- Selectable Set List -->
+        <div class="p-5 border-b border-[#E4E6EB]">
+          <div class="flex items-baseline justify-between mb-2.5">
+            <h2 class="text-[13px] font-semibold tracking-[-0.01em] text-[#111317]">
+              Select primary font
+            </h2>
+            <span class="font-mono-tab text-[10.5px] text-[#8A919E]">residual</span>
+          </div>
+          <div id="ledgerSetList" class="border border-[#E4E6EB] bg-white divide-y divide-[#E4E6EB]"></div>
+        </div>
+
+        <!-- Live CSS Font Stack Preview -->
+        <div class="p-5">
+          <div class="flex items-baseline justify-between mb-2">
+            <span class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+              Combined CSS stack
+            </span>
+            <span class="font-mono-tab text-[10px] text-[#8A919E]">OFL</span>
+          </div>
+          <pre class="m-0 p-3 rounded-[4px] border border-[#E4E6EB] bg-white font-mono-tab text-[11px] leading-[1.55] overflow-x-auto select-text"><code id="stackPreviewCode"></code></pre>
+        </div>
+      </div>
+
+      <!-- Sticky Decision Footer -->
+      <div class="p-5 border-t border-[#E4E6EB] bg-white space-y-2.5">
+        <button
+          id="keepSelectedBtn"
+          type="button"
+          class="pill-glossy w-full py-2.5 px-4 rounded-full text-[13px] font-semibold tracking-[-0.01em] cursor-pointer"
+        >
+          Keep Inter 500
+        </button>
+
+        <button
+          id="useStackBtn"
+          type="button"
+          class="w-full py-2 px-4 rounded-[4px] border border-[#CBD0D8] bg-white hover:border-[#111317] text-[12.5px] font-medium text-[#111317] transition-colors duration-150 cursor-pointer"
+        >
+          Use whole set as font stack
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =========================================================================
+       3. UNIFIED DOT-FREE ACCESSIBLE TOAST
+       ========================================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-hidden fixed bottom-5 left-1/2 z-50 px-4 py-2 rounded-[6px] border border-[#262C36] bg-[#111317] text-white text-[12.5px] font-medium shadow-lg transition-all duration-150 whitespace-nowrap"
+  >
+    <span id="toastText">Kept Inter 500</span>
+  </div>
+
+  <!-- =========================================================================
+       4. INTERACTIVE APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    const ALL_TIED_FONTS = [
+      {
+        id: 'inter',
+        name: 'Inter',
+        family: "'Inter', sans-serif",
+        license: 'OFL',
+        score: 0.028,
+        divergentVsPrev: [], // Row 1 (baseline reference)
+        cues: { a: 'double-storey', G: 'short spur', R: 'curved tail', t: 'flat top', '1': 'angled flag' }
+      },
+      {
+        id: 'jakarta',
+        name: 'Plus Jakarta Sans',
+        family: "'Plus Jakarta Sans', sans-serif",
+        license: 'OFL',
+        score: 0.030,
+        divergentVsPrev: ['a', '1'],
+        cues: { a: 'wide counter', G: 'open bar', R: 'curved leg', t: 'short bar', '1': 'no base' }
+      },
+      {
+        id: 'manrope',
+        name: 'Manrope',
+        family: "'Manrope', sans-serif",
+        license: 'OFL',
+        score: 0.032,
+        divergentVsPrev: ['G', 'R', 't'],
+        cues: { a: 'tighter bowl', G: 'no spur', R: 'straight leg', t: 'angled top', '1': 'flat beak' }
+      },
+      {
+        id: 'dmsans',
+        name: 'DM Sans',
+        family: "'DM Sans', sans-serif",
+        license: 'OFL',
+        score: 0.033,
+        divergentVsPrev: ['a', 'G', '1'],
+        cues: { a: 'geometric bowl', G: 'round spur', R: 'narrow leg', t: 'flat terminal', '1': 'sharp flag' }
+      },
+      {
+        id: 'worksans',
+        name: 'Work Sans',
+        family: "'Work Sans', sans-serif",
+        license: 'OFL',
+        score: 0.035,
+        divergentVsPrev: ['R', 't'],
+        cues: { a: 'open aperture', G: 'tall bar', R: 'wide leg', t: 'tall ascender', '1': 'wide serif' }
+      },
+      {
+        id: 'ibmplex',
+        name: 'IBM Plex Sans',
+        family: "'IBM Plex Sans', sans-serif",
+        license: 'OFL',
+        score: 0.036,
+        divergentVsPrev: ['a', 'G', '1'],
+        cues: { a: 'curved tail', G: 'deep spur', R: 'flared leg', t: 'angled cut', '1': 'full base' }
+      }
+    ];
+
+    const DISAMBIGUATING_CHARS = ['a', 'G', 'R', 't', '1'];
+
+    const state = {
+      setSize: 4,                 // 3 | 4 | 6
+      selectedFontId: 'inter',    // chosen in ledger for primary CTA & overlay
+      phraseMode: 'stacked',      // 'stacked' | 'overlay'
+      diffOutlines: true,
+      specimenText: 'SPECIMEN ENGINE 2.4',
+      superimposedCells: new Set() // keys like "manrope:G"
+    };
+
+    // DOM References
+    const headerSetCount = document.getElementById('headerSetCount');
+    const stackedTabCount = document.getElementById('stackedTabCount');
+    const tabStacked = document.getElementById('tabStacked');
+    const tabOverlay = document.getElementById('tabOverlay');
+    const diffToggleBtn = document.getElementById('diffToggleBtn');
+    const diffCheckBox = document.getElementById('diffCheckBox');
+
+    const stackedStage = document.getElementById('stackedStage');
+    const stackedRowsMount = document.getElementById('stackedRowsMount');
+    const overlayStage = document.getElementById('overlayStage');
+    const overlayRefLegend = document.getElementById('overlayRefLegend');
+    const overlayCompLegend = document.getElementById('overlayCompLegend');
+    const overlayRefText = document.getElementById('overlayRefText');
+    const overlayCompText = document.getElementById('overlayCompText');
+
+    const matrixBody = document.getElementById('matrixBody');
+    const clearOverlaysBtn = document.getElementById('clearOverlaysBtn');
+
+    const ledgerCount = document.getElementById('ledgerCount');
+    const ledgerSpread = document.getElementById('ledgerSpread');
+    const ledgerSetList = document.getElementById('ledgerSetList');
+    const stackPreviewCode = document.getElementById('stackPreviewCode');
+    const keepSelectedBtn = document.getElementById('keepSelectedBtn');
+    const useStackBtn = document.getElementById('useStackBtn');
+
+    function getActiveFonts() {
+      return ALL_TIED_FONTS.slice(0, state.setSize);
+    }
+
+    function getSelectedFont() {
+      const fonts = getActiveFonts();
+      return fonts.find((f) => f.id === state.selectedFontId) || fonts[0];
+    }
+
+    // Toast & Clipboard
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('toast-hidden');
+      el.classList.add('toast-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('toast-visible');
+        el.classList.add('toast-hidden');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    // Measure live advance widths for every stacked row against Row 01
+    function updateStackedWidths() {
+      if (state.phraseMode !== 'stacked') return;
+      const els = stackedRowsMount.querySelectorAll('.stacked-spec');
+      if (!els.length) return;
+      const baseW = Math.round(els[0].getBoundingClientRect().width);
+      els.forEach((el, idx) => {
+        const w = Math.round(el.getBoundingClientRect().width);
+        const wEl = stackedRowsMount.querySelector(`[data-width-idx="${idx}"]`);
+        const dEl = stackedRowsMount.querySelector(`[data-delta-idx="${idx}"]`);
+        if (wEl && w > 0) wEl.textContent = `${w} px`;
+        if (dEl && idx > 0 && baseW > 0 && w > 0) {
+          const diff = w - baseW;
+          dEl.textContent =
+            diff === 0 ? 'same width' : diff > 0 ? `+${diff} px wider` : `−${Math.abs(diff)} px tighter`;
+        }
+      });
+    }
+
+    // Render Component 3: N-Way Stacked Phrase Proof
+    function renderStackedProof() {
+      const fonts = getActiveFonts();
+      const refFont = fonts[0];
+
+      stackedRowsMount.innerHTML = fonts
+        .map((f, idx) => {
+          const isSelected = f.id === state.selectedFontId;
+          const showDiff = state.diffOutlines && idx > 0;
+          return `
+            <div class="relative pl-4 py-4 first:pt-1 last:pb-1">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+                <div class="flex items-center gap-2.5">
+                  <span class="font-mono-tab text-[10px] font-semibold uppercase tracking-[0.08em] ${
+                    isSelected ? 'text-[#0052CC]' : 'text-[#5C626E]'
+                  }">
+                    0${idx + 1} · ${f.name}
+                  </span>
+                  <span class="font-mono-tab text-[10px] text-[#8A919E]">${f.score.toFixed(3)}</span>
+                  ${idx > 0 ? `<span data-delta-idx="${idx}" class="font-mono-tab text-[10px] text-[#5C626E]"></span>` : ''}
+                </div>
+                <span data-width-idx="${idx}" class="font-mono-tab text-[10px] text-[#8A919E]">— px</span>
+              </div>
+
+              <div class="relative inline-block max-w-full">
+                <span aria-hidden="true" class="pointer-events-none absolute -inset-x-2 top-[4px] bottom-[4px] border-y border-dashed border-black/[0.08]"></span>
+                <div
+                  contenteditable="true"
+                  spellcheck="false"
+                  data-spec-idx="${idx}"
+                  aria-label="Editable specimen in ${f.name}"
+                  class="stacked-spec specimen-editable relative inline-block text-[26px] sm:text-[32px] leading-none font-medium tracking-[0.06em] text-[#111317] whitespace-nowrap"
+                  style="font-family: ${f.family};"
+                >${state.specimenText}</div>
+                ${
+                  showDiff
+                    ? `<div
+                        aria-hidden="true"
+                        class="stacked-diff-overlay diff-outline-text pointer-events-none absolute inset-0 text-[26px] sm:text-[32px] leading-none font-medium tracking-[0.06em] whitespace-nowrap"
+                        style="font-family: ${refFont.family};"
+                      >${state.specimenText}</div>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      stackedRowsMount.querySelectorAll('.stacked-spec').forEach((el) => {
+        el.addEventListener('input', () => {
+          const text = el.textContent || '';
+          state.specimenText = text;
+          stackedRowsMount.querySelectorAll('.stacked-spec').forEach((other) => {
+            if (other !== el) other.textContent = text;
+          });
+          stackedRowsMount.querySelectorAll('.stacked-diff-overlay').forEach((ov) => {
+            ov.textContent = text;
+          });
+          overlayRefText.textContent = text;
+          overlayCompText.textContent = text;
+          requestAnimationFrame(updateStackedWidths);
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); el.blur(); }
+        });
+      });
+    }
+
+    // Render Component 4: N × 5 Decisive Characters Matrix
+    function renderMatrix() {
+      const fonts = getActiveFonts();
+      const refFont = fonts[0];
+
+      clearOverlaysBtn.classList.toggle('hidden', state.superimposedCells.size === 0);
+
+      matrixBody.innerHTML = fonts
+        .map((f, rowIdx) => {
+          const isSelected = f.id === state.selectedFontId;
+          const cellsHTML = DISAMBIGUATING_CHARS.map((ch) => {
+            const cellKey = `${f.id}:${ch}`;
+            const isDivergent = rowIdx > 0 && f.divergentVsPrev.includes(ch);
+            const isSuper = rowIdx > 0 && state.superimposedCells.has(cellKey);
+            const cue = f.cues[ch] || '';
+
+            return `
+              <td class="p-0 border-r last:border-r-0 border-[#E4E6EB] align-top">
+                <button
+                  type="button"
+                  data-matrix-cell="${cellKey}"
+                  data-row-idx="${rowIdx}"
+                  title="${rowIdx === 0 ? `${f.name} reference '${ch}'` : `Click to superimpose ${f.name} '${ch}' over ${refFont.name}`}"
+                  class="w-full text-left px-2.5 pt-3 pb-2 transition-colors duration-150 ${
+                    rowIdx === 0 ? 'cursor-default' : 'cursor-pointer'
+                  } ${
+                    isSuper
+                      ? 'bg-[#F0F6FF]'
+                      : isDivergent
+                      ? 'matrix-cell-divergent'
+                      : 'bg-white hover:bg-[#FAFAFA]'
+                  }"
+                >
+                  <div class="relative h-14 flex items-center justify-center">
+                    <span aria-hidden="true" class="pointer-events-none absolute inset-x-1 bottom-2 border-b border-dashed border-black/[0.08]"></span>
+                    ${
+                      isSuper
+                        ? `
+                          <span class="text-[44px] leading-none font-semibold text-[#111317]/35" style="font-family: ${refFont.family};">${ch}</span>
+                          <span class="absolute text-[44px] leading-none font-semibold text-[#0066FF]" style="font-family: ${f.family};">${ch}</span>
+                        `
+                        : `<span class="text-[44px] leading-none font-semibold ${isDivergent ? 'text-[#111317]' : 'text-[#111317]/90'}" style="font-family: ${f.family};">${ch}</span>`
+                    }
+                  </div>
+                  <div class="mt-1 flex items-center justify-between gap-1 font-mono-tab text-[9.5px]">
+                    <span class="truncate ${isDivergent ? 'text-[#E65C00] font-medium' : 'text-[#8A919E]'}">${cue}</span>
+                    ${isSuper ? `<span class="text-[#0052CC] font-semibold shrink-0">vs 01</span>` : ''}
+                  </div>
+                </button>
+              </td>
+            `;
+          }).join('');
+
+          return `
+            <tr class="${isSelected ? 'bg-[#F8FBFF]' : 'bg-white'}">
+              <td class="py-3 pl-6 pr-4 border-r border-[#E4E6EB] align-middle">
+                <button
+                  type="button"
+                  data-pick-font="${f.id}"
+                  class="w-full text-left group cursor-pointer"
+                >
+                  <div class="flex items-center gap-2">
+                    <span class="h-4 min-w-[20px] px-1 rounded-[2px] border font-mono-tab text-[9.5px] font-semibold flex items-center justify-center ${
+                      isSelected ? 'border-[#0052CC] bg-[#0052CC] text-white' : 'border-[#E4E6EB] bg-white text-[#5C626E]'
+                    }">0${rowIdx + 1}</span>
+                    <span class="text-[13px] font-semibold text-[#111317] group-hover:text-[#0052CC] transition-colors truncate">${f.name}</span>
+                  </div>
+                  <div class="mt-1 pl-7 flex items-center gap-2 font-mono-tab text-[10.5px] text-[#8A919E]">
+                    <span>${f.score.toFixed(3)}</span>
+                    <span class="text-[#CBD0D8]">/</span>
+                    <span>${f.license}</span>
+                  </div>
+                </button>
+              </td>
+              ${cellsHTML}
+            </tr>
+          `;
+        })
+        .join('');
+
+      matrixBody.querySelectorAll('button[data-matrix-cell]').forEach((btn) => {
+        if (Number(btn.dataset.rowIdx) === 0) return;
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.matrixCell;
+          if (state.superimposedCells.has(key)) state.superimposedCells.delete(key);
+          else state.superimposedCells.add(key);
+          renderMatrix();
+        });
+      });
+
+      matrixBody.querySelectorAll('button[data-pick-font]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedFontId = btn.dataset.pickFont;
+          updateUI();
+        });
+      });
+    }
+
+    // Render Component 5: Sticky Decision Ledger
+    function renderLedger() {
+      const fonts = getActiveFonts();
+      const selected = getSelectedFont();
+      const spread = (fonts[fonts.length - 1].score - fonts[0].score).toFixed(3);
+
+      ledgerCount.textContent = fonts.length;
+      ledgerSpread.textContent = spread;
+      keepSelectedBtn.textContent = `Keep ${selected.name} 500`;
+
+      ledgerSetList.innerHTML = fonts
+        .map((f, idx) => {
+          const active = f.id === selected.id;
+          return `
+            <button
+              type="button"
+              data-ledger-font="${f.id}"
+              class="w-full px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors duration-150 cursor-pointer ${
+                active ? 'bg-[#F0F6FF]' : 'bg-white hover:bg-[#FAFAFA]'
+              }"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="h-4 min-w-[20px] px-1 rounded-[2px] border font-mono-tab text-[9.5px] font-semibold flex items-center justify-center ${
+                  active ? 'border-[#0052CC] bg-[#0052CC] text-white' : 'border-[#E4E6EB] bg-white text-[#5C626E]'
+                }">0${idx + 1}</span>
+                <span class="text-[13.5px] truncate ${active ? 'font-semibold text-[#111317]' : 'font-medium text-[#5C626E]'}" style="font-family: ${f.family};">
+                  ${f.name}
+                </span>
+                <span class="font-mono-tab text-[9px] px-1 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#8A919E] shrink-0">${f.license}</span>
+              </div>
+              <span class="font-mono-tab text-[11.5px] shrink-0 ${active ? 'font-semibold text-[#0052CC]' : 'text-[#8A919E]'}">
+                ${f.score.toFixed(3)}
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      ledgerSetList.querySelectorAll('button[data-ledger-font]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedFontId = btn.dataset.ledgerFont;
+          updateUI();
+        });
+      });
+
+      // Live syntax-colored combined CSS stack
+      const p = (t) => `<span style="color:var(--syn-prop)">${t}</span>`;
+      const s = (t) => `<span style="color:var(--syn-str)">${t}</span>`;
+      const u = (t) => `<span style="color:var(--syn-punct)">${t}</span>`;
+      const stackHtml = fonts.map((f) => s(`'${f.name}'`)).join(u(',\n  ')) + u(',\n  sans-serif;');
+      stackPreviewCode.innerHTML = `${p('font-family')}${u(':\n  ')}${stackHtml}`;
+    }
+
+    // Master UI Sync
+    function updateUI() {
+      const fonts = getActiveFonts();
+      if (!fonts.some((f) => f.id === state.selectedFontId)) {
+        state.selectedFontId = fonts[0].id;
+      }
+      const refFont = fonts[0];
+      const compFont = state.selectedFontId === refFont.id ? fonts[1] : getSelectedFont();
+
+      headerSetCount.textContent = fonts.length;
+      stackedTabCount.textContent = fonts.length;
+
+      // Mode Tabs
+      const isStacked = state.phraseMode === 'stacked';
+      stackedStage.classList.toggle('hidden', !isStacked);
+      overlayStage.classList.toggle('hidden', isStacked);
+      tabStacked.classList.toggle('is-active', isStacked);
+      tabOverlay.classList.toggle('is-active', !isStacked);
+      diffToggleBtn.classList.toggle('opacity-40', !isStacked);
+      diffToggleBtn.disabled = !isStacked;
+
+      // Overlay stage content
+      overlayRefLegend.textContent = `${refFont.name} (01)`;
+      overlayCompLegend.textContent = `${compFont.name} (0${fonts.indexOf(compFont) + 1})`;
+      overlayRefText.style.fontFamily = refFont.family;
+      overlayCompText.style.fontFamily = compFont.family;
+      overlayRefText.textContent = state.specimenText;
+      overlayCompText.textContent = state.specimenText;
+
+      // Outline diff checkbox
+      if (state.diffOutlines) {
+        diffCheckBox.style.backgroundColor = '#E65C00';
+        diffCheckBox.style.borderColor = '#E65C00';
+        diffCheckBox.style.color = '#FFFFFF';
+      } else {
+        diffCheckBox.style.backgroundColor = '#FFFFFF';
+        diffCheckBox.style.borderColor = '#CBD0D8';
+        diffCheckBox.style.color = 'transparent';
+      }
+
+      // Set size switcher
+      document.querySelectorAll('.size-btn').forEach((btn) => {
+        const active = Number(btn.dataset.setSize) === state.setSize;
+        btn.style.color = active ? '#111317' : '#8A919E';
+        btn.style.fontWeight = active ? '700' : '400';
+        btn.style.textDecoration = active ? 'underline' : 'none';
+        btn.style.textUnderlineOffset = '4px';
+      });
+
+      renderStackedProof();
+      renderMatrix();
+      renderLedger();
+      requestAnimationFrame(updateStackedWidths);
+    }
+
+    // Event Listeners
+    tabStacked.addEventListener('click', () => { state.phraseMode = 'stacked'; updateUI(); });
+    tabOverlay.addEventListener('click', () => { state.phraseMode = 'overlay'; updateUI(); });
+    diffToggleBtn.addEventListener('click', () => { state.diffOutlines = !state.diffOutlines; updateUI(); });
+    clearOverlaysBtn.addEventListener('click', () => { state.superimposedCells.clear(); renderMatrix(); });
+
+    document.querySelectorAll('.size-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.setSize = Number(btn.dataset.setSize);
+        state.superimposedCells.clear();
+        updateUI();
+      });
+    });
+
+    keepSelectedBtn.addEventListener('click', () => {
+      const sel = getSelectedFont();
+      showToast(`Locked ${sel.name} 500 as primary match`);
+    });
+
+    useStackBtn.addEventListener('click', () => {
+      const fonts = getActiveFonts();
+      const stack = `font-family: ${fonts.map((f) => `'${f.name}'`).join(', ')}, sans-serif;`;
+      copyText(stack);
+      showToast(`Copied ${fonts.length}-font CSS stack to clipboard`);
+    });
+
+    // Keyboard Shortcut (D = Outline diff)
+    window.addEventListener('keydown', (e) => {
+      const t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if ((e.key === 'd' || e.key === 'D') && state.phraseMode === 'stacked') {
+        state.diffOutlines = !state.diffOutlines;
+        updateUI();
+      }
+    });
+
+    window.addEventListener('resize', updateStackedWidths);
+
+    window.onload = function () {
+      updateUI();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(updateStackedWidths);
+      }
+    };
+  </script>
+</body>
+</html>

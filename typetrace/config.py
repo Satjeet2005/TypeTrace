@@ -51,8 +51,14 @@ class VerdictConfig(_Section):
 
     match_max_d: float
     equivalent_delta: float
-    approximate_max_d: float
+    unknown_sim_weight: float
+    unknown_max_score: float
     n_disambiguating_chars: int
+    glyph_error_ok: float  # per-glyph L1 at or below: glyph reproduced well (UI keycap tone)
+    glyph_error_warn: float  # above: glyph clearly off
+    low_ocr_conf: float  # characters below this confidence are flagged as possibly misread
+    thin_weight_max: float  # weights up to this are "thin" ...
+    thin_ink_px: float  # ... and flagged when the ink height (device px) is below this
 
 
 class LicenseConfig(_Section):
@@ -88,6 +94,10 @@ class OcrConfig(_Section):
     psm_page: int
     max_hypothesis_chars: int
     n_hypotheses: int
+    osd_line_height_px: int  # the line crop is rescaled to this height for OSD only
+    osd_tiles: int  # line crop repeated this many times so Tesseract OSD has enough text
+    osd_min_conf_confusable: float  # Cyrillic/Greek OSD labels below this are Latin look-alikes
+    osd_min_conf: float  # minimum OSD script confidence for the other accepted scripts
 
 
 class MetricsConfig(_Section):
@@ -201,6 +211,9 @@ class IdentifiabilityConfig(_Section):
     """Resolution limits: parameters whose step moves the image by less are unidentifiable."""
 
     tol_px: float
+    size_range_px: float  # half-width of the reported size interval (device px of ink height)
+    tracking_range_px: float  # half-width of the tracking interval (device px of line width)
+    plausible_dprs: tuple[float, ...]  # size interval covers all of these when DPR is unknown
 
 
 class ResearchConfig(_Section):
@@ -209,6 +222,18 @@ class ResearchConfig(_Section):
     scorer: str = "default"
     renderer: str = "default"
     plugins: tuple[str, ...] = ()  # modules imported before lookup; they register implementations
+
+
+class ApiConfig(_Section):
+    """REST / MCP surface settings (M6); the engine itself never reads these."""
+
+    data_dir: str = "out/api"
+    max_upload_mb: int = 10
+    min_text_px: float = 8.0  # detected line ink height below this: results are ranges only
+    many_lines: int = 40  # more detected lines than this: the UI warns before analysing all
+    max_compare_pairs: int = 12
+    region_pad_px: int = 6  # box padding added around a requested region before analysis
+    cors_origins: tuple[str, ...] = ("http://localhost:5173", "http://127.0.0.1:5173")
 
 
 class Config(_Section):
@@ -229,6 +254,7 @@ class Config(_Section):
     fusion: FusionConfig
     identifiability: IdentifiabilityConfig
     research: ResearchConfig = ResearchConfig()
+    api: ApiConfig = ApiConfig()
 
 
 def load_config(path: Path | None = None) -> Config:

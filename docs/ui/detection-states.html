@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeTrace — Upload &amp; Detection States · Specimen Lab</title>
+
+  <!-- Pairing C (Editorial Twist): Switzer, Instrument Serif, Commit Mono (+ IBM Plex Mono), Inter & Non-Latin Specimen Scripts -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/700.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=Noto+Sans+Arabic:wght@500;600&family=Noto+Sans+JP:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM TOKENS (DESIGN.md v4 — Strictly White / Light Theme)
+       ========================================================================= */
+    :root {
+      --sky-zenith: #0057C2;
+      --sky-mid: #1684F0;
+      --sky-lower: #7BCBFF;
+      --sky-horizon: #FFFFFF;
+      --sky-wash: rgba(46, 164, 255, 0.08);
+
+      --bg-page: #FFFFFF;
+      --bg-panel: #FAFAFA;
+      --bg-canvas: #EBEEF2;
+      --border-hairline: #E4E6EB;
+      --border-subtle: #F0F1F4;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0062E6;
+      --evidence-reconstruct: #0066FF;
+      --warning-amber: #D97706;
+      --warning-amber-text: #B45309;
+      --warning-amber-bg: #FFFBEB;
+      --content-neutral: #6B7280;
+
+      /* Style Clusters (Screen 2) */
+      --style-a: #0062E6;
+      --style-b: #0D9488;
+      --style-c: #D97706;
+
+      /* Frosted Optical Glass */
+      --glass-card-bg: rgba(255, 255, 255, 0.88);
+      --glass-card-border: rgba(255, 255, 255, 0.96);
+      --glass-card-shadow:
+        0 24px 60px rgba(0, 42, 120, 0.18),
+        0 4px 16px rgba(0, 42, 120, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+      --glass-pill-bg: rgba(255, 255, 255, 0.84);
+      --glass-pill-shadow: 0 8px 28px rgba(0, 35, 95, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      /* Kobayakawa Glossy Beveled Pill (Primary CTAs ONLY) */
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #DDEAFF 100%);
+      --pill-text: #004EC2;
+      --pill-border: rgba(255, 255, 255, 0.96);
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.16),
+        0 6px 20px rgba(0, 52, 145, 0.22);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.22),
+        0 8px 24px rgba(0, 52, 145, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .font-mono-tab {
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. ATMOSPHERIC SKY & SCULPTED CUMULUS CLOUDS (State 01 — Upload)
+       ========================================================================= */
+    .sky-gradient {
+      background: linear-gradient(
+        180deg,
+        var(--sky-zenith) 0%,
+        var(--sky-mid) 44%,
+        var(--sky-lower) 78%,
+        var(--sky-horizon) 100%
+      );
+    }
+
+    @keyframes cloudDriftLeft {
+      0% { transform: translate3d(0px, 0px, 0); }
+      50% { transform: translate3d(18px, -4px, 0); }
+      100% { transform: translate3d(0px, 0px, 0); }
+    }
+    @keyframes cloudDriftRight {
+      0% { transform: translate3d(0px, 0px, 0); }
+      50% { transform: translate3d(-18px, -5px, 0); }
+      100% { transform: translate3d(0px, 0px, 0); }
+    }
+    .cloud-bank-left { animation: cloudDriftLeft 46s ease-in-out infinite; }
+    .cloud-bank-right { animation: cloudDriftRight 52s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cloud-bank-left,
+      .cloud-bank-right {
+        animation: none !important;
+      }
+    }
+
+    /* =========================================================================
+       3. CORE MATERIALS, TABS, GRIDS & RULERS
+       ========================================================================= */
+    .hairline-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 140ms ease-out, background-color 140ms ease-out;
+      cursor: pointer;
+    }
+    .hairline-tab:hover {
+      color: var(--ink-primary);
+      background-color: #FAFAFA;
+    }
+    .hairline-tab.is-active {
+      color: var(--ink-primary);
+      background-color: #FFFFFF;
+    }
+    .hairline-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+    }
+
+    .optical-plate {
+      background: var(--glass-card-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-card-border);
+      box-shadow: var(--glass-card-shadow);
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .optical-plate.is-dragging {
+      border-color: var(--accent-cobalt);
+      box-shadow: 0 0 0 3px rgba(0, 98, 230, 0.20), 0 20px 56px rgba(0, 52, 145, 0.26);
+    }
+
+    .optical-aperture {
+      background-color: rgba(255, 255, 255, 0.80);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid rgba(17, 19, 23, 0.08);
+    }
+
+    .glass-pill {
+      background: var(--glass-pill-bg);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow: var(--glass-pill-shadow);
+    }
+
+    .pill-glossy {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out, opacity 150ms ease-out;
+    }
+    .pill-glossy:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+    .pill-glossy:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+    .pill-glossy:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+      background: #F0F1F4;
+      color: #8A919E;
+      border-color: #E4E6EB;
+    }
+
+    /* 8px Subpixel Drafting Grid & Edge-Pinned Pixel Rulers */
+    .canvas-stage {
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.055) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+
+    .ruler-top-ticks {
+      background-image:
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 100% 9px, 100% 4px;
+      background-position: bottom left;
+      background-repeat: no-repeat;
+    }
+
+    .ruler-left-ticks {
+      background-image:
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 9px 100%, 4px 100%;
+      background-position: top right;
+      background-repeat: no-repeat;
+    }
+
+    /* Custom Scrollbar */
+    .inspector-scroll::-webkit-scrollbar { width: 5px; }
+    .inspector-scroll::-webkit-scrollbar-track { background: transparent; }
+    .inspector-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
+    .state-tabs-scroll::-webkit-scrollbar { height: 0px; }
+
+    /* Toast (Unified Dot-Free) */
+    .toast-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast-hidden { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-white text-[#111317]">
+
+  <!-- Hidden file picker for Upload state -->
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" aria-label="Choose another screenshot" />
+
+  <!-- =========================================================================
+       COMPONENT 1: FLUSH DETECTION STATE SWITCHER (Step through all 4 Section E states)
+       ========================================================================= -->
+  <nav
+    aria-label="Detection edge states preview"
+    class="relative z-40 h-9 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-4 flex items-center justify-between gap-4"
+  >
+    <div class="state-tabs-scroll flex items-center divide-x divide-[#F0F1F4] overflow-x-auto h-full" role="tablist">
+      <button type="button" role="tab" data-edge-state="small" class="hairline-tab h-full is-active">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#CBD0D8] text-[#111317]">01</span>
+        <span>Text too small</span>
+        <span class="font-mono-tab text-[10px] text-[#B45309]">§</span>
+      </button>
+      <button type="button" role="tab" data-edge-state="empty" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">02</span>
+        <span>No text found</span>
+        <span class="font-mono-tab text-[10px] text-[#8A919E]">0</span>
+      </button>
+      <button type="button" role="tab" data-edge-state="many" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">03</span>
+        <span>Too many lines</span>
+        <span class="font-mono-tab text-[10px] text-[#B45309]">112</span>
+      </button>
+      <button type="button" role="tab" data-edge-state="nonlatin" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">04</span>
+        <span>Non-Latin script</span>
+        <span class="font-mono-tab text-[10px] text-[#6B7280]">×</span>
+      </button>
+    </div>
+
+    <span class="hidden md:inline font-mono-tab text-[10px] uppercase tracking-[0.06em] text-[#8A919E] shrink-0">
+      POST-/V1/DETECT · [ / ] TO STEP
+    </span>
+  </nav>
+
+  <!-- =========================================================================
+       COMPONENT 2: UPLOAD SCREEN — "TEXT TOO SMALL" (< 8 px post-detection state)
+       ========================================================================= -->
+  <div id="viewUploadSmall" class="relative flex-1 min-h-0 flex flex-col overflow-y-auto">
+    <!-- Atmospheric Sky Backdrop (Reused from Screen 1) -->
+    <div aria-hidden="true" class="sky-gradient fixed inset-0 top-9 -z-10 overflow-hidden pointer-events-none">
+      <!-- 2.5% SVG Film Grain -->
+      <svg class="absolute inset-0 w-full h-full opacity-[0.025] mix-blend-overlay">
+        <filter id="filmGrain">
+          <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+        </filter>
+        <rect width="100%" height="100%" filter="url(#filmGrain)" />
+      </svg>
+
+      <!-- Sculpted Cumulus Clouds -->
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        <defs>
+          <filter id="cumulusFilter" x="-20%" y="-20%" width="140%" height="140%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="4" seed="7" result="noise" />
+            <feDisplacementMap in="SourceGraphic" in2="noise" scale="42" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+            <feGaussianBlur in="displaced" stdDeviation="6" />
+          </filter>
+          <linearGradient id="cloudSunlit" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+            <stop offset="52%" stop-color="#EAF5FF" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#A8D4FF" stop-opacity="0.65" />
+          </linearGradient>
+          <linearGradient id="cloudUnderside" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#D6ECFF" stop-opacity="0.88" />
+            <stop offset="100%" stop-color="#78B8F8" stop-opacity="0.45" />
+          </linearGradient>
+        </defs>
+
+        <g class="cloud-bank-left" filter="url(#cumulusFilter)">
+          <ellipse cx="110" cy="790" rx="340" ry="170" fill="url(#cloudUnderside)" />
+          <ellipse cx="320" cy="840" rx="280" ry="145" fill="url(#cloudUnderside)" />
+          <circle cx="40" cy="640" r="155" fill="url(#cloudSunlit)" />
+          <circle cx="175" cy="690" r="145" fill="url(#cloudSunlit)" />
+          <circle cx="315" cy="770" r="130" fill="url(#cloudSunlit)" />
+          <circle cx="110" cy="750" r="150" fill="#FFFFFF" opacity="0.92" />
+        </g>
+
+        <g class="cloud-bank-right" filter="url(#cumulusFilter)">
+          <ellipse cx="1320" cy="785" rx="350" ry="175" fill="url(#cloudUnderside)" />
+          <ellipse cx="1110" cy="845" rx="290" ry="140" fill="url(#cloudUnderside)" />
+          <circle cx="1405" cy="620" r="165" fill="url(#cloudSunlit)" />
+          <circle cx="1265" cy="680" r="150" fill="url(#cloudSunlit)" />
+          <circle cx="1125" cy="765" r="135" fill="url(#cloudSunlit)" />
+          <circle cx="1325" cy="745" r="155" fill="#FFFFFF" opacity="0.92" />
+        </g>
+      </svg>
+
+      <!-- Full-Viewport 1px White Drafting Grid -->
+      <svg class="absolute inset-0 w-full h-full opacity-[0.18]" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+        <circle cx="720" cy="430" r="280" stroke="#FFFFFF" stroke-width="1" />
+        <circle cx="720" cy="430" r="460" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4 6" />
+        <line x1="0" y1="168" x2="1440" y2="168" stroke="#FFFFFF" stroke-width="1" />
+        <line x1="0" y1="628" x2="1440" y2="628" stroke="#FFFFFF" stroke-width="1" />
+        <line x1="720" y1="0" x2="720" y2="900" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5" opacity="0.65" />
+      </svg>
+
+      <!-- Top-Left Tilted 'a' Blueprint (Instrument Serif) -->
+      <div class="hidden md:block absolute -top-20 -left-20 w-[400px] h-[440px] opacity-80" style="transform: rotate(-15deg);">
+        <svg class="w-full h-full overflow-visible" viewBox="0 0 540 580" fill="none">
+          <text x="268" y="452" text-anchor="middle" font-family="'Instrument Serif', Georgia, serif" font-size="520" fill="rgba(255,255,255,0.03)" stroke="rgba(255,255,255,0.25)" stroke-width="1.2">a</text>
+          <rect x="269.5" y="151.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.9)" stroke-width="1" />
+        </svg>
+      </div>
+
+      <!-- Upper-Right Vernier Dial -->
+      <div class="hidden md:block absolute -top-20 -right-28 w-[420px] h-[420px] opacity-80">
+        <svg class="w-full h-full overflow-visible" viewBox="0 0 500 500" fill="none">
+          <circle cx="310" cy="240" r="218" stroke="rgba(255,255,255,0.20)" stroke-width="1" />
+          <circle cx="310" cy="240" r="206" stroke="rgba(255,255,255,0.32)" stroke-width="6" stroke-dasharray="1 5.4" />
+          <line x1="78" y1="240" x2="108" y2="240" stroke="#0066FF" stroke-width="1.6" />
+          <rect x="71.5" y="237.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.92)" stroke-width="1" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Screen 1 Sky Transparent Header -->
+    <header class="relative z-10 h-12 w-full px-5 sm:px-7 flex items-center justify-between shrink-0">
+      <span class="font-semibold text-[15px] tracking-[-0.03em] text-white">TypeTrace</span>
+      <nav aria-label="Primary" class="flex items-center gap-6 h-full text-[13px] font-medium">
+        <button type="button" aria-current="page" class="relative h-full flex items-center text-white cursor-pointer">
+          Analyse
+          <span class="absolute bottom-0 inset-x-0 h-[1.5px] bg-white"></span>
+        </button>
+        <button type="button" onclick="showToast('Compare mode — upload a reference & implementation pair')" class="relative h-full flex items-center text-white/75 hover:text-white cursor-pointer">
+          Compare
+        </button>
+        <button type="button" onclick="showToast('Benchmark — public proof page')" class="relative h-full flex items-center text-white/75 hover:text-white cursor-pointer">
+          Benchmark
+        </button>
+      </nav>
+    </header>
+
+    <!-- Upload Main Stage -->
+    <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-6 sm:py-8">
+      <section class="text-center max-w-2xl mx-auto mb-5">
+        <h1
+          class="font-semibold text-white"
+          style="font-size: clamp(34px, 4.2vw, 48px); line-height: 1.03; letter-spacing: -0.03em; text-shadow: 0 10px 32px rgba(0, 42, 120, 0.28);"
+        >
+          Drop a screenshot. Get the <em class="font-editorial italic font-normal text-[1.14em] tracking-[-0.01em]">exact</em> CSS.
+        </h1>
+        <p class="mt-2 text-[14px] leading-[1.5] text-white/85">
+          Post-detection check from <span class="font-mono-tab text-[12.5px]">/v1/detect</span> before entering Region Select.
+        </p>
+      </section>
+
+      <!-- Architectural Optical Drop Plate with Post-Detection "< 8 px" Notice -->
+      <section class="w-full max-w-[720px] mx-auto">
+        <div id="smallDropZone" class="optical-plate rounded-[14px] p-2.5 flex flex-col">
+          <div class="optical-aperture relative rounded-[9px] px-6 py-7 flex flex-col items-center text-center">
+            <!-- Corner Crop Marks (Amber-tinted to reflect post-detection warning state) -->
+            <span aria-hidden="true" class="pointer-events-none absolute top-3 left-3 w-3.5 h-3.5 border-t-[1.5px] border-l-[1.5px] border-[#D97706]/75"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute top-3 right-3 w-3.5 h-3.5 border-t-[1.5px] border-r-[1.5px] border-[#D97706]/75"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-3 left-3 w-3.5 h-3.5 border-b-[1.5px] border-l-[1.5px] border-[#D97706]/75"></span>
+            <span aria-hidden="true" class="pointer-events-none absolute bottom-3 right-3 w-3.5 h-3.5 border-b-[1.5px] border-r-[1.5px] border-[#D97706]/75"></span>
+
+            <!-- Micro-Stamps -->
+            <span class="pointer-events-none absolute top-3.5 left-8 font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#B45309]">
+              PLATE 01 / DETECTED 3 LINES
+            </span>
+            <span class="pointer-events-none absolute top-3.5 right-8 font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+              MAX H: 6.5 PX
+            </span>
+
+            <!-- Thumbnail Preview of Low-Res / Micro-Text Screenshot -->
+            <div class="mt-4 w-full max-w-[480px] rounded-[6px] border border-[#CBD0D8] bg-[#EBEEF2] p-3 flex flex-col items-center justify-center relative">
+              <img
+                id="tinyPreviewImg"
+                src=""
+                alt="Uploaded screenshot containing very small text"
+                class="max-h-24 max-w-full rounded-[3px] border border-[#111317]/10 bg-white object-contain"
+              />
+              <!-- Measured cap-height bracket annotation -->
+              <div class="mt-2.5 flex items-center gap-3 font-mono-tab text-[10.5px] text-[#5C626E]">
+                <span id="smallFileName" class="font-medium text-[#111317]">footer-micro-nav.png</span>
+                <span class="text-[#CBD0D8]">/</span>
+                <span id="smallFileDims">640 × 120 px</span>
+                <span class="text-[#CBD0D8]">/</span>
+                <span class="text-[#B45309] font-semibold">median text 6.5 px</span>
+              </div>
+            </div>
+
+            <!-- FLUSH HAIRLINE AMBER NOTICE (Exact copy from MISSING_SCREENS.md Section E) -->
+            <div
+              role="alert"
+              class="mt-5 w-full max-w-[540px] border-y border-[#D97706]/40 bg-[#FFFBEB] px-4 py-3 text-left flex items-start gap-2.5"
+            >
+              <span aria-hidden="true" class="font-mono-tab text-[13px] font-semibold text-[#B45309] leading-[1.35] shrink-0">§</span>
+              <p class="m-0 text-[13px] leading-[1.45] text-[#111317]">
+                The text in this image is smaller than <span class="font-mono-tab font-semibold text-[#B45309]">8 px</span>. Results will be ranges, not exact values.
+              </p>
+            </div>
+
+            <!-- Action Row: Secondary "Continue anyway" + Primary ".pill-glossy" "Choose another screenshot" -->
+            <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+              <button
+                id="continueSmallBtn"
+                type="button"
+                class="px-4 py-2 rounded-[4px] border border-[#CBD0D8] bg-white hover:border-[#111317] text-[12.5px] font-medium text-[#111317] transition-colors duration-150 cursor-pointer"
+              >
+                Continue anyway
+              </button>
+              <button
+                id="chooseAnotherBtn"
+                type="button"
+                class="pill-glossy px-5 py-2 rounded-full text-[13px] font-semibold tracking-[-0.01em] cursor-pointer"
+              >
+                Choose another screenshot
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       SHARED REGION SELECT WORKSPACE (Drives States 02, 03, and 04)
+       ========================================================================= -->
+  <div id="viewRegionWorkspace" class="hidden flex-1 min-h-0 flex-col overflow-hidden select-none">
+
+    <!-- Workspace Header (48px, horizontal sky-wash) -->
+    <header class="relative h-12 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-5 flex items-center justify-between z-30 overflow-hidden">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0"
+        style="background: linear-gradient(90deg, var(--sky-wash) 0%, transparent 32%, transparent 68%, var(--sky-wash) 100%);"
+      ></div>
+
+      <div class="relative z-10 flex items-center gap-3 min-w-0">
+        <button
+          id="backToUploadBtn"
+          type="button"
+          class="text-[12.5px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors duration-150 shrink-0 cursor-pointer"
+        >
+          ← Upload
+        </button>
+        <span class="h-3.5 w-px bg-[#E4E6EB] shrink-0"></span>
+        <span class="font-semibold tracking-[-0.03em] text-[15px] text-[#111317] shrink-0">TypeTrace</span>
+        <span class="h-3.5 w-px bg-[#E4E6EB] hidden sm:inline-block shrink-0"></span>
+        <span id="workspaceFileMeta" class="font-mono-tab text-[11.5px] text-[#5C626E] truncate hidden sm:inline">
+          illustration-banner.png <span class="text-[#8A919E]">/ 1440 × 900 px</span>
+        </span>
+      </div>
+
+      <nav aria-label="Primary" class="relative z-10 flex items-center gap-5 h-full text-[13px] font-medium shrink-0">
+        <button type="button" aria-current="page" class="relative h-full flex items-center text-[#111317] cursor-pointer">
+          Analyse
+          <span class="absolute bottom-0 inset-x-0 h-[1.5px] bg-[#111317]"></span>
+        </button>
+        <button type="button" onclick="showToast('Compare mode — upload a reference pair')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+          Compare
+        </button>
+        <button type="button" onclick="showToast('Benchmark — public proof page')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+          Benchmark
+        </button>
+      </nav>
+    </header>
+
+    <!-- Main Split Workspace (Left Fluid Canvas + Right 360px Inspector) -->
+    <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+
+      <!-- LEFT FLUID CANVAS STAGE -->
+      <section
+        id="canvasContainer"
+        class="canvas-stage relative flex-1 min-w-0 min-h-[340px] flex items-center justify-center overflow-hidden pt-6 pl-7"
+      >
+        <!-- Edge-Pinned Pixel Rulers -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 select-none">
+          <div class="absolute top-0 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/90 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">
+            px
+          </div>
+          <div id="rulerTop" class="ruler-top-ticks absolute top-0 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+          <div id="rulerLeft" class="ruler-left-ticks absolute top-6 left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+        </div>
+
+        <!-- Floating Glass Canvas Toolbar -->
+        <div class="pointer-events-none absolute top-9 left-10 right-4 z-20 flex items-center justify-between gap-3">
+          <div class="pointer-events-auto glass-pill rounded-full p-1 flex items-center gap-1" role="group" aria-label="Canvas tools">
+            <button id="toolSelectBtn" type="button" class="tool-btn flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-150 cursor-pointer">
+              <span>Select</span>
+              <kbd class="tool-kbd font-mono-tab text-[10px] px-1 rounded">V</kbd>
+            </button>
+            <button id="toolDrawBtn" type="button" class="tool-btn flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-150 cursor-pointer">
+              <span>Draw box</span>
+              <kbd class="tool-kbd font-mono-tab text-[10px] px-1 rounded">B</kbd>
+            </button>
+          </div>
+
+          <div class="pointer-events-auto glass-pill rounded-full px-2 py-1 flex items-center gap-1 font-mono-tab text-[11.5px] text-[#111317]">
+            <button id="zoomOutBtn" type="button" aria-label="Zoom out" class="h-6 w-6 rounded-full hover:bg-black/5 flex items-center justify-center cursor-pointer">−</button>
+            <button id="zoomResetBtn" type="button" title="Reset zoom & pan" class="px-1.5 min-w-[46px] text-center hover:text-[#0062E6] cursor-pointer">
+              <span id="zoomLabel">100</span>%
+            </button>
+            <button id="zoomInBtn" type="button" aria-label="Zoom in" class="h-6 w-6 rounded-full hover:bg-black/5 flex items-center justify-center cursor-pointer">+</button>
+          </div>
+        </div>
+
+        <!-- Zoomable & Pannable Capture Plate -->
+        <div id="panZoomLayer" class="relative transition-transform duration-150 ease-out" style="transform: translate(0px, 0px) scale(1);">
+          <!-- Corner Crop Marks (┌ ┐ └ ┘) + Plate Stamp -->
+          <div aria-hidden="true" class="pointer-events-none absolute -inset-3.5">
+            <span class="absolute top-0 left-0 w-3 h-3 border-t-[1.5px] border-l-[1.5px] border-[#111317]/30"></span>
+            <span class="absolute top-0 right-0 w-3 h-3 border-t-[1.5px] border-r-[1.5px] border-[#111317]/30"></span>
+            <span class="absolute bottom-0 left-0 w-3 h-3 border-b-[1.5px] border-l-[1.5px] border-[#111317]/30"></span>
+            <span class="absolute bottom-0 right-0 w-3 h-3 border-b-[1.5px] border-r-[1.5px] border-[#111317]/30"></span>
+            <span id="plateStampLabel" class="absolute -top-5 left-0 font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#5C626E]">
+              PLATE 01 / 0 REGIONS
+            </span>
+          </div>
+
+          <!-- Dynamic Mock Screenshot Card (680 × 440 px) -->
+          <div
+            id="screenshotCard"
+            class="relative w-[680px] h-[440px] bg-white rounded-[8px] border border-[#CBD0D8] shadow-[0_16px_44px_rgba(17,19,23,0.08)] overflow-hidden"
+          >
+            <!-- Rendered Specimen Capture Content -->
+            <div id="captureArtLayer" class="w-full h-full pointer-events-none"></div>
+
+            <!-- Interactive Bounding Boxes Overlay -->
+            <div id="boxesLayer" class="absolute inset-0 z-10"></div>
+
+            <!-- Live Custom Box Drawing Marquee -->
+            <div id="drawMarquee" class="hidden pointer-events-none absolute z-20 rounded-[4px] border-[1.5px] border-dashed border-[#0062E6] bg-[#0062E6]/10"></div>
+          </div>
+        </div>
+
+        <!-- COMPONENT 3: EMPTY CANVAS PROMPT ("No text found." — properly closed tags!) -->
+        <div
+          id="emptyCanvasPrompt"
+          class="hidden absolute z-20 w-full max-w-[340px] rounded-[8px] border border-[#CBD0D8] bg-white/95 backdrop-blur-md px-6 py-5 text-center shadow-[0_16px_40px_rgba(17,19,23,0.10)]"
+        >
+          <span class="font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+            DETECTION RESULT / 0 LINES
+          </span>
+          <h2 class="mt-1.5 text-[22px] leading-tight font-semibold tracking-[-0.025em] text-[#111317]">
+            No text <em class="font-editorial italic font-normal text-[1.18em]">found.</em>
+          </h2>
+          <p class="mt-1.5 text-[13px] leading-[1.45] text-[#5C626E]">
+            Draw a box around the text you want to identify.
+          </p>
+          <button
+            id="emptyDrawCta"
+            type="button"
+            class="pill-glossy mt-4 px-5 py-2 rounded-full text-[13px] font-semibold tracking-[-0.01em] cursor-pointer"
+          >
+            Draw box (B)
+          </button>
+        </div>
+
+        <!-- Bottom-Left Interaction Hint (Properly positioned sibling outside #emptyCanvasPrompt) -->
+        <div
+          id="canvasHint"
+          class="pointer-events-none absolute bottom-3.5 left-10 z-20 glass-pill rounded-full px-3 py-1 font-mono-tab text-[10.5px] text-[#5C626E]"
+        >
+          Click to select · Shift+Click for multiple · Space+Drag to pan
+        </div>
+      </section>
+
+      <!-- RIGHT INSPECTOR PANEL (360px fixed) -->
+      <aside class="w-full lg:w-[360px] shrink-0 border-t lg:border-t-0 lg:border-l border-[#E4E6EB] bg-white flex flex-col max-h-[46vh] lg:max-h-none">
+        <!-- Inspector Header -->
+        <div class="px-4 pt-3.5 pb-3 border-b border-[#E4E6EB] shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+              DETECTED REGIONS / <span id="lineCount" class="text-[#111317] font-semibold">0</span>
+            </span>
+            <button
+              id="resetBoxesBtn"
+              type="button"
+              class="font-mono-tab text-[11px] text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              Reset
+            </button>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between gap-2">
+            <h1 id="inspectorHeading" class="text-[18px] font-semibold tracking-[-0.025em] text-[#111317]">
+              Select <em class="font-editorial italic font-normal text-[1.18em]">lines</em> to inspect
+            </h1>
+            <span id="inspectorSubMeta" class="font-mono-tab text-[10px] text-[#8A919E]"></span>
+          </div>
+        </div>
+
+        <!-- FLUSH INLINE STATE NOTICE SLOT (Components 4 & 5: Too many lines / Non-Latin) -->
+        <div id="inspectorNoticeMount" class="shrink-0"></div>
+
+        <!-- OPTIONAL FILTER BAR (Shown in "Too many lines" 112-line mode) -->
+        <div id="lineFilterBar" class="hidden px-4 py-2 border-b border-[#E4E6EB] bg-[#FAFAFA] shrink-0">
+          <div class="flex items-center gap-2">
+            <input
+              id="lineFilterInput"
+              type="text"
+              placeholder="Filter 112 detected lines…"
+              aria-label="Filter detected lines"
+              class="flex-1 min-w-0 h-7 px-2.5 rounded-[3px] border border-[#CBD0D8] bg-white text-[12px] text-[#111317] placeholder:text-[#8A919E]"
+            />
+            <button
+              id="clearSelectionBtn"
+              type="button"
+              class="font-mono-tab text-[10.5px] text-[#5C626E] hover:text-[#111317] shrink-0 cursor-pointer"
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Line List -->
+        <div id="lineList" class="inspector-scroll flex-1 overflow-y-auto"></div>
+
+        <!-- Sticky Footer (Adapts CTA hierarchy per Section E state) -->
+        <div id="inspectorFooter" class="p-4 border-t border-[#E4E6EB] bg-[#FAFAFA] space-y-2 shrink-0"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       UNIFIED DOT-FREE ACCESSIBLE TOAST
+       ========================================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-hidden fixed bottom-5 left-1/2 z-50 px-4 py-2 rounded-[6px] border border-[#262C36] bg-[#111317] text-white text-[12.5px] font-medium shadow-lg transition-all duration-150 whitespace-nowrap"
+  >
+    <span id="toastText">Ready</span>
+  </div>
+
+  <!-- =========================================================================
+       INTERACTIVE APPLICATION LOGIC
+       ========================================================================= -->
+  <script>
+    const EDGE_STATES = ['small', 'empty', 'many', 'nonlatin'];
+
+    // Generate 112 realistic documentation/table lines for State 03 ("Too many lines")
+    function buildManyLinesData() {
+      const seeds = [
+        'GET /v1/detect', 'POST /v1/analyze', 'GET /v1/fonts', 'POST /v1/compare',
+        'Inter SemiBold', 'Switzer Regular', 'Commit Mono', 'Instrument Serif',
+        'weight: 600', 'font-size: 14px', 'line-height: 1.5', 'tracking: −0.01em',
+        'Region bounding box', 'OCR verification', 'Residual threshold', 'DPR calibration',
+        'Hinting profile', 'Linux autohint', 'macOS CoreText', 'Windows ClearType',
+        'Latency 18 ms', 'Latency 64 ms', 'Latency 22 ms', 'Latency 41 ms',
+        'Status 200 OK', 'Cache HIT', 'Equivalent set', 'Match verified'
+      ];
+      const colors = ['#0062E6', '#0D9488', '#D97706'];
+      const items = [];
+
+      // 4 columns × 28 rows = 112 crisp bounding boxes inside 680 × 440 px card (top chrome 32px)
+      for (let row = 0; row < 28; row++) {
+        for (let col = 0; col < 4; col++) {
+          const i = row * 4 + col;
+          const x = 18 + col * 164;
+          const y = 44 + row * 13.8;
+          const w = 132 + ((i * 11) % 20);
+          const h = 10.5;
+          items.push({
+            id: `many-${i + 1}`,
+            text: `${seeds[i % seeds.length]} #${String(i + 1).padStart(3, '0')}`,
+            x: Math.round(x),
+            y: Math.round(y),
+            w: Math.round(w),
+            h: Math.round(h),
+            confidence: i % 19 === 0 ? 0.81 : 0.96,
+            styleColor: colors[col % colors.length],
+            selectable: true,
+            script: 'Latin',
+            custom: false
+          });
+        }
+      }
+      return items;
+    }
+
+    // 4 Non-Latin script lines for State 04 ("Non-Latin script")
+    function buildNonLatinData() {
+      return [
+        {
+          id: 'nl-1',
+          text: 'タイポグラフィの検査',
+          x: 112, y: 92, w: 456, h: 48,
+          confidence: 0.94,
+          styleColor: '#6B7280',
+          selectable: false,
+          script: 'Japanese',
+          fontCss: "'Noto Sans JP', sans-serif",
+          dir: 'ltr'
+        },
+        {
+          id: 'nl-2',
+          text: 'تحليل الخطوط بدقة عالية',
+          x: 136, y: 168, w: 408, h: 48,
+          confidence: 0.92,
+          styleColor: '#6B7280',
+          selectable: false,
+          script: 'Arabic',
+          fontCss: "'Noto Sans Arabic', sans-serif",
+          dir: 'rtl'
+        },
+        {
+          id: 'nl-3',
+          text: 'Проверка типографики',
+          x: 152, y: 246, w: 376, h: 44,
+          confidence: 0.95,
+          styleColor: '#6B7280',
+          selectable: false,
+          script: 'Cyrillic',
+          fontCss: "'Inter', sans-serif",
+          dir: 'ltr'
+        },
+        {
+          id: 'nl-4',
+          text: 'Έλεγχος γραμματοσειράς',
+          x: 158, y: 316, w: 364, h: 42,
+          confidence: 0.91,
+          styleColor: '#6B7280',
+          selectable: false,
+          script: 'Greek',
+          fontCss: "'Inter', sans-serif",
+          dir: 'ltr'
+        }
+      ];
+    }
+
+    // Application State
+    const state = {
+      edge: 'small',         // 'small' | 'empty' | 'many' | 'nonlatin'
+      tinyObjectUrl: null,   // Track ObjectURL for proper cleanup
+      boxes: [],
+      selectedIds: new Set(),
+      hoveredId: null,
+      filterQuery: '',
+      tool: 'select',        // 'select' | 'draw'
+      zoom: 100,
+      panX: 0,
+      panY: 0,
+      spacePressed: false,
+      isPanning: false,
+      panStart: { x: 0, y: 0 },
+      isDrawing: false,
+      drawStart: { x: 0, y: 0 },
+      drawCurrent: { x: 0, y: 0 }
+    };
+
+    // DOM References
+    const viewUploadSmall = document.getElementById('viewUploadSmall');
+    const viewRegionWorkspace = document.getElementById('viewRegionWorkspace');
+    const fileInput = document.getElementById('fileInput');
+    const tinyPreviewImg = document.getElementById('tinyPreviewImg');
+    const smallFileName = document.getElementById('smallFileName');
+    const smallFileDims = document.getElementById('smallFileDims');
+    const smallDropZone = document.getElementById('smallDropZone');
+
+    const workspaceFileMeta = document.getElementById('workspaceFileMeta');
+    const plateStampLabel = document.getElementById('plateStampLabel');
+    const canvasContainer = document.getElementById('canvasContainer');
+    const panZoomLayer = document.getElementById('panZoomLayer');
+    const screenshotCard = document.getElementById('screenshotCard');
+    const captureArtLayer = document.getElementById('captureArtLayer');
+    const boxesLayer = document.getElementById('boxesLayer');
+    const drawMarquee = document.getElementById('drawMarquee');
+    const emptyCanvasPrompt = document.getElementById('emptyCanvasPrompt');
+    const canvasHint = document.getElementById('canvasHint');
+
+    const toolSelectBtn = document.getElementById('toolSelectBtn');
+    const toolDrawBtn = document.getElementById('toolDrawBtn');
+    const zoomOutBtn = document.getElementById('zoomOutBtn');
+    const zoomResetBtn = document.getElementById('zoomResetBtn');
+    const zoomInBtn = document.getElementById('zoomInBtn');
+    const zoomLabel = document.getElementById('zoomLabel');
+
+    const lineCount = document.getElementById('lineCount');
+    const inspectorHeading = document.getElementById('inspectorHeading');
+    const inspectorSubMeta = document.getElementById('inspectorSubMeta');
+    const inspectorNoticeMount = document.getElementById('inspectorNoticeMount');
+    const lineFilterBar = document.getElementById('lineFilterBar');
+    const lineFilterInput = document.getElementById('lineFilterInput');
+    const clearSelectionBtn = document.getElementById('clearSelectionBtn');
+    const lineList = document.getElementById('lineList');
+    const inspectorFooter = document.getElementById('inspectorFooter');
+    const rulerTop = document.getElementById('rulerTop');
+    const rulerLeft = document.getElementById('rulerLeft');
+
+    // -------------------------------------------------------------------------
+    // Helpers: Rulers, Toast & Tiny Text Specimen Generator
+    // -------------------------------------------------------------------------
+    function buildPixelRulers() {
+      let topHTML = '';
+      for (let x = 0; x <= 1600; x += 100) {
+        topHTML += `<span class="absolute top-0.5 font-mono-tab text-[8.5px] text-[#5C626E]" style="left:${x + 4}px;">${x}</span>`;
+      }
+      rulerTop.innerHTML = topHTML;
+
+      let leftHTML = '';
+      for (let y = 0; y <= 1000; y += 100) {
+        leftHTML += `<span class="absolute left-0.5 font-mono-tab text-[8.5px] text-[#5C626E]" style="top:${y + 3}px;">${y}</span>`;
+      }
+      rulerLeft.innerHTML = leftHTML;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('toast-hidden');
+      toast.classList.add('toast-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-visible');
+        toast.classList.add('toast-hidden');
+      }, 2400);
+    }
+
+    function generateTinySpecimen() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 640;
+      canvas.height = 120;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillRect(0, 0, 640, 120);
+
+      // Subtle footer divider & micro-text < 8px cap height
+      ctx.strokeStyle = '#E4E6EB';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(28, 36);
+      ctx.lineTo(612, 36);
+      ctx.stroke();
+
+      ctx.fillStyle = '#5C626E';
+      ctx.font = '400 7px Inter, sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('© 2026 Specimen Labs Inc. All rights reserved.   Privacy Policy   Terms of Service   Security   Status', 28, 60);
+      ctx.fillText('Rendered at 1× CSS pixel density · Median detected glyph cap-height 6.5 px · Ranges only', 28, 80);
+
+      // Amber highlight hairline hinting the tiny detection region
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.72)';
+      ctx.strokeRect(24, 51, 378, 16);
+      ctx.strokeRect(24, 71, 312, 16);
+
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        if (state.tinyObjectUrl) URL.revokeObjectURL(state.tinyObjectUrl);
+        state.tinyObjectUrl = URL.createObjectURL(blob);
+        tinyPreviewImg.src = state.tinyObjectUrl;
+      }, 'image/png');
+    }
+
+    // -------------------------------------------------------------------------
+    // State Switcher
+    // -------------------------------------------------------------------------
+    function setEdgeState(nextState) {
+      state.edge = nextState;
+      state.tool = 'select';
+      state.hoveredId = null;
+      state.filterQuery = '';
+      lineFilterInput.value = '';
+      state.zoom = 100;
+      state.panX = 0;
+      state.panY = 0;
+
+      // Update top state tabs
+      document.querySelectorAll('[data-edge-state]').forEach((btn) => {
+        const active = btn.dataset.edgeState === nextState;
+        btn.classList.toggle('is-active', active);
+        const badge = btn.querySelector('span:first-child');
+        if (badge) {
+          badge.className = active
+            ? 'font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#111317] bg-[#111317] text-white'
+            : 'font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]';
+        }
+      });
+
+      if (nextState === 'small') {
+        viewUploadSmall.classList.remove('hidden');
+        viewUploadSmall.classList.add('flex');
+        viewRegionWorkspace.classList.add('hidden');
+        viewRegionWorkspace.classList.remove('flex');
+        return;
+      }
+
+      viewUploadSmall.classList.add('hidden');
+      viewUploadSmall.classList.remove('flex');
+      viewRegionWorkspace.classList.remove('hidden');
+      viewRegionWorkspace.classList.add('flex');
+
+      if (nextState === 'empty') {
+        state.boxes = [];
+        state.selectedIds = new Set();
+        workspaceFileMeta.innerHTML = `abstract-hero-art.png <span class="text-[#8A919E]">/ 1440 × 900 px</span>`;
+        plateStampLabel.textContent = 'PLATE 01 / 0 REGIONS DETECTED';
+        inspectorHeading.innerHTML = `No text <em class="font-editorial italic font-normal text-[1.18em]">detected</em>`;
+        inspectorSubMeta.textContent = 'manual mode';
+      } else if (nextState === 'many') {
+        state.boxes = buildManyLinesData();
+        state.selectedIds = new Set(['many-1', 'many-5', 'many-9']);
+        workspaceFileMeta.innerHTML = `api-audit-matrix.png <span class="text-[#8A919E]">/ 1440 × 900 px</span>`;
+        plateStampLabel.textContent = 'PLATE 01 / 112 LINES DETECTED';
+        inspectorHeading.innerHTML = `Select <em class="font-editorial italic font-normal text-[1.18em]">lines</em> to inspect`;
+        inspectorSubMeta.textContent = '3 style clusters';
+      } else if (nextState === 'nonlatin') {
+        state.boxes = buildNonLatinData();
+        state.selectedIds = new Set();
+        workspaceFileMeta.innerHTML = `multilingual-specimen.png <span class="text-[#8A919E]">/ 1440 × 900 px</span>`;
+        plateStampLabel.textContent = 'PLATE 01 / NON-LATIN SCRIPT';
+        inspectorHeading.innerHTML = `Unsupported <em class="font-editorial italic font-normal text-[1.18em]">script</em>`;
+        inspectorSubMeta.textContent = 'Latin only';
+      }
+
+      renderCaptureArtwork();
+      renderAll();
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Inline Mock Capture Artwork per State (Zero external images)
+    // -------------------------------------------------------------------------
+    function renderCaptureArtwork() {
+      const chromeHTML = `
+        <div class="h-8 px-3.5 border-b border-[#F0F1F4] bg-[#FAFAFA] flex items-center gap-1.5">
+          <span class="h-2 w-2 border border-[#CBD0D8]"></span>
+          <span class="h-2 w-2 border border-[#CBD0D8]"></span>
+          <span class="h-2 w-2 border border-[#CBD0D8]"></span>
+          <span class="ml-3 font-mono-tab text-[10px] text-[#8A919E]">${
+            state.edge === 'empty'
+              ? 'abstract-canvas.png'
+              : state.edge === 'many'
+              ? 'docs.typetrace.dev/audit-log'
+              : 'i18n-specimen.png'
+          }</span>
+        </div>
+      `;
+
+      if (state.edge === 'empty') {
+        // Pure graphic illustration with zero text
+        captureArtLayer.innerHTML = `
+          ${chromeHTML}
+          <svg class="w-full h-[408px] bg-[#F8FAFC]" viewBox="0 0 680 408" fill="none">
+            <defs>
+              <linearGradient id="artSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E6F1FF" />
+                <stop offset="100%" stop-color="#F8FAFC" />
+              </linearGradient>
+            </defs>
+            <rect width="680" height="408" fill="url(#artSky)" />
+            <circle cx="515" cy="122" r="54" fill="#FFFFFF" stroke="#CBD0D8" stroke-width="1" />
+            <circle cx="515" cy="122" r="32" fill="#0062E6" fill-opacity="0.08" />
+            <path d="M0 318 C 120 220, 220 245, 340 296 C 460 348, 560 228, 680 264 L 680 408 L 0 408 Z" fill="#DDEAFF" />
+            <path d="M0 348 C 150 288, 280 340, 420 312 C 530 290, 610 312, 680 330 L 680 408 L 0 408 Z" fill="#CBD0D8" fill-opacity="0.45" />
+            <g stroke="#111317" stroke-opacity="0.08" stroke-width="1">
+              <line x1="120" y1="0" x2="120" y2="408" stroke-dasharray="3 5" />
+              <line x1="340" y1="0" x2="340" y2="408" stroke-dasharray="3 5" />
+              <line x1="560" y1="0" x2="560" y2="408" stroke-dasharray="3 5" />
+            </g>
+            <!-- Pure geometric wireframe card shape without text -->
+            <rect x="86" y="76" width="236" height="162" rx="8" fill="#FFFFFF" stroke="#CBD0D8" stroke-width="1" />
+            <circle cx="150" cy="156" r="34" fill="#0062E6" fill-opacity="0.12" stroke="#0062E6" stroke-opacity="0.35" stroke-width="1" />
+            <rect x="206" y="114" width="84" height="84" rx="4" fill="#EBEEF2" stroke="#CBD0D8" stroke-width="1" />
+            <line x1="206" y1="198" x2="290" y2="114" stroke="#CBD0D8" stroke-width="1" />
+          </svg>
+        `;
+      } else if (state.edge === 'many') {
+        // Dense 4×28 data grid lines visual
+        let cells = '';
+        for (let i = 0; i < state.boxes.length; i++) {
+          const b = state.boxes[i];
+          cells += `<div style="position:absolute;left:${b.x + 2}px;top:${b.y + 1.5}px;width:${b.w - 4}px;height:${b.h - 3}px;" class="bg-[#111317]/12 rounded-[1px]"></div>`;
+        }
+        captureArtLayer.innerHTML = `${chromeHTML}<div class="relative w-full h-[408px] bg-white">${cells}</div>`;
+      } else {
+        // Non-Latin script specimen capture
+        captureArtLayer.innerHTML = `
+          ${chromeHTML}
+          <div class="relative w-full h-[408px] bg-white">
+            ${state.boxes
+              .map(
+                (b) => `
+                  <div
+                    dir="${b.dir}"
+                    style="position:absolute;left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;font-family:${b.fontCss};"
+                    class="flex items-center justify-center text-[24px] font-medium text-[#111317]"
+                  >
+                    ${b.text}
+                  </div>
+                `
+              )
+              .join('')}
+          </div>
+        `;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Transform, Cursor & Toolbar
+    // -------------------------------------------------------------------------
+    function updateTransform() {
+      const scale = state.zoom / 100;
+      panZoomLayer.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${scale})`;
+      zoomLabel.textContent = state.zoom;
+    }
+
+    function updateCursor() {
+      if (state.isPanning) canvasContainer.style.cursor = 'grabbing';
+      else if (state.spacePressed) canvasContainer.style.cursor = 'grab';
+      else if (state.tool === 'draw') canvasContainer.style.cursor = 'crosshair';
+      else canvasContainer.style.cursor = 'default';
+    }
+
+    function renderToolbar() {
+      const applyBtn = (btn, active) => {
+        btn.style.backgroundColor = active ? '#111317' : 'transparent';
+        btn.style.color = active ? '#FFFFFF' : '#5C626E';
+        const kbd = btn.querySelector('.tool-kbd');
+        kbd.style.backgroundColor = active ? 'rgba(255,255,255,0.16)' : 'rgba(17,19,23,0.06)';
+        kbd.style.color = active ? 'rgba(255,255,255,0.75)' : '#8A919E';
+      };
+      applyBtn(toolSelectBtn, state.tool === 'select');
+      applyBtn(toolDrawBtn, state.tool === 'draw');
+      updateCursor();
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Canvas Bounding Boxes
+    // -------------------------------------------------------------------------
+    function renderCanvasBoxes() {
+      // Hide empty prompt while actively drawing or once user draws a box
+      const showEmptyPrompt = state.edge === 'empty' && state.boxes.length === 0 && state.tool !== 'draw';
+      emptyCanvasPrompt.classList.toggle('hidden', !showEmptyPrompt);
+      canvasHint.classList.toggle('hidden', showEmptyPrompt);
+
+      if (state.boxes.length === 0) {
+        boxesLayer.innerHTML = '';
+        return;
+      }
+
+      if (state.edge === 'many') {
+        // High-performance compact box rendering for 112 lines (no stacked label overlap)
+        boxesLayer.innerHTML = state.boxes
+          .map((b) => {
+            const sel = state.selectedIds.has(b.id);
+            const hov = state.hoveredId === b.id;
+            const alpha = sel ? '30' : hov ? '1E' : '08';
+            return `
+              <button
+                type="button"
+                data-box-id="${b.id}"
+                aria-pressed="${sel}"
+                aria-label="Line ${b.text}"
+                style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-color:${b.styleColor};background-color:${b.styleColor}${alpha};"
+                class="canvas-box absolute rounded-[2px] border transition-colors ${state.tool === 'draw' ? 'pointer-events-none' : 'cursor-pointer'}"
+              ></button>
+            `;
+          })
+          .join('');
+      } else if (state.edge === 'nonlatin') {
+        // Unselectable non-Latin dashed grey boxes with × badges
+        boxesLayer.innerHTML = state.boxes
+          .map((b) => {
+            return `
+              <div
+                aria-disabled="true"
+                title="${b.script} script — Latin only"
+                style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;"
+                class="absolute rounded-[4px] border-[1.5px] border-dashed border-[#6B7280]/70 bg-[#6B7280]/[0.06] cursor-not-allowed"
+              >
+                <span class="absolute -top-[17px] -left-[1.5px] px-1.5 py-[2px] rounded-t-[3px] bg-[#6B7280] font-mono-tab text-[9.5px] font-semibold leading-none text-white">
+                  × ${b.script}
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+        return;
+      } else {
+        // Standard custom-drawn boxes added on State 02 ("No text found")
+        boxesLayer.innerHTML = state.boxes
+          .map((b, idx) => {
+            const sel = state.selectedIds.has(b.id);
+            const hov = state.hoveredId === b.id;
+            return `
+              <button
+                type="button"
+                data-box-id="${b.id}"
+                aria-pressed="${sel}"
+                style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;border-color:${b.styleColor};background-color:${b.styleColor}${sel ? '1F' : hov ? '10' : '00'};"
+                class="canvas-box absolute rounded-[4px] border-[1.5px] ${state.tool === 'draw' ? 'pointer-events-none' : 'cursor-pointer'}"
+              >
+                <span style="background-color:${b.styleColor};" class="absolute -top-[18px] -left-[1.5px] px-1.5 py-[2px] rounded-t-[3px] font-mono-tab text-[9.5px] leading-none text-white">
+                  ${String(idx + 1).padStart(2, '0')}
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      boxesLayer.querySelectorAll('.canvas-box').forEach((el) => {
+        const id = el.dataset.boxId;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (state.spacePressed || state.tool === 'draw') return;
+          if (e.shiftKey || state.edge === 'many') {
+            if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+            else state.selectedIds.add(id);
+          } else {
+            if (state.selectedIds.size === 1 && state.selectedIds.has(id)) state.selectedIds.clear();
+            else { state.selectedIds.clear(); state.selectedIds.add(id); }
+          }
+          renderAll();
+        });
+        el.addEventListener('mouseenter', () => { state.hoveredId = id; syncHover(); });
+        el.addEventListener('mouseleave', () => { if (state.hoveredId === id) { state.hoveredId = null; syncHover(); } });
+      });
+    }
+
+    function syncHover() {
+      boxesLayer.querySelectorAll('.canvas-box').forEach((el) => {
+        const id = el.dataset.boxId;
+        const b = state.boxes.find((x) => x.id === id);
+        if (!b) return;
+        const sel = state.selectedIds.has(id);
+        const hov = state.hoveredId === id;
+        const alpha = state.edge === 'many' ? (sel ? '30' : hov ? '1E' : '08') : (sel ? '1F' : hov ? '10' : '00');
+        el.style.backgroundColor = `${b.styleColor}${alpha}`;
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // Render Right Inspector Notice, List & Footer
+    // -------------------------------------------------------------------------
+    function renderInspector() {
+      const total = state.boxes.length;
+      const selCount = state.selectedIds.size;
+      lineCount.textContent = total;
+
+      // Notice Slot
+      if (state.edge === 'many') {
+        inspectorNoticeMount.innerHTML = `
+          <div role="alert" class="px-4 py-2.5 border-b border-[#D97706]/35 bg-[#FFFBEB] flex items-start gap-2">
+            <span aria-hidden="true" class="font-mono-tab text-[12px] font-semibold text-[#B45309] leading-snug shrink-0">§</span>
+            <p class="m-0 text-[12px] leading-[1.45] text-[#111317]">
+              <strong>112 lines found.</strong> Select the ones you need; analysing all takes about 3 minutes.
+            </p>
+          </div>
+        `;
+        lineFilterBar.classList.remove('hidden');
+      } else if (state.edge === 'nonlatin') {
+        inspectorNoticeMount.innerHTML = `
+          <div role="alert" class="px-4 py-2.5 border-b border-[#CBD0D8] bg-[#FAFAFA] flex items-start gap-2">
+            <span aria-hidden="true" class="font-mono-tab text-[12px] font-semibold text-[#B45309] leading-snug shrink-0">§</span>
+            <p class="m-0 text-[12px] leading-[1.45] text-[#111317]">
+              This text isn’t Latin script. TypeTrace currently supports Latin only.
+            </p>
+          </div>
+        `;
+        lineFilterBar.classList.add('hidden');
+      } else {
+        inspectorNoticeMount.innerHTML = '';
+        lineFilterBar.classList.add('hidden');
+      }
+
+      // List Content
+      if (total === 0) {
+        lineList.innerHTML = `
+          <div class="p-6 text-center text-[12.5px] leading-[1.5] text-[#8A919E]">
+            0 text regions found.<br/>
+            Use <span class="font-medium text-[#111317]">Draw box (B)</span> to outline a line manually.
+          </div>
+        `;
+      } else if (state.edge === 'nonlatin') {
+        lineList.innerHTML = state.boxes
+          .map(
+            (b) => `
+              <div
+                aria-disabled="true"
+                class="relative px-4 py-3 border-b border-[#E4E6EB] bg-[#FAFAFA]/75 opacity-80 cursor-not-allowed"
+              >
+                <div class="flex items-start gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    class="mt-0.5 h-[15px] w-[15px] shrink-0 rounded-[2px] border border-[#CBD0D8] bg-[#F0F1F4] font-mono-tab text-[10px] font-bold text-[#6B7280] flex items-center justify-center"
+                  >×</span>
+                  <div class="flex-1 min-w-0">
+                    <div dir="${b.dir}" style="font-family:${b.fontCss};" class="text-[14px] font-medium text-[#5C626E] truncate">
+                      ${b.text}
+                    </div>
+                    <div class="mt-1 flex items-center justify-between font-mono-tab text-[10.5px] text-[#8A919E]">
+                      <span>${b.script} / unsupported</span>
+                      <span>${Math.round(b.w)}×${Math.round(b.h)} px</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+          )
+          .join('');
+      } else {
+        const q = state.filterQuery.trim().toLowerCase();
+        const visible = q ? state.boxes.filter((b) => b.text.toLowerCase().includes(q)) : state.boxes;
+
+        lineList.innerHTML = visible
+          .map((b, idx) => {
+            const sel = state.selectedIds.has(b.id);
+            const isLow = b.confidence < 0.85;
+            const labelNum = state.edge === 'many' ? b.id.replace('many-', '').padStart(3, '0') : String(idx + 1).padStart(2, '0');
+            return `
+              <div
+                data-row-id="${b.id}"
+                style="background-color:${sel ? 'rgba(0,98,230,0.04)' : '#FFFFFF'};"
+                class="line-row relative px-4 ${state.edge === 'many' ? 'py-2' : 'py-3'} border-b border-[#E4E6EB] transition-colors"
+              >
+                <span aria-hidden="true" style="background-color:${b.styleColor};opacity:${sel ? '1' : '0.35'};" class="absolute left-0 inset-y-0 w-[2px]"></span>
+                <div class="flex items-start gap-2.5">
+                  <button
+                    type="button"
+                    data-toggle-id="${b.id}"
+                    aria-pressed="${sel}"
+                    class="row-check mt-0.5 h-[15px] w-[15px] shrink-0 rounded-[2px] border flex items-center justify-center text-[9.5px] font-bold cursor-pointer ${
+                      sel ? 'bg-[#111317] border-[#111317] text-white' : 'bg-white border-[#CBD0D8] hover:border-[#111317] text-transparent'
+                    }"
+                  >✓</button>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span style="color:${b.styleColor};border-color:${b.styleColor}40;" class="h-4 min-w-[20px] px-1 shrink-0 rounded-[2px] border bg-white font-mono-tab text-[9px] font-semibold flex items-center justify-center">
+                        ${labelNum}
+                      </span>
+                      <span class="text-[12.5px] font-medium text-[#111317] truncate">${b.text}</span>
+                    </div>
+                    ${
+                      isLow
+                        ? `<div class="mt-0.5 font-mono-tab text-[10px] text-[#B45309]">§ ${Math.round(b.confidence * 100)}% · verify OCR</div>`
+                        : state.edge !== 'many'
+                        ? `<div class="mt-1 font-mono-tab text-[10.5px] text-[#8A919E]">${Math.round(b.w)}×${Math.round(b.h)} px</div>`
+                        : ''
+                    }
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        lineList.querySelectorAll('.row-check').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.toggleId;
+            if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+            else state.selectedIds.add(id);
+            renderAll();
+          });
+        });
+        lineList.querySelectorAll('.line-row').forEach((row) => {
+          const id = row.dataset.rowId;
+          row.addEventListener('mouseenter', () => { state.hoveredId = id; syncHover(); });
+          row.addEventListener('mouseleave', () => { if (state.hoveredId === id) { state.hoveredId = null; syncHover(); } });
+        });
+      }
+
+      // Sticky Footer CTA Hierarchy
+      if (state.edge === 'many') {
+        const estSec = Math.max(2, Math.round(selCount * 1.6));
+        inspectorFooter.innerHTML = `
+          <button
+            id="analyseSelBtn"
+            type="button"
+            ${selCount === 0 ? 'disabled' : ''}
+            class="pill-glossy w-full py-2.5 px-4 rounded-full text-[13px] font-semibold tracking-[-0.01em] cursor-pointer"
+          >
+            Analyse selected (${selCount})${selCount > 0 ? ` · ~${estSec}s` : ''} →
+          </button>
+          <button
+            id="analyseAllBtn"
+            type="button"
+            class="w-full py-2 px-4 rounded-[4px] border border-[#CBD0D8] bg-white hover:border-[#111317] text-[12px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+          >
+            Analyse all (${total}) <span class="font-mono-tab text-[11px] text-[#8A919E]">· ~3 min</span>
+          </button>
+        `;
+      } else if (state.edge === 'nonlatin') {
+        inspectorFooter.innerHTML = `
+          <button
+            type="button"
+            disabled
+            class="pill-glossy w-full py-2.5 px-4 rounded-full text-[13px] font-semibold tracking-[-0.01em]"
+          >
+            Analyse selected (0) →
+          </button>
+          <button
+            id="uploadLatinBtn"
+            type="button"
+            class="w-full py-2 px-4 rounded-[4px] border border-[#CBD0D8] bg-white hover:border-[#111317] text-[12.5px] font-medium text-[#111317] transition-colors cursor-pointer"
+          >
+            Choose another screenshot
+          </button>
+        `;
+        document.getElementById('uploadLatinBtn').addEventListener('click', () => setEdgeState('small'));
+      } else {
+        inspectorFooter.innerHTML = `
+          <button
+            id="analyseSelBtn"
+            type="button"
+            ${selCount === 0 ? 'disabled' : ''}
+            class="pill-glossy w-full py-2.5 px-4 rounded-full text-[13px] font-semibold tracking-[-0.01em] cursor-pointer"
+          >
+            Analyse selected (${selCount}) →
+          </button>
+          <button
+            id="analyseAllBtn"
+            type="button"
+            ${total === 0 ? 'disabled' : ''}
+            class="w-full py-2 px-4 rounded-[4px] border border-[#CBD0D8] bg-white hover:border-[#111317] text-[12.5px] font-medium text-[#5C626E] hover:text-[#111317] disabled:opacity-45 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          >
+            Analyse all lines (${total})
+          </button>
+        `;
+      }
+
+      const selBtn = document.getElementById('analyseSelBtn');
+      if (selBtn) {
+        selBtn.addEventListener('click', () => showToast(`Queued ${selCount} selected region${selCount === 1 ? '' : 's'} for fitting →`));
+      }
+      const allBtn = document.getElementById('analyseAllBtn');
+      if (allBtn) {
+        allBtn.addEventListener('click', () => {
+          showToast(state.edge === 'many' ? 'Queued 112 lines (~3 min) — Run in background enabled' : `Queued ${total} region${total === 1 ? '' : 's'} →`);
+        });
+      }
+    }
+
+    function renderAll() {
+      renderToolbar();
+      renderCanvasBoxes();
+      renderInspector();
+      updateTransform();
+    }
+
+    // -------------------------------------------------------------------------
+    // Drawing Custom Boxes (Especially in "No text found" recovery)
+    // -------------------------------------------------------------------------
+    function getCardCoords(clientX, clientY) {
+      const rect = screenshotCard.getBoundingClientRect();
+      const scale = state.zoom / 100;
+      return {
+        x: Math.max(0, Math.min(680, (clientX - rect.left) / scale)),
+        y: Math.max(0, Math.min(440, (clientY - rect.top) / scale))
+      };
+    }
+
+    screenshotCard.addEventListener('mousedown', (e) => {
+      if (state.tool !== 'draw' || state.spacePressed || e.button !== 0) return;
+      e.preventDefault();
+      state.isDrawing = true;
+      state.drawStart = getCardCoords(e.clientX, e.clientY);
+      state.drawCurrent = { ...state.drawStart };
+      drawMarquee.classList.remove('hidden');
+      updateMarquee();
+    });
+
+    function updateMarquee() {
+      drawMarquee.style.left = `${Math.min(state.drawStart.x, state.drawCurrent.x)}px`;
+      drawMarquee.style.top = `${Math.min(state.drawStart.y, state.drawCurrent.y)}px`;
+      drawMarquee.style.width = `${Math.abs(state.drawCurrent.x - state.drawStart.x)}px`;
+      drawMarquee.style.height = `${Math.abs(state.drawCurrent.y - state.drawStart.y)}px`;
+    }
+
+    canvasContainer.addEventListener('mousedown', (e) => {
+      if (!state.spacePressed || e.button !== 0) return;
+      e.preventDefault();
+      state.isPanning = true;
+      state.panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+      panZoomLayer.style.transition = 'none';
+      updateCursor();
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (state.isPanning) {
+        state.panX = e.clientX - state.panStart.x;
+        state.panY = e.clientY - state.panStart.y;
+        updateTransform();
+      } else if (state.isDrawing) {
+        state.drawCurrent = getCardCoords(e.clientX, e.clientY);
+        updateMarquee();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (state.isPanning) {
+        state.isPanning = false;
+        panZoomLayer.style.transition = 'transform 150ms ease-out';
+        updateCursor();
+      }
+      if (state.isDrawing) {
+        state.isDrawing = false;
+        drawMarquee.classList.add('hidden');
+        const x = Math.min(state.drawStart.x, state.drawCurrent.x);
+        const y = Math.min(state.drawStart.y, state.drawCurrent.y);
+        const w = Math.abs(state.drawCurrent.x - state.drawStart.x);
+        const h = Math.abs(state.drawCurrent.y - state.drawStart.y);
+        if (w > 12 && h > 12) {
+          const id = `custom-${Date.now()}`;
+          state.boxes.push({
+            id,
+            text: 'Manual region',
+            x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h),
+            confidence: 0.96,
+            styleColor: '#0062E6',
+            selectable: true,
+            script: 'Latin',
+            custom: true
+          });
+          state.selectedIds.add(id);
+          state.tool = 'select';
+          renderAll();
+          showToast('Added manual region box');
+        }
+      }
+    });
+
+    // -------------------------------------------------------------------------
+    // Event Listeners & Scoped Keyboard Shortcuts
+    // -------------------------------------------------------------------------
+    document.querySelectorAll('[data-edge-state]').forEach((btn) => {
+      btn.addEventListener('click', () => setEdgeState(btn.dataset.edgeState));
+    });
+
+    document.getElementById('chooseAnotherBtn').addEventListener('click', () => fileInput.click());
+    document.getElementById('continueSmallBtn').addEventListener('click', () => {
+      showToast('Continuing with range-only measurements (size < 8 px) →');
+    });
+    document.getElementById('backToUploadBtn').addEventListener('click', () => setEdgeState('small'));
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (state.tinyObjectUrl) URL.revokeObjectURL(state.tinyObjectUrl);
+      state.tinyObjectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        tinyPreviewImg.src = state.tinyObjectUrl;
+        smallFileName.textContent = file.name;
+        smallFileDims.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
+        showToast(`Replaced screenshot: ${file.name}`);
+      };
+      img.src = state.tinyObjectUrl;
+    });
+
+    // Drag-drop replacement on Upload plate
+    let dragDepth = 0;
+    smallDropZone.addEventListener('dragenter', (e) => { e.preventDefault(); dragDepth++; smallDropZone.classList.add('is-dragging'); });
+    smallDropZone.addEventListener('dragover', (e) => e.preventDefault());
+    smallDropZone.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (dragDepth === 0) smallDropZone.classList.remove('is-dragging'); });
+    smallDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragDepth = 0;
+      smallDropZone.classList.remove('is-dragging');
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (file) {
+        if (state.tinyObjectUrl) URL.revokeObjectURL(state.tinyObjectUrl);
+        state.tinyObjectUrl = URL.createObjectURL(file);
+        tinyPreviewImg.src = state.tinyObjectUrl;
+        smallFileName.textContent = file.name;
+        showToast(`Replaced screenshot: ${file.name}`);
+      }
+    });
+
+    document.getElementById('emptyDrawCta').addEventListener('click', () => {
+      state.tool = 'draw';
+      renderAll();
+      showToast('Draw mode active — drag a box on the canvas');
+    });
+
+    toolSelectBtn.addEventListener('click', () => { state.tool = 'select'; renderAll(); });
+    toolDrawBtn.addEventListener('click', () => { state.tool = 'draw'; renderAll(); });
+    zoomOutBtn.addEventListener('click', () => { state.zoom = Math.max(50, state.zoom - 25); updateTransform(); });
+    zoomInBtn.addEventListener('click', () => { state.zoom = Math.min(200, state.zoom + 25); updateTransform(); });
+    zoomResetBtn.addEventListener('click', () => { state.zoom = 100; state.panX = 0; state.panY = 0; updateTransform(); });
+
+    canvasContainer.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.zoom = Math.max(50, Math.min(200, state.zoom + (e.deltaY < 0 ? 10 : -10)));
+      updateTransform();
+    }, { passive: false });
+
+    document.getElementById('resetBoxesBtn').addEventListener('click', () => setEdgeState(state.edge));
+    lineFilterInput.addEventListener('input', (e) => { state.filterQuery = e.target.value; renderInspector(); });
+    clearSelectionBtn.addEventListener('click', () => { state.selectedIds.clear(); renderAll(); });
+
+    window.addEventListener('keydown', (e) => {
+      const typing = e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA');
+      if (typing) return;
+
+      const idx = EDGE_STATES.indexOf(state.edge);
+      if (e.key === '[') {
+        e.preventDefault();
+        setEdgeState(EDGE_STATES[(idx - 1 + EDGE_STATES.length) % EDGE_STATES.length]);
+      } else if (e.key === ']') {
+        e.preventDefault();
+        setEdgeState(EDGE_STATES[(idx + 1) % EDGE_STATES.length]);
+      } else if (state.edge !== 'small') {
+        if (e.key === 'v' || e.key === 'V') { state.tool = 'select'; renderAll(); }
+        else if (e.key === 'b' || e.key === 'B') { state.tool = 'draw'; renderAll(); }
+        else if (e.code === 'Space' && !state.spacePressed) { e.preventDefault(); state.spacePressed = true; updateCursor(); }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        state.spacePressed = false;
+        state.isPanning = false;
+        panZoomLayer.style.transition = 'transform 150ms ease-out';
+        updateCursor();
+      }
+    });
+
+    window.onload = function () {
+      buildPixelRulers();
+      generateTinySpecimen();
+      setEdgeState('small');
+    };
+  </script>
+</body>
+</html>

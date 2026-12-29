@@ -12,7 +12,7 @@ from numpy.typing import NDArray
 from typetrace.config import Config
 from typetrace.fit.objective import Observation, evaluate, integer_offset, paste
 from typetrace.fonts import FontInfo
-from typetrace.models import GlyphError, RenderParams
+from typetrace.models import GlyphBox, GlyphError, RenderParams
 
 Cov = NDArray[np.float32]
 
@@ -25,6 +25,7 @@ class Evidence:
     rendered: Cov
     residual: Cov
     glyph_errors: list[GlyphError]
+    glyph_boxes: list[GlyphBox]
 
 
 def build_evidence(
@@ -39,10 +40,21 @@ def build_evidence(
     ren = paste(obs, ev.render, ox, oy)
     resid = np.abs(obs.cov - ren)
     errs: list[GlyphError] = []
+    boxes: list[GlyphBox] = []
     h, w = resid.shape
     for g in ev.render.glyphs:
         if g.char.isspace():
             continue
+        boxes.append(
+            GlyphBox(
+                char=g.char,
+                cluster=g.cluster,
+                x0=round(g.x0 + ox, 2),
+                y0=round(g.y0 + oy, 2),
+                x1=round(g.x1 + ox, 2),
+                y1=round(g.y1 + oy, 2),
+            )
+        )
         x0, x1 = max(int(g.x0) + ox - 1, 0), min(int(g.x1) + ox + 2, w)
         y0, y1 = max(int(g.y0) + oy - 1, 0), min(int(g.y1) + oy + 2, h)
         if x1 <= x0 or y1 <= y0:
@@ -50,7 +62,7 @@ def build_evidence(
         num = float(resid[y0:y1, x0:x1].sum())
         den = float(obs.cov[y0:y1, x0:x1].sum() + ren[y0:y1, x0:x1].sum())
         errs.append(GlyphError(char=g.char, cluster=g.cluster, l1=num / max(den, 1e-6)))
-    return Evidence(obs.cov, ren, resid.astype(np.float32), errs)
+    return Evidence(obs.cov, ren, resid.astype(np.float32), errs, boxes)
 
 
 def overlay_image(ev: Evidence, scale: int = 4) -> NDArray[np.uint8]:
@@ -76,6 +88,12 @@ def heatmap_image(ev: Evidence, scale: int = 4) -> NDArray[np.uint8]:
     return np.asarray(
         cv2.resize(hm, None, fx=scale, fy=scale, interpolation=cv2.INTER_NEAREST), np.uint8
     )
+
+
+def mask_image(cov: Cov) -> NDArray[np.uint8]:
+    """Ink mask at 1x device pixels: black RGBA (BGRA for OpenCV) with alpha = coverage."""
+    a = (np.clip(cov, 0, 1) * 255).round().astype(np.uint8)
+    return np.dstack([np.zeros_like(a), np.zeros_like(a), np.zeros_like(a), a])
 
 
 def write_png(path: Path, img: NDArray[np.uint8]) -> None:

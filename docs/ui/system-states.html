@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeTrace — Global System States · Specimen Lab</title>
+
+  <!-- Pairing C (Editorial Twist): Switzer, Instrument Serif, Commit Mono (+ IBM Plex Mono fallback) & Inter (Specimen) -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/700.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM TOKENS (DESIGN.md v4 — Strictly White / Light Theme)
+       ========================================================================= */
+    :root {
+      --sky-zenith: #0057C2;
+      --sky-mid: #1684F0;
+      --sky-lower: #7BCBFF;
+      --sky-horizon: #FFFFFF;
+      --sky-wash: rgba(46, 164, 255, 0.08);
+
+      --bg-page: #FFFFFF;
+      --bg-panel: #FAFAFA;
+      --bg-bench: #F7F8FA;
+      --bg-canvas: #EBEEF2;
+      --border-hairline: #E4E6EB;
+      --border-subtle: #F0F1F4;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0062E6;
+      --evidence-reconstruct: #0066FF;
+      --evidence-mismatch: #FF6B00;
+      --verdict-match: #0E9F6E;
+      --warning-amber: #D97706;
+      --warning-amber-text: #B45309;
+      --content-neutral: #6B7280;
+
+      /* Kobayakawa Glossy Beveled Pill (Primary CTAs ONLY) */
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #E6F1FF 100%);
+      --pill-text: #004EC2;
+      --pill-border: #FFFFFF;
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.14),
+        0 4px 14px rgba(0, 62, 168, 0.18);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.2),
+        0 6px 18px rgba(0, 62, 168, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .font-mono-tab {
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* =========================================================================
+       2. HAIRLINE TABS, GRIDS, RULERS & MATERIALS
+       ========================================================================= */
+    .hairline-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 140ms ease-out, background-color 140ms ease-out;
+      cursor: pointer;
+    }
+    .hairline-tab:hover {
+      color: var(--ink-primary);
+      background-color: #FAFAFA;
+    }
+    .hairline-tab.is-active {
+      color: var(--ink-primary);
+      background-color: #FFFFFF;
+    }
+    .hairline-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+    }
+
+    .state-tabs-scroll::-webkit-scrollbar { height: 0px; }
+
+    /* 8px Subpixel Drafting Grid */
+    .subpixel-grid {
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.055) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+
+    /* 16px Proof Bench Grid */
+    .proof-grid {
+      background-color: var(--bg-bench);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.032) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.032) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+
+    /* Atmospheric Sky (for Background Return Upload preview) */
+    .sky-gradient {
+      background: linear-gradient(180deg, #0057C2 0%, #1684F0 44%, #7BCBFF 78%, #FFFFFF 100%);
+    }
+
+    /* Edge-Pinned Coordinate Pixel Rulers */
+    .ruler-top-ticks {
+      background-image:
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 100% 9px, 100% 4px;
+      background-position: bottom left;
+      background-repeat: no-repeat;
+    }
+    .ruler-left-ticks {
+      background-image:
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 9px 100%, 4px 100%;
+      background-position: top right;
+      background-repeat: no-repeat;
+    }
+
+    /* Kobayakawa Glossy Beveled Pill */
+    .pill-glossy {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .pill-glossy:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+    .pill-glossy:active:not(:disabled) {
+      transform: translateY(0px);
+    }
+    .pill-glossy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Subtle Pulse for Active Square Bézier Tick (Respects Reduced Motion) */
+    @keyframes softPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .tick-pulse {
+      animation: softPulse 1.3s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .tick-pulse { animation: none !important; }
+    }
+
+    /* Unified Dot-Free Toast */
+    .toast-visible { opacity: 1; transform: translate(-50%, 0); }
+    .toast-hidden { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col bg-white text-[#111317] select-none">
+
+  <!-- =========================================================================
+       COMPONENT 1: FLUSH SYSTEM STATE SWITCHER (Step through all 5 Section G states)
+       ========================================================================= -->
+  <nav
+    aria-label="Global system states preview"
+    class="relative z-40 h-9 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-4 flex items-center justify-between gap-4"
+  >
+    <div class="state-tabs-scroll flex items-center divide-x divide-[#F0F1F4] overflow-x-auto h-full" role="tablist">
+      <button type="button" role="tab" data-sys-state="offline" class="hairline-tab h-full is-active">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#111317] bg-[#111317] text-white">01</span>
+        <span>Engine offline</span>
+        <span class="font-mono-tab text-[10px] text-[#6B7280]">×</span>
+      </button>
+      <button type="button" role="tab" data-sys-state="failed" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">02</span>
+        <span>Request failed</span>
+        <span class="font-mono-tab text-[10px] text-[#B45309]">§</span>
+      </button>
+      <button type="button" role="tab" data-sys-state="loading-result" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">03</span>
+        <span>Loading · Result</span>
+        <span class="font-mono-tab text-[10px] text-[#8A919E]">—</span>
+      </button>
+      <button type="button" role="tab" data-sys-state="loading-compare" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">04</span>
+        <span>Loading · Compare</span>
+        <span class="font-mono-tab text-[10px] text-[#8A919E]">—</span>
+      </button>
+      <button type="button" role="tab" data-sys-state="long-run" class="hairline-tab h-full">
+        <span class="font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">05</span>
+        <span>Long analysis</span>
+        <span class="font-mono-tab text-[10px] text-[#0062E6]">▪</span>
+      </button>
+    </div>
+
+    <span class="hidden lg:inline font-mono-tab text-[10px] uppercase tracking-[0.06em] text-[#8A919E] shrink-0">
+      GLOBAL SYSTEM STATES · [ / ] TO STEP
+    </span>
+  </nav>
+
+  <!-- =========================================================================
+       SHARED WORKSPACE HEADER (48px fixed, adapts live to active system state)
+       ========================================================================= -->
+  <header
+    id="workspaceHeader"
+    class="relative h-12 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-5 flex items-center justify-between z-30 overflow-hidden"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background: linear-gradient(90deg, var(--sky-wash) 0%, transparent 32%, transparent 68%, var(--sky-wash) 100%);"
+    ></div>
+
+    <div class="relative z-10 flex items-center gap-3 min-w-0">
+      <span class="font-semibold tracking-[-0.03em] text-[15px] text-[#111317] shrink-0">TypeTrace</span>
+      <span class="h-3.5 w-px bg-[#E4E6EB] shrink-0"></span>
+      <div id="headerStatusWrap" class="flex items-center gap-2 min-w-0 font-mono-tab text-[11px] uppercase tracking-[0.06em] text-[#5C626E]">
+        <span class="text-[#6B7280] font-bold">×</span>
+        <span class="truncate">ENGINE OFFLINE</span>
+      </div>
+    </div>
+
+    <nav aria-label="Primary" class="relative z-10 flex items-center gap-5 h-full text-[13px] font-medium shrink-0">
+      <button type="button" class="relative h-full flex items-center text-[#111317] cursor-pointer">
+        Analyse
+        <span class="absolute bottom-0 inset-x-0 h-[1.5px] bg-[#111317]"></span>
+      </button>
+      <button type="button" onclick="showToast('Compare mode')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Compare
+      </button>
+      <button type="button" onclick="showToast('Benchmark')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Benchmark
+      </button>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       STATE 01: ENGINE OFFLINE / API UNREACHABLE (Full-Workspace Hairline Notice)
+       ========================================================================= -->
+  <section
+    id="viewOffline"
+    class="subpixel-grid relative flex-1 min-h-0 flex items-center justify-center p-6 pt-12 pl-12 overflow-hidden"
+  >
+    <!-- Edge-Pinned Pixel Rulers -->
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 select-none">
+      <div class="absolute top-0 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/90 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">px</div>
+      <div class="ruler-top ruler-top-ticks absolute top-0 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+      <div class="ruler-left ruler-left-ticks absolute top-6 left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+    </div>
+
+    <!-- Centered Architectural Hairline Plate -->
+    <div class="relative z-20 w-full max-w-[520px] bg-white border border-[#CBD0D8] p-7 sm:p-8 shadow-[0_18px_48px_rgba(17,19,23,0.06)]">
+      <!-- Corner Crop Marks (┌ ┐ └ ┘) -->
+      <span aria-hidden="true" class="pointer-events-none absolute -top-2.5 -left-2.5 w-3 h-3 border-t-[1.5px] border-l-[1.5px] border-[#111317]/35"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute -top-2.5 -right-2.5 w-3 h-3 border-t-[1.5px] border-r-[1.5px] border-[#111317]/35"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute -bottom-2.5 -left-2.5 w-3 h-3 border-b-[1.5px] border-l-[1.5px] border-[#111317]/35"></span>
+      <span aria-hidden="true" class="pointer-events-none absolute -bottom-2.5 -right-2.5 w-3 h-3 border-b-[1.5px] border-r-[1.5px] border-[#111317]/35"></span>
+
+      <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+        <span>API UNREACHABLE</span>
+        <span id="offlineEndpoint">LOCALHOST:8420</span>
+      </div>
+
+      <h1 class="mt-2.5 text-[24px] leading-[1.15] font-semibold tracking-[-0.025em] text-[#111317]">
+        <span class="font-mono-tab text-[#6B7280] mr-1.5" aria-hidden="true">×</span>TypeTrace engine isn’t <em class="font-editorial italic font-normal text-[1.18em]">running.</em>
+      </h1>
+
+      <p class="mt-2 text-[13.5px] leading-[1.5] text-[#5C626E]">
+        Start it with the command below and refresh this page.
+      </p>
+
+      <!-- Unboxed Hairline Command Row + Quiet Borderless Copy Link -->
+      <div class="mt-5 py-3 border-y border-[#E4E6EB] flex items-center justify-between gap-3">
+        <code class="font-mono-tab text-[13px] text-[#111317] select-text">
+          <span class="text-[#8A919E] mr-2">$</span>typetrace serve
+        </code>
+        <button
+          id="copyServeBtn"
+          type="button"
+          class="font-mono-tab text-[11.5px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+        >
+          Copy
+        </button>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <span id="offlinePingStatus" class="font-mono-tab text-[11px] text-[#8A919E]">
+          Last check: connection refused
+        </span>
+        <button
+          id="refreshEngineBtn"
+          type="button"
+          class="pill-glossy px-4 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer"
+        >
+          Refresh
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       STATE 02: REQUEST FAILED (2px Amber Top Bar Dialog over Drafting Grid)
+       ========================================================================= -->
+  <section
+    id="viewFailed"
+    class="hidden subpixel-grid relative flex-1 min-h-0 items-center justify-center p-6 pt-12 pl-12 overflow-hidden"
+  >
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 select-none">
+      <div class="absolute top-0 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/90 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">px</div>
+      <div class="ruler-top ruler-top-ticks absolute top-0 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+      <div class="ruler-left ruler-left-ticks absolute top-6 left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+    </div>
+
+    <!-- Architectural Error Dialog (2px Amber Top Bar, Zero Left-Stripe Card) -->
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="reqFailTitle"
+      class="relative z-20 w-full max-w-[420px] rounded-[6px] border border-[#CBD0D8] bg-white p-6 shadow-[0_18px_48px_rgba(17,19,23,0.10)] overflow-hidden"
+    >
+      <span aria-hidden="true" class="absolute top-0 inset-x-0 h-[2px] bg-[#D97706]"></span>
+
+      <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#B45309]">
+        <span>§ REQUEST FAILED</span>
+        <span class="text-[#8A919E]">POST /V1/ANALYZE · 502</span>
+      </div>
+
+      <h2 id="reqFailTitle" class="mt-2 text-[17px] font-semibold tracking-[-0.02em] text-[#111317]">
+        Could not complete analysis
+      </h2>
+      <p class="mt-1.5 text-[13px] leading-[1.5] text-[#5C626E]">
+        The engine returned an unexpected error while fitting the selected region. Your screenshot is still loaded.
+      </p>
+
+      <!-- Copyable Server Error ID -->
+      <div class="mt-4 py-2.5 border-y border-[#E4E6EB] flex items-center justify-between gap-3 font-mono-tab text-[11.5px]">
+        <span class="text-[#5C626E]">Error ID <strong class="text-[#111317] font-semibold ml-1.5 select-text">err_req_7c41b9</strong></span>
+        <button
+          id="copyReqErrBtn"
+          type="button"
+          class="text-[#0062E6] hover:text-[#111317] font-medium transition-colors cursor-pointer"
+        >
+          Copy ID
+        </button>
+      </div>
+
+      <div class="mt-5 flex items-center justify-end gap-2.5">
+        <button
+          type="button"
+          onclick="showToast('Returned to Region Select')"
+          class="px-3.5 py-1.5 rounded-[4px] border border-[#CBD0D8] bg-white hover:border-[#111317] text-[12.5px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+        >
+          Back to regions
+        </button>
+        <button
+          id="retryReqBtn"
+          type="button"
+          class="pill-glossy px-4 py-1.5 rounded-full text-[12.5px] font-semibold cursor-pointer"
+        >
+          Retry
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       STATE 03: LOADING SKELETON — RESULT (Hairlines + Drafting Grid + "—", ZERO Shimmer)
+       ========================================================================= -->
+  <main
+    id="viewLoadingResult"
+    aria-busy="true"
+    aria-label="Loading result"
+    class="hidden flex-1 min-h-0 flex-col lg:flex-row overflow-hidden"
+  >
+    <!-- Left Evidence Skeleton Stage -->
+    <section class="relative flex-1 min-w-0 min-h-[340px] flex flex-col">
+      <div class="subpixel-grid relative flex-1 flex items-center justify-center overflow-hidden pt-6 pl-7">
+        <!-- Edge-Pinned Rulers -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 select-none">
+          <div class="absolute top-0 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/90 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">px</div>
+          <div class="ruler-top ruler-top-ticks absolute top-0 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+          <div class="ruler-left ruler-left-ticks absolute top-6 left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+        </div>
+
+        <!-- Center Corner-Cropped Placeholder Frame -->
+        <div class="relative px-12 py-7 border border-dashed border-[#111317]/20 bg-white/55">
+          <span aria-hidden="true" class="absolute -top-2 -left-2 w-3 h-3 border-t-[1.5px] border-l-[1.5px] border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute -top-2 -right-2 w-3 h-3 border-t-[1.5px] border-r-[1.5px] border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute -bottom-2 -left-2 w-3 h-3 border-b-[1.5px] border-l-[1.5px] border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute -bottom-2 -right-2 w-3 h-3 border-b-[1.5px] border-r-[1.5px] border-[#111317]/30"></span>
+          <div class="font-mono-tab text-[12px] tracking-[0.06em] uppercase text-[#8A919E] text-center">
+            LOADING SPECIMEN / —
+          </div>
+        </div>
+
+        <span class="pointer-events-none absolute bottom-3 left-10 font-mono-tab text-[10.5px] uppercase tracking-[0.06em] text-[#8A919E]">ORIGINAL / —</span>
+        <span class="pointer-events-none absolute bottom-3 right-4 font-mono-tab text-[10.5px] uppercase tracking-[0.06em] text-[#8A919E]">RECONSTRUCTION / —</span>
+      </div>
+
+      <!-- Empty Hairline Keycap Strip (No Shimmer) -->
+      <div class="shrink-0 px-4 py-2.5 border-t border-[#E4E6EB] bg-white">
+        <div class="flex items-center justify-between mb-2 font-mono-tab text-[10.5px] text-[#8A919E]">
+          <span class="uppercase tracking-[0.08em]">PER-GLYPH ERROR</span>
+          <span>—</span>
+        </div>
+        <div id="skeletonKeycaps" class="flex items-center gap-1.5 overflow-hidden py-1"></div>
+      </div>
+    </section>
+
+    <!-- Right 380px Hairline Answer Skeleton (Every value = "—", ZERO Shimmer) -->
+    <aside class="w-full lg:w-[380px] shrink-0 border-t lg:border-t-0 lg:border-l border-[#E4E6EB] bg-white p-4 space-y-4 overflow-y-auto">
+      <div>
+        <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+          <span>SPECIMEN MATCH</span>
+          <span>—</span>
+        </div>
+        <div class="mt-2 flex items-baseline justify-between">
+          <span class="font-mono-tab text-[24px] leading-none text-[#CBD0D8]">—</span>
+          <span class="font-mono-tab text-[12px] text-[#8A919E]">—</span>
+        </div>
+        <div class="mt-3 grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+          <div class="py-2 pr-2">
+            <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+            <div class="mt-0.5 font-mono-tab text-[12.5px] text-[#8A919E]">—</div>
+          </div>
+          <div class="py-2 px-2.5">
+            <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Residual</div>
+            <div class="mt-0.5 font-mono-tab text-[12.5px] text-[#8A919E]">—</div>
+          </div>
+          <div class="py-2 pl-2.5">
+            <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Margin</div>
+            <div class="mt-0.5 font-mono-tab text-[12.5px] text-[#8A919E]">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Card Hairline Skeleton -->
+      <div class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden">
+        <div class="flex items-center justify-between px-3 py-2 border-b border-[#E4E6EB] bg-white font-mono-tab text-[11px] text-[#8A919E]">
+          <span>CSS · rem · Tailwind · JSON</span>
+          <span>—</span>
+        </div>
+        <div class="p-3 font-mono-tab text-[12px] leading-[1.65] text-[#8A919E]">
+          <div>font-family: —;</div>
+          <div>font-weight: —;</div>
+          <div>font-size: —;</div>
+          <div>letter-spacing: —;</div>
+        </div>
+      </div>
+
+      <!-- Parameters Hairline Skeleton -->
+      <div class="pt-2 border-t border-[#E4E6EB]">
+        <div class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E] mb-1.5">Parameters</div>
+        <div class="divide-y divide-[#F0F1F4] text-[13px]">
+          <div class="py-2 flex items-center justify-between"><span class="text-[#5C626E]">Weight</span><span class="font-mono-tab text-[#8A919E]">—</span></div>
+          <div class="py-2 flex items-center justify-between"><span class="text-[#5C626E]">Size</span><span class="font-mono-tab text-[#8A919E]">—</span></div>
+          <div class="py-2 flex items-center justify-between"><span class="text-[#5C626E]">Letter spacing</span><span class="font-mono-tab text-[#8A919E]">—</span></div>
+          <div class="py-2 flex items-center justify-between"><span class="text-[#5C626E]">Line height</span><span class="font-mono-tab text-[#8A919E]">—</span></div>
+        </div>
+      </div>
+
+      <!-- Candidates Hairline Skeleton -->
+      <div class="pt-2 border-t border-[#E4E6EB]">
+        <div class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E] mb-1.5">Candidates</div>
+        <div class="divide-y divide-[#F0F1F4] font-mono-tab text-[12px] text-[#8A919E]">
+          <div class="h-8 flex items-center justify-between"><span>01 / —</span><span>—</span></div>
+          <div class="h-8 flex items-center justify-between"><span>02 / —</span><span>—</span></div>
+          <div class="h-8 flex items-center justify-between"><span>03 / —</span><span>—</span></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- =========================================================================
+       STATE 04: LOADING SKELETON — COMPARE (Hairlines + Proof Grid + "—", ZERO Shimmer)
+       ========================================================================= -->
+  <section
+    id="viewLoadingCompare"
+    aria-busy="true"
+    aria-label="Loading comparison"
+    class="hidden flex-1 min-h-0 flex-col overflow-hidden"
+  >
+    <!-- Flush Control Bar Skeleton -->
+    <div class="px-5 py-2 border-b border-[#E4E6EB] bg-white flex items-center justify-between font-mono-tab text-[11px] text-[#8A919E] shrink-0">
+      <span>SYNC ZOOM / —</span>
+      <span>PAIRING REGIONS…</span>
+    </div>
+
+    <!-- Dual Plate Proof Bench Skeleton -->
+    <div class="proof-grid h-[45vh] min-h-[260px] shrink-0 border-b border-[#E4E6EB] p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="flex flex-col min-h-0">
+        <div class="flex justify-between mb-1.5 font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+          <span>PLATE A / REFERENCE</span>
+          <span>—</span>
+        </div>
+        <div class="relative flex-1 bg-white/80 border border-[#CBD0D8] flex items-center justify-center">
+          <span aria-hidden="true" class="absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[#111317]/30"></span>
+          <span class="font-mono-tab text-[12px] text-[#8A919E]">—</span>
+        </div>
+      </div>
+
+      <div class="flex flex-col min-h-0">
+        <div class="flex justify-between mb-1.5 font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+          <span>PLATE B / IMPLEMENTATION</span>
+          <span>—</span>
+        </div>
+        <div class="relative flex-1 bg-white/80 border border-[#CBD0D8] flex items-center justify-center">
+          <span aria-hidden="true" class="absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute top-2.5 right-2.5 w-3 h-3 border-t border-r border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute bottom-2.5 left-2.5 w-3 h-3 border-b border-l border-[#111317]/30"></span>
+          <span aria-hidden="true" class="absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-[#111317]/30"></span>
+          <span class="font-mono-tab text-[12px] text-[#8A919E]">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Bar Skeleton -->
+    <div class="px-5 py-3 border-b border-[#E4E6EB] bg-white flex items-center justify-between font-mono-tab text-[12px] text-[#8A919E] shrink-0">
+      <span>— regions checked</span>
+      <span>Copy all fixes (—)</span>
+    </div>
+
+    <!-- Hairline Table Skeleton -->
+    <div class="flex-1 overflow-y-auto bg-white">
+      <table class="w-full text-left border-collapse">
+        <thead class="bg-[#FAFAFA] border-b border-[#E4E6EB]">
+          <tr class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+            <th class="py-2.5 px-5 font-medium">Property</th>
+            <th class="py-2.5 px-4 font-medium">Expected</th>
+            <th class="py-2.5 px-4 font-medium">Found</th>
+            <th class="py-2.5 px-4 font-medium">CSS fix</th>
+            <th class="py-2.5 px-5 font-medium text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E4E6EB] font-mono-tab text-[12.5px] text-[#8A919E]">
+          <tr><td class="py-3 px-5">—</td><td class="py-3 px-4">—</td><td class="py-3 px-4">—</td><td class="py-3 px-4">—</td><td class="py-3 px-5 text-right">—</td></tr>
+          <tr><td class="py-3 px-5">—</td><td class="py-3 px-4">—</td><td class="py-3 px-4">—</td><td class="py-3 px-4">—</td><td class="py-3 px-5 text-right">—</td></tr>
+          <tr><td class="py-3 px-5">—</td><td class="py-3 px-4">—</td><td class="py-3 px-4">—</td><td class="py-3 px-4">—</td><td class="py-3 px-5 text-right">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       STATE 05: LONG ANALYSIS (> 8s) + "RUN IN BACKGROUND" RETURN TO UPLOAD
+       ========================================================================= -->
+  <section id="viewLongRun" class="hidden flex-1 min-h-0 flex-col overflow-hidden">
+
+    <!-- Subview 5A: Analysis Progress with Slow Notice & "Run in background" -->
+    <div id="longRunStage" class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-hidden">
+      <div class="subpixel-grid relative flex-1 min-w-0 flex flex-col items-center justify-center overflow-hidden pt-6 pl-7">
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 select-none">
+          <div class="absolute top-0 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/90 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">px</div>
+          <div class="ruler-top ruler-top-ticks absolute top-0 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+          <div class="ruler-left ruler-left-ticks absolute top-6 left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+        </div>
+
+        <!-- Specimen Plate mid-fit -->
+        <div class="relative z-10 px-10 py-12 rounded-[8px] border border-[#111317]/12 bg-white/95 shadow-[0_18px_48px_rgba(17,19,23,0.06)]">
+          <div class="relative text-[36px] sm:text-[48px] leading-none whitespace-nowrap" style="font-family: 'Inter', sans-serif;">
+            <div class="text-[#111317]/30 font-semibold tracking-[-0.029em]">Ideas into reality.</div>
+            <div class="absolute inset-0 text-[#FF6B00] opacity-40" style="filter: blur(1px); font-weight: 530; letter-spacing: -0.008em;">Ideas into reality.</div>
+            <div class="absolute inset-0 text-[#0066FF] opacity-85" style="font-weight: 530; letter-spacing: -0.008em; transform: translateX(2px);">Ideas into reality.</div>
+          </div>
+        </div>
+
+        <!-- UPGRADED SLOW NOTICE WITH "RUN IN BACKGROUND" LINK -->
+        <div
+          role="status"
+          class="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 rounded-[2px] border border-[#D97706]/45 bg-white/95 px-3.5 py-2 flex flex-wrap items-center gap-3 font-mono-tab text-[11px] text-[#B45309] shadow-sm"
+        >
+          <span class="flex items-center gap-1.5">
+            <span aria-hidden="true" class="font-semibold">§</span>
+            <span>Still fitting: candidate 6 of 10…</span>
+          </span>
+          <span class="h-3 w-px bg-[#D97706]/30"></span>
+          <button
+            id="runInBgBtn"
+            type="button"
+            class="font-medium text-[#0062E6] hover:text-[#111317] underline underline-offset-2 transition-colors cursor-pointer"
+          >
+            Run in background →
+          </button>
+        </div>
+      </div>
+
+      <!-- Compact Right Leaderboard Context -->
+      <aside class="w-full lg:w-[360px] shrink-0 border-t lg:border-t-0 lg:border-l border-[#E4E6EB] bg-white p-4">
+        <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+          <span>SOLVER LEADERBOARD</span>
+          <span>ELAPSED <strong class="text-[#B45309]">9.4s</strong></span>
+        </div>
+        <h2 class="mt-1 text-[18px] font-semibold tracking-[-0.025em] text-[#111317]">
+          Ranking <em class="font-editorial italic font-normal text-[1.18em]">candidates</em>
+        </h2>
+        <div class="mt-3 border-t border-[#E4E6EB] divide-y divide-[#E4E6EB] text-[13px]">
+          <div class="py-2.5 flex justify-between"><span class="font-semibold">01 · Inter</span><span class="font-mono-tab text-[#0062E6]">0.044</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-[#5C626E]">02 · Manrope</span><span class="font-mono-tab text-[#5C626E]">0.052</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-[#5C626E]">03 · Plus Jakarta Sans</span><span class="font-mono-tab text-[#5C626E]">0.068</span></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Subview 5B: Returned to Upload while Background Job Finishes -->
+    <div id="bgUploadStage" class="hidden sky-gradient relative flex-1 min-h-0 flex-col items-center justify-center p-6 overflow-hidden">
+      <!-- Quiet Top-Right Background Job Stamp (No circular dot) -->
+      <div
+        id="bgJobStamp"
+        class="absolute top-4 right-5 z-20 rounded-[2px] border border-white/80 bg-white/95 px-3 py-1.5 font-mono-tab text-[11px] text-[#111317] shadow-sm flex items-center gap-2"
+      >
+        <span id="bgJobMark" class="text-[#0062E6] tick-pulse">▪</span>
+        <span id="bgJobText">Fitting saas-hero.png in background…</span>
+      </div>
+
+      <div class="text-center max-w-xl">
+        <h1 class="font-semibold text-white text-[36px] leading-[1.05] tracking-[-0.03em]" style="text-shadow: 0 10px 30px rgba(0,42,120,0.28);">
+          Drop another screenshot.
+        </h1>
+        <p class="mt-2 text-[14px] text-white/85">
+          Your previous fit is finishing in the background—we’ll notify you the moment it locks in.
+        </p>
+        <div class="mt-6 flex items-center justify-center gap-3">
+          <button
+            id="returnToProgressBtn"
+            type="button"
+            class="px-4 py-2 rounded-[4px] border border-white/50 bg-white/15 hover:bg-white/25 text-[12.5px] font-medium text-white transition-colors cursor-pointer"
+          >
+            ← Back to progress
+          </button>
+          <button
+            type="button"
+            onclick="showToast('Ready for next screenshot')"
+            class="pill-glossy px-5 py-2 rounded-full text-[13px] font-semibold cursor-pointer"
+          >
+            Choose screenshot
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       UNIFIED DOT-FREE ACCESSIBLE TOAST (With Optional Action Link)
+       ========================================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-hidden fixed bottom-5 left-1/2 z-50 px-4 py-2 rounded-[6px] border border-[#262C36] bg-[#111317] text-white text-[12.5px] font-medium shadow-lg transition-all duration-150 flex items-center gap-3 whitespace-nowrap"
+  >
+    <span id="toastText">Ready</span>
+    <button
+      id="toastActionBtn"
+      type="button"
+      class="hidden font-mono-tab text-[11px] font-semibold text-[#60A5FA] hover:text-white underline underline-offset-2 cursor-pointer"
+    >
+      Open Result →
+    </button>
+  </div>
+
+  <!-- =========================================================================
+       INTERACTIVE LOGIC
+       ========================================================================= -->
+  <script>
+    const SYS_STATES = ['offline', 'failed', 'loading-result', 'loading-compare', 'long-run'];
+
+    const state = {
+      active: 'offline',
+      bgTimer: null
+    };
+
+    const views = {
+      offline: document.getElementById('viewOffline'),
+      failed: document.getElementById('viewFailed'),
+      'loading-result': document.getElementById('viewLoadingResult'),
+      'loading-compare': document.getElementById('viewLoadingCompare'),
+      'long-run': document.getElementById('viewLongRun')
+    };
+
+    const headerStatusWrap = document.getElementById('headerStatusWrap');
+    const longRunStage = document.getElementById('longRunStage');
+    const bgUploadStage = document.getElementById('bgUploadStage');
+    const bgJobMark = document.getElementById('bgJobMark');
+    const bgJobText = document.getElementById('bgJobText');
+    const toastActionBtn = document.getElementById('toastActionBtn');
+
+    // Populate pixel rulers across all stages
+    function buildAllRulers() {
+      let topHTML = '';
+      for (let x = 0; x <= 1600; x += 100) {
+        topHTML += `<span class="absolute top-0.5 font-mono-tab text-[8.5px] text-[#5C626E]" style="left:${x + 4}px;">${x}</span>`;
+      }
+      document.querySelectorAll('.ruler-top').forEach((el) => { el.innerHTML = topHTML; });
+
+      let leftHTML = '';
+      for (let y = 0; y <= 1000; y += 100) {
+        leftHTML += `<span class="absolute left-0.5 font-mono-tab text-[8.5px] text-[#5C626E]" style="top:${y + 3}px;">${y}</span>`;
+      }
+      document.querySelectorAll('.ruler-left').forEach((el) => { el.innerHTML = leftHTML; });
+    }
+
+    // Populate static hairline keycap outlines for Loading Result (Zero shimmer)
+    function buildSkeletonKeycaps() {
+      const mount = document.getElementById('skeletonKeycaps');
+      let html = '';
+      for (let i = 0; i < 16; i++) {
+        html += `
+          <div class="shrink-0 w-[34px] h-[42px] rounded-[5px] border border-[#E4E6EB] bg-white flex flex-col items-center justify-between py-1.5 px-1">
+            <span class="font-mono-tab text-[12px] text-[#CBD0D8]">—</span>
+            <span class="w-full h-[2.5px] bg-[#F0F1F4]"></span>
+          </div>
+        `;
+      }
+      mount.innerHTML = html;
+    }
+
+    // Toast & Clipboard
+    let toastTimer = null;
+    function showToast(msg, actionLabel, onAction) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      if (actionLabel) {
+        toastActionBtn.textContent = actionLabel;
+        toastActionBtn.classList.remove('hidden');
+        toastActionBtn.onclick = () => {
+          toast.classList.remove('toast-visible');
+          toast.classList.add('toast-hidden');
+          if (onAction) onAction();
+        };
+      } else {
+        toastActionBtn.classList.add('hidden');
+      }
+      toast.classList.remove('toast-hidden');
+      toast.classList.add('toast-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-visible');
+        toast.classList.add('toast-hidden');
+      }, actionLabel ? 4200 : 2200);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    // Switch Active Global System State
+    function setSystemState(next) {
+      clearTimeout(state.bgTimer);
+      state.active = next;
+
+      // Update top hairline tabs
+      document.querySelectorAll('[data-sys-state]').forEach((btn) => {
+        const active = btn.dataset.sysState === next;
+        btn.classList.toggle('is-active', active);
+        const badge = btn.querySelector('span:first-child');
+        if (badge) {
+          badge.className = active
+            ? 'font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#111317] bg-[#111317] text-white'
+            : 'font-mono-tab text-[9.5px] font-semibold px-1 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]';
+        }
+      });
+
+      // Show matching view
+      Object.entries(views).forEach(([key, el]) => {
+        const match = key === next;
+        el.classList.toggle('hidden', !match);
+        el.classList.toggle('flex', match);
+      });
+
+      // Reset State 05 subviews
+      if (next === 'long-run') {
+        longRunStage.classList.remove('hidden');
+        longRunStage.classList.add('flex');
+        bgUploadStage.classList.add('hidden');
+        bgUploadStage.classList.remove('flex');
+      }
+
+      // Sync Workspace Header Status Mark (Zero circular dots)
+      const headerMap = {
+        offline: `<span class="text-[#6B7280] font-bold">×</span><span>ENGINE OFFLINE</span>`,
+        failed: `<span class="text-[#B45309] font-bold">§</span><span>REQUEST FAILED</span>`,
+        'loading-result': `<span class="text-[#8A919E]">—</span><span>LOADING RESULT</span>`,
+        'loading-compare': `<span class="text-[#8A919E]">—</span><span>LOADING COMPARE</span>`,
+        'long-run': `<span class="text-[#0062E6] tick-pulse">▪</span><span>ANALYSING / LINE 1 OF 1</span>`
+      };
+      headerStatusWrap.innerHTML = headerMap[next] || '';
+    }
+
+    // Event Listeners
+    document.querySelectorAll('[data-sys-state]').forEach((btn) => {
+      btn.addEventListener('click', () => setSystemState(btn.dataset.sysState));
+    });
+
+    document.getElementById('copyServeBtn').addEventListener('click', (e) => {
+      copyText('typetrace serve');
+      e.target.textContent = 'Copied ✓';
+      showToast('Copied: typetrace serve');
+      setTimeout(() => { e.target.textContent = 'Copy'; }, 1400);
+    });
+
+    document.getElementById('refreshEngineBtn').addEventListener('click', () => {
+      const statusEl = document.getElementById('offlinePingStatus');
+      statusEl.textContent = 'Pinging localhost:8420/health…';
+      statusEl.style.color = '#0062E6';
+      setTimeout(() => {
+        statusEl.textContent = 'Last check: still unreachable (ECONNREFUSED)';
+        statusEl.style.color = '#B45309';
+        showToast('Engine still offline — run typetrace serve');
+      }, 700);
+    });
+
+    document.getElementById('copyReqErrBtn').addEventListener('click', (e) => {
+      copyText('err_req_7c41b9');
+      e.target.textContent = 'Copied ✓';
+      showToast('Copied Error ID: err_req_7c41b9');
+      setTimeout(() => { e.target.textContent = 'Copy ID'; }, 1400);
+    });
+
+    document.getElementById('retryReqBtn').addEventListener('click', () => {
+      showToast('Retrying POST /v1/analyze…');
+      setSystemState('loading-result');
+    });
+
+    // State 05: "Run in background" -> returns to Upload & fires completion toast
+    document.getElementById('runInBgBtn').addEventListener('click', () => {
+      longRunStage.classList.add('hidden');
+      longRunStage.classList.remove('flex');
+      bgUploadStage.classList.remove('hidden');
+      bgUploadStage.classList.add('flex');
+
+      bgJobMark.textContent = '▪';
+      bgJobMark.className = 'text-[#0062E6] tick-pulse';
+      bgJobText.textContent = 'Fitting saas-hero.png in background…';
+      headerStatusWrap.innerHTML = `<span class="text-[#0062E6] tick-pulse">▪</span><span>BACKGROUND FIT RUNNING</span>`;
+
+      showToast('Running fit in background — you can drop another screenshot');
+
+      clearTimeout(state.bgTimer);
+      state.bgTimer = setTimeout(() => {
+        bgJobMark.textContent = '✓';
+        bgJobMark.className = 'text-[#0E9F6E] font-bold';
+        bgJobText.textContent = 'Finished: Inter 600 (0.031)';
+        headerStatusWrap.innerHTML = `<span class="text-[#0E9F6E] font-bold">✓</span><span>BACKGROUND FIT COMPLETE</span>`;
+        showToast('✓ Analysis complete: Inter 600', 'Open Result →', () => setSystemState('loading-result'));
+      }, 2400);
+    });
+
+    document.getElementById('returnToProgressBtn').addEventListener('click', () => {
+      clearTimeout(state.bgTimer);
+      setSystemState('long-run');
+    });
+
+    // Keyboard stepping with [ and ]
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const idx = SYS_STATES.indexOf(state.active);
+      if (e.key === '[') {
+        e.preventDefault();
+        setSystemState(SYS_STATES[(idx - 1 + SYS_STATES.length) % SYS_STATES.length]);
+      } else if (e.key === ']') {
+        e.preventDefault();
+        setSystemState(SYS_STATES[(idx + 1) % SYS_STATES.length]);
+      }
+    });
+
+    window.onload = function () {
+      buildAllRulers();
+      buildSkeletonKeycaps();
+      setSystemState('offline');
+    };
+  </script>
+</body>
+</html>

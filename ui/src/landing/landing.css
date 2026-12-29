@@ -1,0 +1,233 @@
+/* Ported from docs/ui/typetrace-prototype.html (tpl-landing <style>) by scripts/port_landing.py.
+   Every rule is scoped under .tt-landing so it cannot leak into the other routes. */
+@font-face { font-family: 'Inter'; src: url('/fonts/inter-latin-wght.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+.tt-landing{
+      --sky-zenith: #0057C2;
+      --sky-mid: #1684F0;
+      --sky-lower: #7BCBFF;
+      --sky-horizon: #FFFFFF;
+
+      --bg-page: #FFFFFF;
+      --bg-panel: #FAFAFA;
+      --bg-canvas: #EBEEF2;
+      --border-hairline: #E4E6EB;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0062E6;
+      --evidence-reconstruct: #0066FF;
+      --evidence-mismatch: #FF6B00;
+      --verdict-match: #0E9F6E;
+
+      
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #DDEAFF 100%);
+      --pill-text: #004EC2;
+      --pill-border: rgba(255, 255, 255, 0.96);
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.16),
+        0 8px 24px rgba(0, 52, 145, 0.24);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.22),
+        0 10px 28px rgba(0, 52, 145, 0.30);
+
+      
+      --syn-prop: #0052CC;
+      --syn-val: #111317;
+      --syn-str: #0E7C56;
+      --syn-punct: #8A919E;
+    }
+
+    .tt-landing *{
+      box-sizing: border-box;
+    }
+
+    html.tt-landing-root{
+      scroll-behavior: smooth;
+    }
+
+    .tt-landing{
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    .tt-landing .font-editorial{
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .tt-landing .font-mono-tab{
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-landing .tabular-nums{
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-landing :focus-visible{
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    
+    .tt-landing .sky-gradient{
+      background: linear-gradient(
+        180deg,
+        var(--sky-zenith) 0%,
+        var(--sky-mid) 44%,
+        var(--sky-lower) 78%,
+        var(--sky-horizon) 100%
+      );
+    }
+
+    @keyframes cloudDriftLeft {
+      0% { transform: translate3d(0px, 0px, 0); }
+      50% { transform: translate3d(18px, -4px, 0); }
+      100% { transform: translate3d(0px, 0px, 0); }
+    }
+
+    @keyframes cloudDriftRight {
+      0% { transform: translate3d(0px, 0px, 0); }
+      50% { transform: translate3d(-18px, -5px, 0); }
+      100% { transform: translate3d(0px, 0px, 0); }
+    }
+
+    .tt-landing .cloud-bank-left{
+      animation: cloudDriftLeft 46s ease-in-out infinite;
+    }
+
+    .tt-landing .cloud-bank-right{
+      animation: cloudDriftRight 52s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-landing .cloud-bank-left, .tt-landing .cloud-bank-right{
+        animation: none !important;
+      }
+    }
+
+    
+    .tt-landing .pill-glossy{
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+
+    .tt-landing .pill-glossy:hover{
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+
+    .tt-landing .pill-glossy:active{
+      transform: scale(0.985);
+    }
+
+    .tt-landing .glass-surface{
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 28px rgba(0, 35, 95, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    
+    .tt-landing .loupe-portal-ring{
+      border-radius: 9999px;
+      border: 2px solid rgba(255, 255, 255, 0.97);
+      box-shadow:
+        0 22px 54px rgba(0, 40, 118, 0.30),
+        0 0 0 1px rgba(0, 98, 230, 0.28),
+        inset 0 2.5px 4px rgba(255, 255, 255, 1),
+        inset 0 -3px 7px rgba(0, 82, 204, 0.20),
+        inset 2.5px 0 5px rgba(56, 232, 255, 0.30),
+        inset -2.5px 0 5px rgba(255, 107, 0, 0.20);
+    }
+
+    
+    .tt-landing .subpixel-grid{
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.065) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.065) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+
+    
+    .tt-landing .ruler-top-ticks{
+      background-image:
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 100% 10px, 100% 5px;
+      background-position: bottom left;
+      background-repeat: no-repeat;
+    }
+
+    .tt-landing .ruler-left-ticks{
+      background-image:
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 10px 100%, 5px 100%;
+      background-position: top right;
+      background-repeat: no-repeat;
+    }
+
+    
+    .tt-landing .optical-scan-line{
+      background: linear-gradient(90deg, rgba(0, 102, 255, 0) 0%, rgba(0, 102, 255, 0.14) 82%, rgba(0, 102, 255, 0.85) 100%);
+      border-right: 1px solid #0066FF;
+    }
+
+    
+    .tt-landing .bez-stroke{
+      transition: stroke 180ms ease-out;
+    }
+    .tt-landing .bez-anchor{
+      transition: fill 180ms ease-out;
+    }
+
+    
+    .tt-landing .glyph-ch{
+      display: inline-block;
+      transition: opacity 280ms ease-out;
+    }
+
+    .tt-landing .glyph-zooming{
+      transition: transform 540ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tt-landing .glyph-resetting{
+      transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tt-landing #glyphInspectGeo{
+      opacity: 0;
+      transform: scale(0.96);
+      transform-origin: center;
+      transition: opacity 280ms ease-out, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .tt-landing #glyphInspectGeo.geo-active{
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    
+    .tt-landing .finale-leader{
+      transform-origin: top center;
+      will-change: transform, opacity;
+    }
+
+    
+    .tt-landing .toast-visible{ opacity: 1; transform: translate(-50%, 0); }
+    .tt-landing .toast-hidden{ opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }

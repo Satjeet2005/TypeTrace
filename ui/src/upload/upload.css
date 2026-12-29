@@ -1,0 +1,193 @@
+/* Ported from docs/ui/typetrace-prototype.html (tpl-upload <style>) by scripts/port_upload.py.
+   Every rule is scoped under .tt-upload. */
+.tt-upload{
+      --sky-zenith: #0057C2;
+      --sky-mid: #1684F0;
+      --sky-lower: #7BCBFF;
+      --sky-horizon: #FFFFFF;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+      --accent-cobalt: #0062E6;
+      --evidence-reconstruct: #0066FF;
+      --evidence-mismatch: #FF6B00;
+      --verdict-match: #0E9F6E;
+
+      --border-hairline: #E4E6EB;
+      --border-strong: #CBD0D8;
+      --canvas-neutral: #EBEEF2;
+
+      
+      --glass-card-bg: rgba(255, 255, 255, 0.86);
+      --glass-card-border: rgba(255, 255, 255, 0.96);
+      --glass-card-shadow:
+        0 24px 60px rgba(0, 42, 120, 0.18),
+        0 4px 16px rgba(0, 42, 120, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+      
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #DDEAFF 100%);
+      --pill-text: #004EC2;
+      --pill-border: rgba(255, 255, 255, 0.96);
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.16),
+        0 6px 20px rgba(0, 52, 145, 0.22);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.22),
+        0 8px 24px rgba(0, 52, 145, 0.28);
+    }
+
+    .tt-upload *{
+      box-sizing: border-box;
+    }
+
+    .tt-upload{
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      color: var(--ink-primary);
+      background-color: var(--sky-horizon);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    .tt-upload .font-editorial{
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .tt-upload .font-mono-tab{
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-upload .tabular-nums{
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tt-upload :focus-visible{
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    
+    .tt-upload .sky-gradient{
+      background: linear-gradient(
+        180deg,
+        var(--sky-zenith) 0%,
+        var(--sky-mid) 44%,
+        var(--sky-lower) 78%,
+        var(--sky-horizon) 100%
+      );
+    }
+
+    @keyframes cloudDriftLeft {
+      0% { transform: translate3d(0px, 0px, 0); }
+      50% { transform: translate3d(18px, -4px, 0); }
+      100% { transform: translate3d(0px, 0px, 0); }
+    }
+
+    @keyframes cloudDriftRight {
+      0% { transform: translate3d(0px, 0px, 0); }
+      50% { transform: translate3d(-18px, -5px, 0); }
+      100% { transform: translate3d(0px, 0px, 0); }
+    }
+
+    .tt-upload .cloud-bank-left{
+      animation: cloudDriftLeft 46s ease-in-out infinite;
+    }
+
+    .tt-upload .cloud-bank-right{
+      animation: cloudDriftRight 52s ease-in-out infinite;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tt-upload .cloud-bank-left, .tt-upload .cloud-bank-right{
+        animation: none !important;
+      }
+    }
+
+    
+    .tt-upload .optical-plate{
+      background: var(--glass-card-bg);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid var(--glass-card-border);
+      box-shadow: var(--glass-card-shadow);
+      transition: border-color 150ms ease-out, box-shadow 150ms ease-out, transform 150ms ease-out;
+    }
+
+    .tt-upload .optical-plate.is-dragging{
+      border-color: var(--accent-cobalt);
+      box-shadow:
+        0 0 0 3px rgba(0, 98, 230, 0.20),
+        0 20px 56px rgba(0, 52, 145, 0.26);
+      transform: scale(1.004);
+    }
+
+    .tt-upload .optical-aperture{
+      background-color: rgba(255, 255, 255, 0.72);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.04) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid rgba(17, 19, 23, 0.08);
+      transition: background-color 150ms ease-out, border-color 150ms ease-out;
+    }
+
+    .tt-upload .optical-plate.is-dragging .optical-aperture{
+      background-color: rgba(235, 245, 255, 0.88);
+      border-color: rgba(0, 98, 230, 0.35);
+    }
+
+    
+    .tt-upload .crop-mark{
+      transition: border-color 150ms ease-out, transform 150ms ease-out;
+    }
+    .tt-upload .optical-plate.is-dragging .crop-mark{
+      border-color: #0066FF;
+    }
+    .tt-upload .optical-plate.is-dragging .crop-tl{ transform: translate(-2px, -2px); }
+    .tt-upload .optical-plate.is-dragging .crop-tr{ transform: translate(2px, -2px); }
+    .tt-upload .optical-plate.is-dragging .crop-bl{ transform: translate(-2px, 2px); }
+    .tt-upload .optical-plate.is-dragging .crop-br{ transform: translate(2px, 2px); }
+
+    .tt-upload .glass-bar{
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(20px) saturate(155%);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 28px rgba(0, 42, 120, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    }
+
+    .tt-upload .pill-glossy{
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+
+    .tt-upload .pill-glossy:hover{
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+
+    .tt-upload .pill-glossy:active{
+      transform: scale(0.985);
+    }
+
+    
+    .tt-upload .toast-visible{
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .tt-upload .toast-hidden{
+      opacity: 0;
+      transform: translate(-50%, 10px);
+      pointer-events: none;
+    }

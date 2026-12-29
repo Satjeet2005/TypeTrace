@@ -1,0 +1,886 @@
+<!-- Hidden file input for "Drop a screenshot" CTA -->
+  <input id="heroFileInput" type="file" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+
+  <!-- =========================================================================
+       4-BEAT SCROLL-DRIVEN STICKY STAGE (640vh wrapper for scan + CSS pullback)
+       ========================================================================= -->
+  <div id="scrollTrack" class="relative w-full" style="height: 640vh;">
+    <div class="sticky top-0 h-screen w-full overflow-hidden">
+
+      <!-- =====================================================================
+           1. CONDENSING TOP FLOATING NAVBAR (z-40)
+           ===================================================================== -->
+      <header
+        id="topNav"
+        class="absolute top-0 inset-x-0 z-40 px-5 sm:px-7 py-2.5 flex items-center justify-center pointer-events-none transition-all duration-200"
+      >
+        <div
+          id="navInner"
+          class="pointer-events-auto w-full flex items-center justify-between px-1 py-1 rounded-full border border-transparent transition-all duration-200"
+        >
+          <a
+            href="#landing"
+            data-nav="landing"
+            id="navWordmark"
+            class="font-semibold text-[15px] tracking-[-0.03em] text-white transition-colors duration-200"
+          >
+            TypeTrace
+          </a>
+
+          <nav aria-label="Primary" class="flex items-center gap-6 text-[13px] font-medium">
+            <button
+              type="button"
+              data-nav="upload"
+              class="nav-item text-white/85 hover:text-white transition-colors duration-150 cursor-pointer"
+            >
+              Analyse
+            </button>
+            <button
+              type="button"
+              data-nav="compare"
+              class="nav-item text-white/85 hover:text-white transition-colors duration-150 cursor-pointer"
+            >
+              Compare
+            </button>
+            <a
+              href="#editorial-strip"
+              data-nav="benchmark"
+              class="nav-item text-white/85 hover:text-white transition-colors duration-150"
+            >
+              CLI &amp; MCP
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- =====================================================================
+           2. RIGHT-EDGE FOCUS-RING RULER (z-40)
+           ===================================================================== -->
+      <aside
+        id="focusRuler"
+        aria-label="Scroll beats"
+        class="hidden sm:flex flex-col gap-2.5 absolute right-4 top-1/2 -translate-y-1/2 z-40 select-none text-white"
+      >
+        <button type="button" data-beat="0" class="beat-btn group flex items-center justify-end gap-2 font-mono-tab text-[10px] tracking-[0.08em] cursor-pointer transition-opacity duration-150">
+          <span>01 SKY</span>
+          <span class="beat-tick h-px w-3 bg-current transition-all duration-150"></span>
+        </button>
+        <button type="button" data-beat="1" class="beat-btn group flex items-center justify-end gap-2 font-mono-tab text-[10px] tracking-[0.08em] cursor-pointer transition-opacity duration-150">
+          <span>02 LOUPE</span>
+          <span class="beat-tick h-px w-3 bg-current transition-all duration-150"></span>
+        </button>
+        <button type="button" data-beat="2" class="beat-btn group flex items-center justify-end gap-2 font-mono-tab text-[10px] tracking-[0.08em] cursor-pointer transition-opacity duration-150">
+          <span>03 FIT</span>
+          <span class="beat-tick h-px w-3 bg-current transition-all duration-150"></span>
+        </button>
+        <button type="button" data-beat="3" class="beat-btn group flex items-center justify-end gap-2 font-mono-tab text-[10px] tracking-[0.08em] cursor-pointer transition-opacity duration-150">
+          <span>04 CSS</span>
+          <span class="beat-tick h-px w-3 bg-current transition-all duration-150"></span>
+        </button>
+      </aside>
+
+      <!-- =====================================================================
+           3. LAYER A — KOBAYAKAWA ATMOSPHERIC SKY & SCULPTED CUMULUS CLOUDS (z-10)
+           ===================================================================== -->
+      <section class="sky-gradient absolute inset-0 z-10 overflow-hidden">
+        <!-- 2% SVG Noise Film Grain -->
+        <svg aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.025] mix-blend-overlay">
+          <filter id="filmGrain">
+            <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="3" stitchTiles="stitch" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#filmGrain)" />
+        </svg>
+
+        <!-- Sculpted Volumetric Cumulus Clouds (SVG feTurbulence organic billowing edges) -->
+        <svg
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+        >
+          <defs>
+            <filter id="cumulusFilter" x="-20%" y="-20%" width="140%" height="140%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="4" seed="7" result="noise" />
+              <feDisplacementMap in="SourceGraphic" in2="noise" scale="42" xChannelSelector="R" yChannelSelector="G" result="displaced" />
+              <feGaussianBlur in="displaced" stdDeviation="6" />
+            </filter>
+
+            <filter id="cirrusBlur" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="14" />
+            </filter>
+
+            <linearGradient id="cloudSunlit" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98" />
+              <stop offset="52%" stop-color="#EAF5FF" stop-opacity="0.92" />
+              <stop offset="100%" stop-color="#A8D4FF" stop-opacity="0.65" />
+            </linearGradient>
+
+            <linearGradient id="cloudUnderside" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#D6ECFF" stop-opacity="0.88" />
+              <stop offset="100%" stop-color="#78B8F8" stop-opacity="0.45" />
+            </linearGradient>
+          </defs>
+
+          <!-- High-Altitude Wispy Cirrus Streaks -->
+          <g filter="url(#cirrusBlur)" opacity="0.42">
+            <ellipse cx="300" cy="210" rx="280" ry="18" transform="rotate(-8 300 210)" fill="#FFFFFF" />
+            <ellipse cx="1140" cy="185" rx="310" ry="16" transform="rotate(6 1140 185)" fill="#FFFFFF" />
+            <ellipse cx="820" cy="260" rx="220" ry="12" transform="rotate(-4 820 260)" fill="#E6F4FF" />
+          </g>
+
+          <!-- Left Sculpted Cumulus Bank -->
+          <g class="cloud-bank-left" filter="url(#cumulusFilter)">
+            <ellipse cx="110" cy="790" rx="340" ry="170" fill="url(#cloudUnderside)" />
+            <ellipse cx="320" cy="840" rx="280" ry="145" fill="url(#cloudUnderside)" />
+            <circle cx="40" cy="640" r="155" fill="url(#cloudSunlit)" />
+            <circle cx="175" cy="690" r="145" fill="url(#cloudSunlit)" />
+            <circle cx="315" cy="770" r="130" fill="url(#cloudSunlit)" />
+            <circle cx="445" cy="855" r="115" fill="url(#cloudSunlit)" />
+            <circle cx="110" cy="750" r="150" fill="#FFFFFF" opacity="0.92" />
+          </g>
+
+          <!-- Right Sculpted Cumulus Bank -->
+          <g class="cloud-bank-right" filter="url(#cumulusFilter)">
+            <ellipse cx="1320" cy="785" rx="350" ry="175" fill="url(#cloudUnderside)" />
+            <ellipse cx="1110" cy="845" rx="290" ry="140" fill="url(#cloudUnderside)" />
+            <circle cx="1405" cy="620" r="165" fill="url(#cloudSunlit)" />
+            <circle cx="1265" cy="680" r="150" fill="url(#cloudSunlit)" />
+            <circle cx="1125" cy="765" r="135" fill="url(#cloudSunlit)" />
+            <circle cx="995" cy="855" r="115" fill="url(#cloudSunlit)" />
+            <circle cx="1325" cy="745" r="155" fill="#FFFFFF" opacity="0.92" />
+          </g>
+        </svg>
+
+        <!-- 3 Delicate Diagonal Prismatic Optical Lens Flares (mouse parallax) -->
+        <div
+          id="flare1"
+          aria-hidden="true"
+          class="pointer-events-none absolute top-[18%] left-[14%] h-24 w-72 rounded-full blur-2xl mix-blend-screen opacity-40 transition-transform duration-300 ease-out"
+          style="transform: rotate(-16deg); background: linear-gradient(90deg, rgba(56,232,255,0.8), rgba(255,255,255,0.9), rgba(244,114,182,0.55), rgba(253,224,71,0.55));"
+        ></div>
+        <div
+          id="flare2"
+          aria-hidden="true"
+          class="pointer-events-none absolute top-[28%] right-[12%] h-20 w-80 rounded-full blur-2xl mix-blend-screen opacity-35 transition-transform duration-300 ease-out"
+          style="transform: rotate(-16deg); background: linear-gradient(90deg, rgba(253,224,71,0.5), rgba(244,114,182,0.45), rgba(255,255,255,0.85), rgba(56,232,255,0.75));"
+        ></div>
+        <div
+          id="flare3"
+          aria-hidden="true"
+          class="pointer-events-none absolute bottom-[28%] left-[24%] h-14 w-64 rounded-full blur-xl mix-blend-screen opacity-35 transition-transform duration-300 ease-out"
+          style="transform: rotate(-16deg); background: linear-gradient(90deg, rgba(56,232,255,0.7), rgba(255,255,255,0.8), rgba(253,224,71,0.55));"
+        ></div>
+
+        <!-- Full-Viewport 1px White Typographic Drafting Geometry (opacity 0.22) -->
+        <svg
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.22]"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+        >
+          <circle cx="720" cy="430" r="260" stroke="#FFFFFF" stroke-width="1" />
+          <circle cx="720" cy="430" r="420" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="4 6" />
+          <circle cx="720" cy="430" r="600" stroke="#FFFFFF" stroke-width="1" opacity="0.65" />
+
+          <line x1="250" y1="0" x2="1150" y2="900" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 6" opacity="0.7" />
+          <line x1="1190" y1="0" x2="290" y2="900" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 6" opacity="0.7" />
+
+          <line x1="0" y1="160" x2="1440" y2="160" stroke="#FFFFFF" stroke-width="1" />
+          <line x1="0" y1="290" x2="1440" y2="290" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="2 5" />
+          <line x1="0" y1="430" x2="1440" y2="430" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="2 5" />
+          <line x1="0" y1="620" x2="1440" y2="620" stroke="#FFFFFF" stroke-width="1" />
+
+          <text x="36" y="152" fill="#FFFFFF" font-family="'Commit Mono', 'IBM Plex Mono', monospace" font-size="10" letter-spacing="0.06em">1000 UPM</text>
+          <text x="36" y="282" fill="#FFFFFF" font-family="'Commit Mono', 'IBM Plex Mono', monospace" font-size="10" letter-spacing="0.06em">720 CAP</text>
+          <text x="36" y="422" fill="#FFFFFF" font-family="'Commit Mono', 'IBM Plex Mono', monospace" font-size="10" letter-spacing="0.06em">520 X-H</text>
+          <text x="36" y="612" fill="#FFFFFF" font-family="'Commit Mono', 'IBM Plex Mono', monospace" font-size="10" letter-spacing="0.06em">0 BASE</text>
+
+          <line x1="720" y1="0" x2="720" y2="900" stroke="#FFFFFF" stroke-width="1" stroke-dasharray="3 5" opacity="0.7" />
+
+          <g stroke="#FFFFFF" stroke-width="1.2">
+            <path d="M36 78v12M30 84h12" />
+            <path d="M1404 78v12M1398 84h12" />
+            <path d="M36 818v12M30 824h12" />
+            <path d="M1404 818v12M1398 824h12" />
+          </g>
+        </svg>
+
+        <!-- Oversized Architectural Tilted 'a' Blueprint (Top-Left Corner, behind nav & hero copy) -->
+        <div
+          id="heroGiantA"
+          aria-hidden="true"
+          class="pointer-events-none absolute -top-20 -left-20 sm:-top-16 sm:-left-14 z-[5] w-[420px] h-[460px] sm:w-[540px] sm:h-[580px] will-change-transform select-none"
+        >
+          <div
+            id="heroGiantAInner"
+            class="w-full h-full transition-transform duration-300 ease-out"
+            style="transform: rotate(-15deg);"
+          >
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 540 580" fill="none">
+              <g stroke="rgba(255,255,255,0.18)" stroke-width="1">
+                <line x1="56" y1="154" x2="490" y2="154" stroke-dasharray="3 5" />
+                <line x1="56" y1="304" x2="465" y2="304" stroke-dasharray="2 4" />
+                <line x1="56" y1="452" x2="495" y2="452" />
+                <line x1="146" y1="88" x2="146" y2="510" stroke-dasharray="3 5" />
+                <line x1="392" y1="88" x2="392" y2="510" stroke-dasharray="3 5" />
+              </g>
+
+              <g stroke="rgba(255,255,255,0.20)" stroke-width="1" stroke-dasharray="3 4">
+                <circle cx="272" cy="238" r="84" />
+                <circle cx="272" cy="238" r="54" opacity="0.7" />
+                <circle cx="242" cy="376" r="76" />
+                <circle cx="242" cy="376" r="44" opacity="0.75" />
+                <line x1="272" y1="238" x2="332" y2="178" stroke-dasharray="none" stroke="rgba(255,255,255,0.26)" />
+                <circle cx="272" cy="238" r="2.2" fill="rgba(255,255,255,0.45)" stroke="none" />
+              </g>
+
+              <text
+                x="268"
+                y="452"
+                text-anchor="middle"
+                font-family="'Instrument Serif', Georgia, serif"
+                font-size="520"
+                font-weight="400"
+                letter-spacing="-0.02em"
+                fill="rgba(255,255,255,0.035)"
+                stroke="rgba(255,255,255,0.28)"
+                stroke-width="1.25"
+              >a</text>
+
+              <g>
+                <line x1="196" y1="154" x2="348" y2="154" stroke="rgba(255,255,255,0.48)" stroke-width="1" />
+                <circle cx="196" cy="154" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                <circle cx="348" cy="154" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                <rect x="269.5" y="151.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.9)" stroke-width="1" />
+
+                <line x1="146" y1="316" x2="146" y2="432" stroke="rgba(255,255,255,0.48)" stroke-width="1" />
+                <circle cx="146" cy="316" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                <circle cx="146" cy="432" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                <rect x="143.5" y="373.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.9)" stroke-width="1" />
+
+                <line x1="178" y1="452" x2="310" y2="452" stroke="rgba(255,255,255,0.48)" stroke-width="1" />
+                <circle cx="178" cy="452" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                <circle cx="310" cy="452" r="3.2" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="1.1" />
+                <rect x="239.5" y="449.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.9)" stroke-width="1" />
+
+                <rect x="389.5" y="242.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.9)" stroke-width="1" />
+              </g>
+
+              <g stroke="rgba(255,255,255,0.34)" stroke-width="1">
+                <line x1="94" y1="154" x2="94" y2="452" />
+                <line x1="82" y1="154" x2="94" y2="154" />
+                <line x1="84" y1="303" x2="94" y2="303" />
+                <line x1="82" y1="452" x2="94" y2="452" />
+                <line x1="88" y1="191" x2="94" y2="191" opacity="0.65" />
+                <line x1="88" y1="228" x2="94" y2="228" opacity="0.65" />
+                <line x1="88" y1="266" x2="94" y2="266" opacity="0.65" />
+                <line x1="88" y1="340" x2="94" y2="340" opacity="0.65" />
+                <line x1="88" y1="378" x2="94" y2="378" opacity="0.65" />
+                <line x1="88" y1="415" x2="94" y2="415" opacity="0.65" />
+              </g>
+
+              <g fill="rgba(255,255,255,0.42)" font-family="'Commit Mono', 'IBM Plex Mono', monospace" font-size="10" letter-spacing="0.06em">
+                <text x="76" y="157" text-anchor="end">500 UPM</text>
+                <text x="76" y="306" text-anchor="end">250</text>
+                <text x="76" y="455" text-anchor="end">0</text>
+                <text x="340" y="176">R 84</text>
+                <text x="404" y="148">−15°</text>
+                <text x="150" y="484">OPTICAL SCALE 3.0×</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Cropped Optical Vernier Aperture Dial & Subpixel-to-Bézier Reticle (Upper-Right Corner) -->
+        <div
+          id="heroRightVernier"
+          aria-hidden="true"
+          class="pointer-events-none absolute -top-20 -right-28 sm:-top-16 sm:-right-24 z-[5] w-[380px] h-[380px] sm:w-[500px] sm:h-[500px] will-change-transform select-none"
+        >
+          <div
+            id="heroRightVernierInner"
+            class="w-full h-full transition-transform duration-300 ease-out"
+            style="transform: rotate(0deg);"
+          >
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 500 500" fill="none">
+              <!-- Outer Vernier Graduated Focus Rings (cropped cleanly off right edge) -->
+              <circle cx="310" cy="240" r="218" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+              <circle cx="310" cy="240" r="206" stroke="rgba(255,255,255,0.34)" stroke-width="6" stroke-dasharray="1 5.4" />
+              <circle cx="310" cy="240" r="190" stroke="rgba(255,255,255,0.20)" stroke-width="1" stroke-dasharray="3 5" />
+              <circle cx="310" cy="240" r="142" stroke="rgba(255,255,255,0.24)" stroke-width="1" />
+              <circle cx="310" cy="240" r="88" stroke="rgba(255,255,255,0.16)" stroke-width="1" stroke-dasharray="2 4" />
+
+              <!-- Major 15° Radial Index Ticks on the Visible Left Arc (135° to 225°) -->
+              <g stroke="rgba(255,255,255,0.52)" stroke-width="1.15">
+                <!-- 180° (Horizontal West Index — Highlighted in Cobalt) -->
+                <line x1="78" y1="240" x2="108" y2="240" stroke="#0066FF" stroke-width="1.6" />
+                <circle cx="74" cy="240" r="2.6" fill="#0066FF" stroke="rgba(255,255,255,0.92)" stroke-width="1" />
+                <!-- 165° & 195° -->
+                <line x1="99" y1="183" x2="115" y2="188" />
+                <line x1="99" y1="297" x2="115" y2="292" />
+                <!-- 150° & 210° -->
+                <line x1="121" y1="131" x2="135" y2="139" />
+                <line x1="121" y1="349" x2="135" y2="341" />
+                <!-- 135° & 225° -->
+                <line x1="156" y1="86" x2="167" y2="97" />
+                <line x1="156" y1="394" x2="167" y2="383" />
+              </g>
+
+              <!-- Orthogonal Aperture Crosshairs -->
+              <g stroke="rgba(255,255,255,0.18)" stroke-width="1" stroke-dasharray="3 5">
+                <line x1="48" y1="240" x2="480" y2="240" />
+                <line x1="310" y1="20" x2="310" y2="460" />
+              </g>
+
+              <!-- Subpixel LCD Matrix (3×3 magnified pixel cells) transitioning into a Bézier Spline -->
+              <g transform="translate(132, 266)">
+                <!-- Faint 3×3 Subpixel Grid -->
+                <g stroke="rgba(255,255,255,0.24)" stroke-width="0.9">
+                  <rect x="0" y="0" width="20" height="20" fill="rgba(255,255,255,0.04)" />
+                  <rect x="20" y="0" width="20" height="20" fill="rgba(255,255,255,0.08)" />
+                  <rect x="40" y="0" width="20" height="20" fill="rgba(255,255,255,0.03)" />
+                  <rect x="0" y="20" width="20" height="20" fill="rgba(255,255,255,0.07)" />
+                  <rect x="20" y="20" width="20" height="20" fill="rgba(0,102,255,0.16)" />
+                  <rect x="40" y="20" width="20" height="20" fill="rgba(255,255,255,0.06)" />
+                  <rect x="0" y="40" width="20" height="20" fill="rgba(255,255,255,0.02)" />
+                  <rect x="20" y="40" width="20" height="20" fill="rgba(255,255,255,0.05)" />
+                  <rect x="40" y="40" width="20" height="20" fill="rgba(255,255,255,0.09)" />
+                </g>
+                <!-- Subtle RGB Subpixel Fringe Ticks on Center Cell -->
+                <line x1="25" y1="22" x2="25" y2="38" stroke="rgba(56,232,255,0.55)" stroke-width="1" />
+                <line x1="35" y1="22" x2="35" y2="38" stroke="rgba(255,107,0,0.48)" stroke-width="1" />
+
+                <!-- Crisp Sweeping Bézier Curve + Tangent Handles (Raster -> Vector) -->
+                <path d="M -8 54 C 12 46, 22 24, 52 14 C 76 6, 98 10, 118 -6" stroke="rgba(255,255,255,0.62)" stroke-width="1.2" />
+                <line x1="4" y1="28" x2="66" y2="10" stroke="rgba(255,255,255,0.45)" stroke-width="0.95" />
+                <circle cx="4" cy="28" r="2.8" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1" />
+                <circle cx="66" cy="10" r="2.8" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1" />
+                <rect x="32.5" y="16.5" width="5" height="5" fill="#0066FF" stroke="rgba(255,255,255,0.92)" stroke-width="1" />
+              </g>
+
+              <!-- Monospace Optical & Vernier Callouts -->
+              <g fill="rgba(255,255,255,0.44)" font-family="'Commit Mono', 'IBM Plex Mono', monospace" font-size="9.5" letter-spacing="0.06em">
+                <text x="64" y="243" text-anchor="end">0°</text>
+                <text x="90" y="182" text-anchor="end">15°</text>
+                <text x="112" y="128" text-anchor="end">30°</text>
+                <text x="90" y="304" text-anchor="end">−15°</text>
+                <text x="112" y="358" text-anchor="end">−30°</text>
+                <text x="132" y="346">SUBPIXEL → SPLINE</text>
+                <text x="132" y="360" fill="rgba(255,255,255,0.34)">{{DPR_LABEL}}</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Centered Commanding Hero Copy -->
+        <div
+          id="heroCopy"
+          class="relative z-10 h-full w-full flex flex-col items-center justify-center px-5 pb-32 text-center will-change-transform"
+        >
+          <h1
+            class="max-w-4xl font-semibold text-white"
+            style="font-size: clamp(44px, 5.4vw, 68px); line-height: 1.02; letter-spacing: -0.03em; text-shadow: 0 10px 34px rgba(0, 42, 120, 0.28);"
+          >
+            Drop a screenshot.<br />Get the <em class="font-editorial italic font-normal text-[1.14em] tracking-[-0.01em]">verified</em> CSS.
+          </h1>
+
+          <p class="mt-4 max-w-xl text-[15px] leading-[1.5] text-white/85">
+            Identify the typeface, weight, size, and tracking—verified by re-rendering.
+          </p>
+
+          <button
+            id="heroCtaBtn"
+            type="button"
+            class="pill-glossy mt-7 px-6 py-2.5 rounded-full text-[13.5px] font-semibold tracking-[-0.01em] cursor-pointer"
+          >
+            Drop a screenshot
+          </button>
+        </div>
+
+        <!-- Quiet Bottom Scroll Cue directly above the 184px Loupe Aperture -->
+        <div
+          id="scrollCue"
+          class="pointer-events-none absolute bottom-[24%] left-1/2 -translate-x-1/2 z-10 font-mono-tab text-[10px] uppercase tracking-[0.12em] text-[#003E9E]/75 transition-opacity duration-200"
+        >
+          Scroll to focus
+        </div>
+      </section>
+
+      <!-- =====================================================================
+           4. LAYER B — THE OPTICAL LOUPE PORTAL & SPECIMEN LAB (z-20)
+           ===================================================================== -->
+      <section
+        id="loupePortal"
+        class="absolute inset-0 z-20 bg-[#EBEEF2] overflow-hidden will-change-[clip-path]"
+        style="clip-path: circle(92px at 50% 87%);"
+      >
+        <!-- Subpixel Grid (visible inside Beat 1 resting loupe & Beats 2-3, dissolves in Beat 4) -->
+        <div
+          id="subpixelGrid"
+          aria-hidden="true"
+          class="subpixel-grid pointer-events-none absolute inset-0 opacity-90"
+        ></div>
+
+        <!-- BEAT 1 POPULATED LOUPE APERTURE PREVIEW (50% 87%, with chromatic subpixel fringe) -->
+        <div
+          id="aperturePreview"
+          aria-hidden="true"
+          class="pointer-events-none absolute left-1/2 top-[87%] -translate-x-1/2 -translate-y-1/2 z-10 flex items-center justify-center select-none"
+        >
+          <div class="relative flex items-center justify-center">
+            <!-- Dashed baseline & x-height inside the 3x aperture -->
+            <div class="absolute -inset-x-16 top-[21px] bottom-[21px] border-y border-dashed border-[#0062E6]/28"></div>
+            <!-- Magnified 3x 're' detail from 'Ideas into reality.' -->
+            <div class="relative text-[106px] leading-none font-semibold tracking-[-0.032em]" style="font-family: 'Inter', sans-serif;">
+              <!-- Delicate Subpixel Chromatic Fringe: Cyan Left (-0.8px) & Orange Right (+0.8px) -->
+              <span class="absolute inset-0 text-[#00D2FF] opacity-40" style="transform: translateX(-0.8px);">re</span>
+              <span class="absolute inset-0 text-[#FF6B00] opacity-42" style="transform: translateX(0.8px);">re</span>
+              <!-- Crisp Ink Original -->
+              <span class="relative text-[#111317]">re</span>
+              <!-- Sharp Cobalt Vector Lock Outline -->
+              <span class="absolute inset-0" style="color: transparent; -webkit-text-stroke: 1.4px #0066FF; transform: translateX(0.4px);">re</span>
+            </div>
+            <!-- Tiny Loupe Micro-Readout -->
+            <span class="absolute -bottom-5 font-mono-tab text-[9px] tracking-[0.06em] text-[#0062E6] bg-white/90 px-1.5 py-0.5 rounded-[3px] border border-[#0062E6]/25">
+              3× / {{FAMILY_UP}} {{WGHT}}
+            </span>
+          </div>
+        </div>
+
+        <!-- Faint 1000 UPM Drafting Grid inside Full Specimen Lab -->
+        <svg
+          id="labDraftingBg"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.07]"
+          viewBox="0 0 1440 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+        >
+          <line x1="720" y1="0" x2="720" y2="900" stroke="#111317" stroke-width="1" stroke-dasharray="3 5" />
+          <line x1="0" y1="450" x2="1440" y2="450" stroke="#111317" stroke-width="1" stroke-dasharray="3 5" />
+          <circle cx="720" cy="450" r="240" stroke="#111317" stroke-width="1" />
+        </svg>
+
+        <!-- Edge-Pinned Pixel Rulers (Beats 2-3, dissolve on Beat 4) -->
+        <div
+          id="pixelRulers"
+          aria-hidden="true"
+          class="pointer-events-none absolute inset-0 z-20 opacity-0 select-none"
+        >
+          <div class="absolute top-12 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/85 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">
+            px
+          </div>
+          <div
+            id="rulerTop"
+            class="ruler-top-ticks absolute top-12 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/80 overflow-hidden"
+          ></div>
+          <div
+            id="rulerLeft"
+            class="ruler-left-ticks absolute top-[72px] left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/80 overflow-hidden"
+          ></div>
+        </div>
+
+        <!-- Full-Screen Specimen Lab Stage (100% horizontal & vertical viewport) -->
+        <div class="relative h-full w-full">
+
+          <!-- FULL-WIDTH EVIDENCE STAGE -->
+          <div
+            id="leftEvidenceStage"
+            class="relative w-full h-full"
+          >
+            <div class="relative w-full h-full flex flex-col items-center justify-center overflow-hidden">
+              <!-- Focal Specimen Wrapper -->
+              <div
+                id="specimenStage"
+                class="relative flex items-center justify-center px-6 select-none will-change-transform opacity-0"
+              >
+                <!-- Ghosted SaaS Screenshot Context (Crisp bg-white/92 surface separating from subpixel grid) -->
+                <div
+                  id="ghostContext"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[740px] max-w-[92vw] h-[420px] rounded-[12px] border border-[#111317]/12 bg-white/92 shadow-[0_18px_48px_rgba(17,19,23,0.06)] flex flex-col justify-between p-6 opacity-0"
+                >
+                  <!-- Muted Slate Navbar -->
+                  <div class="flex items-center justify-between pb-3 border-b border-[#111317]/[0.08] opacity-[0.22]">
+                    <div class="flex items-center gap-2">
+                      <span class="h-3 w-3 rounded-[3px] bg-[#5C626E]"></span>
+                      <span class="h-2 w-16 rounded-full bg-[#5C626E]"></span>
+                    </div>
+                    <div class="flex items-center gap-4">
+                      <span class="h-1.5 w-10 rounded-full bg-[#5C626E]"></span>
+                      <span class="h-1.5 w-10 rounded-full bg-[#5C626E]"></span>
+                      <span class="h-1.5 w-10 rounded-full bg-[#5C626E]"></span>
+                      <span class="h-5 w-14 rounded-full bg-[#5C626E]"></span>
+                    </div>
+                  </div>
+
+                  <!-- Ghosted Eyebrow Pill above Headline -->
+                  <div class="flex flex-col items-center -mt-3 opacity-[0.22]">
+                    <span class="px-3 py-1 rounded-full border border-[#5C626E]/45 font-mono-tab text-[9.5px] tracking-[0.08em] text-[#5C626E]">
+                      RELEASE 2.4 / DESIGN SYSTEMS
+                    </span>
+                  </div>
+
+                  <!-- Spacer where sharp "Ideas into reality." sits -->
+                  <div class="h-20"></div>
+
+                  <!-- Ghosted 2-line Subhead + Dimmed CTA Row -->
+                  <div class="flex flex-col items-center text-center opacity-[0.22]">
+                    <p class="max-w-md text-[13.5px] leading-[1.5] text-[#5C626E]">
+                      Measure font weights, sizes and letter-spacing from any screenshot, verified by re-rendering.
+                    </p>
+                    <div class="mt-4 flex items-center gap-3">
+                      <span class="px-4 py-1.5 rounded-[7px] bg-[#5C626E] text-white text-[12px] font-medium">Start building</span>
+                      <span class="px-4 py-1.5 rounded-[7px] border border-[#5C626E]/45 text-[#5C626E] text-[12px] font-medium">Documentation</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Architectural Corner Crop Marks (┌ ┐ └ ┘) + Whisper-Light Tint + Clean Top-Left Region Tag -->
+                <div
+                  id="cropMarks"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute -inset-x-5 -inset-y-4 bg-[#0062E6]/[0.02] opacity-0"
+                >
+                  <span class="absolute top-0 left-0 w-3.5 h-3.5 border-t-[1.5px] border-l-[1.5px] border-[#0062E6]/75"></span>
+                  <span class="absolute top-0 right-0 w-3.5 h-3.5 border-t-[1.5px] border-r-[1.5px] border-[#0062E6]/75"></span>
+                  <span class="absolute bottom-0 left-0 w-3.5 h-3.5 border-b-[1.5px] border-l-[1.5px] border-[#0062E6]/75"></span>
+                  <span class="absolute bottom-0 right-0 w-3.5 h-3.5 border-b-[1.5px] border-r-[1.5px] border-[#0062E6]/75"></span>
+                  <span class="absolute -top-7 left-0 font-mono-tab text-[9.5px] tracking-[0.06em] text-[#0062E6] bg-white/95 px-1.5 py-0.5 rounded-[3px] border border-[#0062E6]/25">
+                    REGION 01 / {{REGION_PX}} px
+                  </span>
+                </div>
+
+                <!-- Live Typographic Dimension Lines (Zero Label Collisions) -->
+                <div
+                  id="draftingGuides"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 opacity-0"
+                >
+                  <!-- Left Vertical Cap-Height & x-Height Bracket -->
+                  <div class="hidden sm:flex items-center absolute -left-24 top-[7px] bottom-[9px]">
+                    <div class="flex flex-col justify-between h-full pr-2 text-right font-mono-tab text-[9.5px] leading-none text-[#5C626E]">
+                      <span>{{CAP_PX}} px</span>
+                      <span class="text-[#0062E6]">{{XH_PX}} x-h</span>
+                      <span>0</span>
+                    </div>
+                    <div class="relative h-full w-2.5 border-y border-l border-[#111317]/35">
+                      <span class="absolute left-0 w-2.5 h-px bg-[#0062E6]" style="top: {{XH_TOP_PCT}}%;"></span>
+                    </div>
+                  </div>
+
+                  <!-- Top-Right Stem Caliper over 'l' in "reality." (completely separated from REGION 01) -->
+                  <div class="hidden sm:flex flex-col items-center absolute right-[108px] -top-11">
+                    <span
+                      id="stemCaliperLabel"
+                      class="font-mono-tab text-[9.5px] text-[#0062E6] bg-white/95 px-1.5 py-0.5 rounded-[3px] border border-[#0062E6]/25 whitespace-nowrap"
+                    >
+                      {{STEM_START}}
+                    </span>
+                    <div class="mt-0.5 flex items-end gap-[4px] h-3">
+                      <span class="w-px h-full bg-[#0062E6]/75"></span>
+                      <span class="w-px h-full bg-[#0062E6]/75"></span>
+                    </div>
+                  </div>
+
+                  <!-- Bottom Tracking Ticks under 'r / e / a / l' tightening live -->
+                  <div class="hidden sm:flex flex-col items-center absolute left-[63%] -bottom-11 -translate-x-1/2">
+                    <div id="trackingTicks" class="flex items-center h-2.5" style="gap: 18px;">
+                      <span class="w-px h-full bg-[#0062E6]/70"></span>
+                      <span class="w-px h-full bg-[#0062E6]/70"></span>
+                      <span class="w-px h-full bg-[#0062E6]/70"></span>
+                      <span class="w-px h-full bg-[#0062E6]/70"></span>
+                    </div>
+                    <span
+                      id="trackingTickLabel"
+                      class="mt-1 font-mono-tab text-[9.5px] text-[#5C626E] whitespace-nowrap"
+                    >
+                      tracking +0.018 em
+                    </span>
+                  </div>
+                </div>
+
+                <!-- Sweeping Vertical Optical Scan Line (Beat 3) -->
+                <div
+                  id="opticalScanLine"
+                  aria-hidden="true"
+                  class="optical-scan-line pointer-events-none absolute -inset-y-6 w-6 z-20 opacity-0"
+                  style="left: 0%;"
+                ></div>
+
+                <!-- Micro-Bézier Anchor Lock on Diagnostic Glyphs ('a' lower bowl & 'r' ear; emerald lock-in) -->
+                <svg
+                  id="bezierLockSvg"
+                  aria-hidden="true"
+                  class="pointer-events-none absolute inset-0 w-full h-full z-20 overflow-visible opacity-0"
+                  viewBox="0 0 480 64"
+                  preserveAspectRatio="none"
+                  fill="none"
+                >
+                  <!-- Diagnostic Node 1: Lower bowl of 'a' in "Ideas" -->
+                  <g id="bezierNodeA">
+                    <line class="bez-stroke" x1="90" y1="53" x2="116" y2="53" stroke="#0066FF" stroke-width="0.95" />
+                    <circle class="bez-stroke" cx="90" cy="53" r="2.2" fill="#FFFFFF" stroke="#0066FF" stroke-width="0.95" />
+                    <circle class="bez-stroke" cx="116" cy="53" r="2.2" fill="#FFFFFF" stroke="#0066FF" stroke-width="0.95" />
+                    <rect class="bez-anchor" x="100.5" y="50.5" width="5" height="5" fill="#0066FF" stroke="#FFFFFF" stroke-width="1" />
+                  </g>
+
+                  <!-- Diagnostic Node 2: Ear / shoulder of 'r' in "reality." -->
+                  <g id="bezierNodeR">
+                    <line class="bez-stroke" x1="274" y1="19" x2="298" y2="19" stroke="#0066FF" stroke-width="0.95" />
+                    <circle class="bez-stroke" cx="274" cy="19" r="2.2" fill="#FFFFFF" stroke="#0066FF" stroke-width="0.95" />
+                    <circle class="bez-stroke" cx="298" cy="19" r="2.2" fill="#FFFFFF" stroke="#0066FF" stroke-width="0.95" />
+                    <rect class="bez-anchor" x="283.5" y="16.5" width="5" height="5" fill="#0066FF" stroke="#FFFFFF" stroke-width="1" />
+                  </g>
+                </svg>
+
+                <div
+                  aria-hidden="true"
+                  class="pointer-events-none absolute -inset-x-32 top-[8px] bottom-[9px] border-y border-dashed border-black/[0.10]"
+                ></div>
+
+                <!-- 3-Layer Focal Specimen ("Ideas into reality.") -->
+                <div
+                  id="specimenTextWrap"
+                  class="relative text-[38px] sm:text-[56px] leading-none whitespace-nowrap"
+                  style="font-family: 'Inter', sans-serif;"
+                >
+                  <div
+                    id="labTargetInk"
+                    class="text-[#111317]"
+                    style="font-variation-settings: 'wght' {{WGHT_EXACT}}; font-weight: {{WGHT}}; letter-spacing: {{TRACK_EM}}em;"
+                  ></div>
+
+                  <div
+                    id="labHeatmap"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 text-[#FF6B00]"
+                    style="filter: blur(1.2px); font-variation-settings: 'wght' 460; letter-spacing: 0.018em; opacity: 0.85;"
+                  ></div>
+
+                  <div
+                    id="labCobalt"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute inset-0 text-[#0066FF]"
+                    style="font-variation-settings: 'wght' 460; letter-spacing: 0.018em; opacity: 0.84; transform: translateX(10px);"
+                  ></div>
+
+                  <!-- Razor-Sharp Non-Scaling-Stroke Typographic Drafting Geometry Overlay (Beat 4 Glyph Zoom) -->
+                  <svg
+                    id="glyphInspectGeo"
+                    aria-hidden="true"
+                    class="pointer-events-none absolute z-30 overflow-visible"
+                    style="left: 0; top: 0; width: 0; height: 0;"
+                    fill="none"
+                  ></svg>
+                </div>
+              </div>
+
+              <!-- BEAT 4B FINALE: ARCHITECTURAL LEADER LINES → UNBOXED SWISS CSS SPEC ROW -->
+              <div
+                id="finaleCallout"
+                class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 translate-y-[4px] w-full max-w-[780px] px-6 z-20 opacity-0"
+              >
+                <!-- Full-width 1px Baseline Rule -->
+                <div
+                  id="finaleBaselineRule"
+                  class="w-full h-px bg-[#111317]/20 origin-center"
+                  style="transform: scaleX(0);"
+                ></div>
+
+                <!-- 3 Vertical 1px Architectural Leader Lines -->
+                <div aria-hidden="true" class="grid grid-cols-3 h-9 sm:h-11">
+                  <div class="relative flex justify-start pl-3 sm:pl-4">
+                    <span class="finale-leader w-px h-full bg-[#111317]/22" style="transform: scaleY(0);"></span>
+                  </div>
+                  <div class="relative flex justify-start pl-4 sm:pl-6">
+                    <span class="finale-leader w-px h-full bg-[#111317]/22" style="transform: scaleY(0);"></span>
+                  </div>
+                  <div class="relative flex justify-start pl-4 sm:pl-6">
+                    <span class="finale-leader w-px h-full bg-[#0062E6]/55" style="transform: scaleY(0);"></span>
+                  </div>
+                </div>
+
+                <!-- Unboxed 3-Column Swiss Spec Row (Zero cards, zero pills, zero dots) -->
+                <div
+                  id="finaleSpecRow"
+                  class="grid grid-cols-1 sm:grid-cols-3 border-t border-[#E4E6EB] divide-y sm:divide-y-0 sm:divide-x divide-[#E4E6EB] pt-4 sm:pt-0"
+                >
+                  <!-- Col 1: Typeface -->
+                  <div class="pb-3 sm:py-4 sm:pr-5 pl-3 sm:pl-4">
+                    <div class="flex items-center justify-between font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+                      <span>01 / Typeface</span>
+                      <span class="text-[#5C626E]">{{LICENSE}}</span>
+                    </div>
+                    <div
+                      class="mt-1.5 text-[24px] leading-none font-semibold tracking-[-0.03em] text-[#111317]"
+                      style="font-family: 'Inter', sans-serif;"
+                    >
+                      {{FAMILY}}
+                    </div>
+                    <div class="mt-1.5 font-mono-tab text-[11.5px] text-[#5C626E]">
+                      {{WEIGHT_NAME}} <strong class="font-semibold text-[#111317]">{{WGHT}}</strong>
+                    </div>
+                  </div>
+
+                  <!-- Col 2: Measured Metrics -->
+                  <div class="py-3 sm:py-4 sm:px-6 pl-3 sm:pl-6">
+                    <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+                      02 / Metrics
+                    </div>
+                    <div class="mt-1.5 font-mono-tab text-[13px] font-semibold text-[#111317]">
+                      {{CSS_SIZE}} px <span class="text-[#CBD0D8] font-normal">/</span> {{TRACK_LABEL}}
+                    </div>
+                    <div class="mt-1.5 font-mono-tab text-[11px] text-[#5C626E]">
+                      <span class="text-[#0E9F6E] font-semibold">✓ verified</span>
+                      <span class="text-[#CBD0D8] mx-1">/</span>
+                      D <span class="text-[#111317]">{{D_SCORE}}</span></div>
+                    <div class="mt-0.5 font-mono-tab text-[11px] text-[#5C626E]">margin to next <span class="text-[#111317]">{{MARGIN}}</span>
+                    </div>
+                  </div>
+
+                  <!-- Col 3: Unboxed Syntax-Colored CSS + Quiet Copy Action -->
+                  <div class="pt-3 sm:py-4 sm:pl-6 pl-3">
+                    <div class="flex items-center justify-between font-mono-tab text-[9.5px] uppercase tracking-[0.08em] text-[#8A919E]">
+                      <span>03 / Verified CSS</span>
+                      <button
+                        id="finaleCopyCssBtn"
+                        type="button"
+                        class="font-mono-tab text-[10.5px] normal-case tracking-normal font-medium text-[#0062E6] hover:text-[#111317] transition-colors duration-150 cursor-pointer"
+                      >
+                        Copy CSS
+                      </button>
+                    </div>
+                    <pre class="m-0 mt-1.5 font-mono-tab text-[11.5px] leading-[1.55] text-[#111317] select-text"><code>{{CSS_HTML}}</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Matching Circular Machined Optical Rim (184px at rest, 360° reticle + 4 cardinal ticks + glass sheen) -->
+      <div
+        id="portalRing"
+        aria-hidden="true"
+        class="loupe-portal-ring pointer-events-none absolute z-30 -translate-x-1/2 -translate-y-1/2 overflow-hidden will-change-transform"
+        style="left: 50%; top: 87%; width: 184px; height: 184px;"
+      >
+        <svg class="w-full h-full" viewBox="0 0 184 184" fill="none">
+          <defs>
+            <linearGradient id="loupeGlassSheen" x1="16" y1="10" x2="112" y2="112" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.46" />
+              <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.10" />
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <!-- Subtle Diagonal Upper-Left Specular Glass Sheen Arc -->
+          <path d="M 14 92 A 78 78 0 0 1 92 14 A 96 96 0 0 1 132 23 C 92 38 44 74 23 128 A 78 78 0 0 1 14 92 Z" fill="url(#loupeGlassSheen)" />
+          <!-- 360-Degree Graduated Focus-Ring Reticle -->
+          <circle cx="92" cy="92" r="85" stroke="rgba(17, 19, 23, 0.22)" stroke-width="2.5" stroke-dasharray="1 4.34" />
+          <circle cx="92" cy="92" r="81" stroke="rgba(255, 255, 255, 0.72)" stroke-width="0.75" />
+          <!-- 4 Crisp Cobalt Cardinal Ticks (N / E / S / W) -->
+          <g stroke="#0062E6" stroke-width="1.3" opacity="0.82">
+            <line x1="92" y1="4" x2="92" y2="12" />
+            <line x1="92" y1="172" x2="92" y2="180" />
+            <line x1="4" y1="92" x2="12" y2="92" />
+            <line x1="172" y1="92" x2="180" y2="92" />
+          </g>
+        </svg>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       5. BELOW THE STICKY STAGE — QUIET PANGRAM SWISS EDITORIAL STRIP & FOOTER
+       ========================================================================= -->
+  <section id="editorial-strip" class="w-full bg-white border-t border-[#E4E6EB]">
+    <div class="max-w-6xl mx-auto px-5 py-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <div class="lg:col-span-5">
+          <span class="font-mono-tab text-[11px] uppercase tracking-[0.08em] text-[#8A919E]">
+            Engine &amp; Interfaces
+          </span>
+          <h2 class="mt-2.5 text-[28px] sm:text-[34px] font-semibold leading-[1.08] tracking-[-0.03em] text-[#111317]">
+            Built for <em class="font-editorial italic font-normal text-[1.14em] tracking-[-0.01em]">verified</em> handoff.
+          </h2>
+          <p class="mt-3 text-[14px] leading-[1.6] text-[#5C626E]">
+            Run the same engine in the browser, from your terminal, over REST, or directly inside your IDE agent.
+          </p>
+          <div class="mt-6">
+            <button
+              id="bottomDropBtn"
+              type="button"
+              class="pill-glossy px-5 py-2 rounded-full text-[13px] font-semibold tracking-[-0.01em] cursor-pointer"
+            >
+              Drop a screenshot
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-[10px] border border-[#E4E6EB] divide-y divide-[#E4E6EB] overflow-hidden bg-white">
+          <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#FAFAFA] transition-colors duration-150">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono-tab text-[11px] font-semibold text-[#0062E6]">01</span>
+              <span class="text-[13.5px] font-semibold text-[#111317] w-24 shrink-0">CLI</span>
+              <code class="font-mono-tab text-[12.5px] text-[#5C626E] truncate">typetrace analyze hero.png --dpr 2</code>
+            </div>
+            <button type="button" data-copy-cmd="typetrace analyze hero.png --dpr 2" class="cmd-copy-btn font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer">
+              Copy
+            </button>
+          </div>
+
+          <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#FAFAFA] transition-colors duration-150">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono-tab text-[11px] font-semibold text-[#0062E6]">02</span>
+              <span class="text-[13.5px] font-semibold text-[#111317] w-24 shrink-0">REST API</span>
+              <code class="font-mono-tab text-[12.5px] text-[#5C626E] truncate">POST /v1/detect, /v1/analyze</code>
+            </div>
+            <button type="button" data-copy-cmd="curl -F image=@hero.png http://127.0.0.1:8765/v1/detect" class="cmd-copy-btn font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer">
+              Copy
+            </button>
+          </div>
+
+          <div class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-[#FAFAFA] transition-colors duration-150">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono-tab text-[11px] font-semibold text-[#0062E6]">03</span>
+              <span class="text-[13.5px] font-semibold text-[#111317] w-24 shrink-0">MCP Server</span>
+              <code class="font-mono-tab text-[12.5px] text-[#5C626E] truncate">typetrace mcp (stdio)</code>
+            </div>
+            <button type="button" data-copy-cmd="claude mcp add typetrace -- typetrace mcp" class="cmd-copy-btn font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer">
+              Copy
+            </button>
+          </div>
+
+          <!-- Interactive 04 Dropzone Row -->
+          <div
+            id="editorialDropRow"
+            role="button"
+            tabindex="0"
+            class="px-5 py-4 flex flex-wrap items-center justify-between gap-3 bg-[#FAFAFA]/70 hover:bg-[#F0F7FF] transition-colors duration-150 cursor-pointer"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="font-mono-tab text-[11px] font-semibold text-[#0062E6]">04</span>
+              <span class="text-[13.5px] font-semibold text-[#111317] shrink-0">Drop your own screenshot</span>
+              <span class="font-mono-tab text-[11.5px] text-[#8A919E] truncate hidden sm:inline">PNG, JPEG, WebP / click or drag file here</span>
+            </div>
+            <span class="font-mono-tab text-[11px] text-[#0062E6] font-medium">Browse</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="mt-14 pt-6 border-t border-[#E4E6EB] flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#5C626E]">
+        <span class="font-medium text-[#111317]">TypeTrace © 2026</span>
+        <nav aria-label="Footer" class="flex items-center gap-6 font-mono-tab text-[11.5px]">
+          <a href="#upload" data-nav="upload" class="hover:text-[#111317] transition-colors">Analyse</a>
+          <a href="#compare" data-nav="compare" class="hover:text-[#111317] transition-colors">Compare</a>
+          <a href="#editorial-strip" data-nav="benchmark" class="hover:text-[#111317] transition-colors">CLI &amp; MCP</a>
+          <a href="#compare-candidates" data-nav="compare-candidates" class="hover:text-[#111317] transition-colors">Proof sheet</a>
+        </nav>
+      </footer>
+    </div>
+  </section>

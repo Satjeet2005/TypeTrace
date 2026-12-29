@@ -10,7 +10,7 @@ import logging
 import multiprocessing as mp
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -20,7 +20,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from typetrace.config import Config, default_config
-from typetrace.errors import FitError, TypeTraceError
+from typetrace.errors import CancelledError, FitError, TypeTraceError
 from typetrace.fit.objective import Observation, make_observation
 from typetrace.fit.search import (
     FileFit,
@@ -47,11 +47,14 @@ from typetrace.models import (
     Evidence,
     RegionResult,
     RenderParams,
+    TraceEvent,
+    WarningItem,
 )
 from typetrace.output.css import css_for
 from typetrace.output.evidence import (
     build_evidence,
     heatmap_image,
+    mask_image,
     overlay_image,
     write_png,
     write_trace,
@@ -142,6 +145,7 @@ class Engine:
         self.ocr = TesseractOcr(self.cfg)
         self.workers = self.cfg.search.workers if workers is None else workers
         self._pool: ProcessPoolExecutor | None = None
+        self._cancel: Callable[[], bool] | None = None  # set for the duration of analyze()
         if self.workers > 0:
             self._pool = ProcessPoolExecutor(
                 self.workers, mp_context=mp.get_context("spawn"), initializer=_init_worker
@@ -153,10 +157,25 @@ class Engine:
             self._pool.shutdown()
             self._pool = None
 
+    def _check_cancel(self) -> None:
+        if self._cancel is not None and self._cancel():
+            raise CancelledError("analysis cancelled")
+
     def _map(self, fn: Any, jobs: list[tuple[Any, ...]]) -> list[FileFit]:
+        """Run ``fn`` over ``jobs``; the cancel flag is checked between candidates (in process)
+        or between batches of ``2 * workers`` candidates (process pool)."""
         if self._pool is None:
-            return [fn(j) for j in jobs]
-        return list(self._pool.map(fn, jobs, chunksize=max(1, len(jobs) // (self.workers * 3))))
+            out = []
+            for j in jobs:
+                self._check_cancel()
+                out.append(fn(j))
+            return out
+        res: list[FileFit] = []
+        step = max(1, self.workers * 2)
+        for i in range(0, len(jobs), step):
+            self._check_cancel()
+            res.extend(self._pool.map(fn, jobs[i : i + step]))
+        return res
 
     # ------------------------------------------------------------------ analyze
     def analyze(
@@ -165,35 +184,79 @@ class Engine:
         force_slugs: Sequence[str] = (),
         only_slugs: Sequence[str] | None = None,
         only_files: Sequence[str] | None = None,
+        on_event: Callable[[TraceEvent], None] | None = None,
+        cancel: Callable[[], bool] | None = None,
     ) -> Fitted:
         """Analyse one text region of an image (stages 1-8).
 
+        ``cancel`` is polled between pipeline stages and between candidate fits; when it returns
+        true the analysis stops with ``CancelledError`` (a fit already running finishes first).
+
+        ``on_event`` receives a ``stage`` event as each pipeline stage ends and ``candidate`` events
+        (running best D per font) after screening and refinement; used by the API's SSE trace.
         ``force_slugs`` (benchmarks only) adds those families to the shortlist; ``only_slugs`` /
         ``only_files`` (benchmarks only) restrict it to those families / file names.
         """
+        self._cancel = cancel
+        try:
+            return self._analyze(req, force_slugs, only_slugs, only_files, on_event)
+        finally:
+            self._cancel = None
+
+    def _analyze(
+        self,
+        req: AnalyzeRequest,
+        force_slugs: Sequence[str] = (),
+        only_slugs: Sequence[str] | None = None,
+        only_files: Sequence[str] | None = None,
+        on_event: Callable[[TraceEvent], None] | None = None,
+    ) -> Fitted:
         cfg = self.cfg
         timing: dict[str, float] = {}
         t_all = time.perf_counter()
 
+        def emit(ev: TraceEvent) -> None:
+            if on_event is not None:
+                on_event(ev)
+
         def lap(name: str, t0: float) -> float:
-            timing[name] = timing.get(name, 0.0) + (time.perf_counter() - t0) * 1000
+            self._check_cancel()
+            dt = (time.perf_counter() - t0) * 1000
+            timing[name] = timing.get(name, 0.0) + dt
+            emit(TraceEvent(type="stage", stage=name, ms=round(dt, 1)))
             return time.perf_counter()
+
+        def candidates(fits: list[FileFit]) -> None:
+            if on_event is None:
+                return
+            best: dict[str, float] = {}
+            for step, row in enumerate((r for f in fits for r in f.trace), start=1):
+                fid, d = str(row["file"]), float(row["d"])
+                if d < best.get(fid, float("inf")):
+                    best[fid] = d
+                    emit(TraceEvent(type="candidate", font_id=fid, d=round(d, 5), step=step))
 
         t = time.perf_counter()
         pre = preprocess(load_image(req.image_path), req.bbox_px)
         cov = pre.coverage
         t = lap("preprocess", t)
-        warnings: list[str] = []
+        warnings: list[WarningItem] = []
         try:
             line = read_line(cov, self.ocr, req.text)
         except TypeTraceError as exc:
-            warnings.append(f"OCR failed: {exc}")
+            warnings.append(WarningItem(code="ocr_failed", text=f"OCR failed: {exc}"))
             line = None
         text = (line.text if line else "") or ""
         hyps = list(line.hypotheses) if line else []
         t = lap("ocr", t)
         if not text.strip():
-            return Fitted(self._empty(pre.bbox_px, [*warnings, "no text recognised"], timing))
+            return Fitted(
+                self._empty(
+                    pre.bbox_px,
+                    [*warnings, WarningItem(code="ocr_failed", text="no text recognised")],
+                    timing,
+                )
+            )
         metrics = measure_line(cov, text, cfg)
         facts = observed_facts(cov, text, metrics, cfg)
         obs = make_observation(cov, metrics.baseline_px, cfg)
@@ -246,6 +309,7 @@ class Engine:
         else:
             screen = self._map(_screen_job, [(p, text, obs, facts, dpr, cfg, ex) for p in paths])
         screen = self._rescue_families(screen, entries, text, obs, facts, dpr, cfg, ex)
+        candidates(screen)
         t = lap("screen", t)
         variants = text_variants(text, hyps, cfg) if (req.text is None) else [text]
         if len(variants) > 1:
@@ -272,10 +336,12 @@ class Engine:
             if best_f is not None and best_f.path not in picked:
                 picks.append(best_f)
                 picked.add(best_f.path)
+        try_int = float("inf") if req.hinting_prior == "mac_win" else 0.25
         refined = self._map(
             _refine_job,
-            [(f.path, f.points[0], text, obs, facts, cfg, 0.25, ex) for f in picks],
+            [(f.path, f.points[0], text, obs, facts, cfg, try_int, ex) for f in picks],
         )
+        candidates(refined)
         t = lap("refine", t)
         if win is not None:
             text, facts, obs = full_text, full_facts, full_obs
@@ -314,7 +380,14 @@ class Engine:
         trace = [row for f in screen + refined for row in f.trace]
         if not fitted:
             return Fitted(
-                self._empty(pre.bbox_px, [*warnings, "no candidate could be fitted"], timing)
+                self._empty(
+                    pre.bbox_px,
+                    [
+                        *warnings,
+                        WarningItem(code="verdict_note", text="no candidate could be fitted"),
+                    ],
+                    timing,
+                )
             )
         result = self._finish(
             req,
@@ -327,6 +400,7 @@ class Engine:
             by_path,
             warnings,
             timing,
+            top_sim,
         )
         # evidence files
         if req.out_dir:
@@ -336,19 +410,45 @@ class Engine:
             write_png(out / "overlay.png", overlay_image(ev))
             write_png(out / "heatmap.png", heatmap_image(ev))
             write_trace(out / "trace.jsonl", trace)
+            write_png(out / "original.png", mask_image(ev.observed))
+            write_png(out / "reconstruction.png", mask_image(ev.rendered))
+            oh, ow = ev.observed.shape
             result = result.model_copy(
                 update={
                     "evidence": Evidence(
                         overlay_png=str(out / "overlay.png"),
                         heatmap_png=str(out / "heatmap.png"),
+                        original_png=str(out / "original.png"),
+                        reconstruction_png=str(out / "reconstruction.png"),
                         trace_jsonl=str(out / "trace.jsonl"),
                         per_glyph_error=ev.glyph_errors,
+                        glyph_boxes=ev.glyph_boxes,
+                        crop_origin_px=(obs.crop_x0, obs.crop_y0),
+                        crop_size_px=(ow, oh),
+                        glyph_error_ok=cfg.verdict.glyph_error_ok,
+                        glyph_error_warn=cfg.verdict.glyph_error_warn,
                     )
                 }
             )
         timing["total"] = (time.perf_counter() - t_all) * 1000
+        w_items = list(result.warning_items)
+        low = [c for c in (line.chars if line else []) if c.conf < cfg.verdict.low_ocr_conf]
+        if line is not None and line.source == "ocr" and low:
+            w_items.append(
+                WarningItem(
+                    code="low_ocr_confidence",
+                    text="low OCR confidence for: " + " ".join(f"'{c.char}'" for c in low),
+                )
+            )
         result = result.model_copy(
-            update={"timing_ms": {k2: round(v, 1) for k2, v in timing.items()}}
+            update={
+                "timing_ms": {k2: round(v, 1) for k2, v in timing.items()},
+                "ocr": line,
+                "metrics": metrics,
+                "text": full_text,
+                "warning_items": w_items,
+                "warnings": [w.text for w in w_items],
+            }
         )
         top10 = {h.slug for h in hits[: cfg.shortlist.k_default]}
         best_group = by_path[fitted[0].points[0].path].group
@@ -437,8 +537,16 @@ class Engine:
             out.append(replace(f, points=pts))
         return out
 
-    def _empty(self, box: BBox, warnings: list[str], timing: dict[str, float]) -> RegionResult:
-        return RegionResult(region=box, verdict="unknown", warnings=warnings, timing_ms=timing)
+    def _empty(
+        self, box: BBox, warnings: list[WarningItem], timing: dict[str, float]
+    ) -> RegionResult:
+        return RegionResult(
+            region=box,
+            verdict="unknown",
+            warnings=[w.text for w in warnings],
+            warning_items=warnings,
+            timing_ms=timing,
+        )
 
     def _choose_variant(
         self,
@@ -495,8 +603,9 @@ class Engine:
         fitted: list[FileFit],
         screen: list[FileFit],
         by_path: dict[str, ShortlistEntry],
-        warnings: list[str],
+        warnings: list[WarningItem],
         timing: dict[str, float],
+        top_sim: float | None = None,
     ) -> RegionResult:
         cfg = self.cfg
         t0 = time.perf_counter()
@@ -507,18 +616,30 @@ class Engine:
             if f.path not in {p.path for p in pts}
         ]
         ordered = pts + rest[:6]
-        ranked = [Ranked(p.path, by_path[p.path].slug, by_path[p.path].group, p.d) for p in ordered]
+        ranked = [
+            Ranked(
+                p.path,
+                by_path[p.path].slug,
+                by_path[p.path].group,
+                p.d,
+                len(self.index.group_info(by_path[p.path].group)[1]) or 1,
+            )
+            for p in ordered
+        ]
         best = pts[0]
         integer_win = best.advance_mode == "integer"
-        dec = decide(ranked, integer_win, cfg)
+        dec = decide(ranked, integer_win, cfg, top_sim)
         font = get_font(best.path)
         if integer_win:
             warnings.append(
-                "hinted integer glyph advances fit best: low-confidence input (Chromium on Linux "
-                "with full hinting); verdict capped at approximate"
+                WarningItem(
+                    code="hinted_input",
+                    text="hinted integer glyph advances fit best: low-confidence input (Chromium "
+                    "on Linux with full hinting); verdict capped at approximate",
+                )
             )
         if best.seed_warning:
-            warnings.append(best.seed_warning)
+            warnings.append(WarningItem(code="seed_disagreement", text=best.seed_warning))
         rival = (
             dec.rivals[0]
             if dec.rivals
@@ -533,7 +654,21 @@ class Engine:
 
         def cand(p: Point) -> Candidate:
             f = get_font(p.path)
+            grp = by_path[p.path].group
+            canonical, members = self.index.group_info(grp)
+            member_ids, member_lic = (
+                self.index.group_members(
+                    grp, members, "italic" if "italic" in f.style.lower() else "normal"
+                )
+                if len(members) > 1
+                else ([], [])
+            )
             return Candidate(
+                member_font_ids=member_ids,
+                member_licenses=member_lic,
+                group=grp,
+                canonical_family=canonical or f.family,
+                members=members if len(members) > 1 else [],
                 font_id=Path(p.path).name,
                 family=f.family,
                 style=f.style,
@@ -550,15 +685,77 @@ class Engine:
             for d in dprs
         ]
         size_range, track_range = _resolution(
-            best.size_px, best.tracking_px, best.dpr, text, obs, cfg, warnings
+            best.size_px,
+            best.tracking_px,
+            best.dpr,
+            req.dpr is not None,
+            best.d <= cfg.verdict.match_max_d,
+            text,
+            obs,
+            cfg,
+            warnings,
         )
         timing["verdict_css"] = (time.perf_counter() - t0) * 1000
+        if req.dpr is None:
+            warnings.append(
+                WarningItem(
+                    code="dpr_assumed",
+                    severity="info",
+                    text="device pixel ratio not given: CSS values are for 1x and 2x",
+                )
+            )
+        if dec.reason and dec.label != "match":
+            warnings.append(WarningItem(code="verdict_note", severity="info", text=dec.reason))
+        ink_h = obs.ink_y1 - obs.ink_y0
+        if (
+            best.weight is not None
+            and best.weight <= cfg.verdict.thin_weight_max
+            and ink_h < cfg.verdict.thin_ink_px
+        ):
+            warnings.append(
+                WarningItem(
+                    code="thin_weight",
+                    severity="info",
+                    text="very thin strokes at this size: weight is hard to measure",
+                )
+            )
+        ranks = [p.d for p in ordered[:5]]
+        groups = [by_path[p.path].group for p in ordered[:5]]
+
+        def margin(i: int) -> float | None:
+            nxt = next((j for j in range(i + 1, len(ranks)) if groups[j] != groups[i]), None)
+            return None if nxt is None else round(ranks[nxt] - ranks[i], 5)
+
+        cands = [
+            cand(p).model_copy(
+                update={
+                    "rank": i,
+                    "margin_to_next": margin(i),
+                    "in_equivalent_set": groups[i] == ranked[0].group
+                    and dec.label == "equivalent_set",
+                }
+            )
+            for i, p in enumerate(ordered[:5])
+        ]
+        if dec.label == "equivalent_set" and cands[0].members:
+            css = [
+                css_for(
+                    font.family,
+                    best.size_px,
+                    best.tracking_px,
+                    best.weight,
+                    font.is_variable,
+                    d,
+                    stack=cands[0].members,
+                )
+                for d in dprs
+            ]
         return RegionResult(
             region=box,
             verdict=dec.label,
             assumed_dpr=None if req.dpr else dprs,
-            best=cand(best),
-            candidates=[cand(p) for p in ordered[:5]],
+            best=cands[0],
+            candidates=cands,
             disambiguating_chars=disamb,
             css=css,
             size_css_range=size_range,
@@ -567,7 +764,12 @@ class Engine:
             rendering_profile="hinted_integer_advances"
             if integer_win
             else "unhinted_linear_advances",
-            warnings=warnings + ([dec.reason] if dec.reason and dec.label != "match" else []),
+            warnings=[w.text for w in warnings],
+            warning_items=warnings,
+            size_px=round(best.size_px, 3),
+            dpr=best.dpr,
+            text=text,
+            index_families=len(self.index.group_of),
         )
 
 
@@ -575,17 +777,23 @@ def _resolution(
     size_px: float,
     tracking_px: float,
     dpr: float,
+    dpr_known: bool,
+    reliable: bool,
     text: str,
     obs: Observation,
     cfg: Config,
-    warnings: list[str],
+    warnings: list[WarningItem],
 ) -> tuple[tuple[float, float] | None, tuple[float, float] | None]:
-    """Resolution intervals (+-``identifiability.tol_px`` device px) and unidentifiable warnings.
+    """Reported intervals for size (CSS px) and tracking (em), and unidentifiable warnings.
 
-    Tracking moves the line width by ``tracking_em * size_px * (n_chars - 1)`` device px; size
-    moves the ink height by ``ink_h / size_css`` device px per CSS px. A parameter whose 0.01 em
-    (tracking) or 1 CSS px (size) step moves the measured extent by less than ``tol_px`` cannot
-    be resolved: a warning is added and the interval is wider than the gate tolerance.
+    Intervals use the calibrated half-widths ``size_range_px`` / ``tracking_range_px`` (90% of
+    reliable synth-tune lines contain the truth), not the gate tolerance. Tracking moves the line
+    width by ``tracking_em * size_px * (n_chars - 1)`` device px; size moves the ink height by
+    ``ink_h / size_css`` device px per CSS px. A parameter whose 0.01 em (tracking) or 1 CSS px
+    (size) step moves the extent by less than ``tol_px`` cannot be resolved (warning).
+    With an unknown DPR the size interval is the union over ``plausible_dprs``. When the fit is
+    unreliable (best D above ``match_max_d``) no interval is reported: a precise-looking range
+    around a poor fit would mislead, so a ``measurement_unreliable`` warning is added instead.
     """
     tol = cfg.identifiability.tol_px
     n_gaps = max(len(text) - 1, 0)
@@ -593,17 +801,38 @@ def _resolution(
     size_css = size_px / dpr
     size_rng = track_rng = None
     if ink_h > 0 and size_css > 0:
-        per_css = ink_h / size_css
-        half = tol / per_css
-        size_rng = (round(size_css - half, 3), round(size_css + half, 3))
-        if per_css < tol:
-            warnings.append("font size cannot be resolved at this size (ink height too small)")
+        if ink_h / size_css < tol:
+            warnings.append(
+                WarningItem(
+                    code="size_unresolvable",
+                    text="font size cannot be resolved at this size (ink height too small)",
+                )
+            )
+        if reliable:
+            dprs = (dpr,) if dpr_known else cfg.identifiability.plausible_dprs
+            half = cfg.identifiability.size_range_px
+            lo = min((size_px - half * size_px / ink_h) / d for d in dprs)
+            hi = max((size_px + half * size_px / ink_h) / d for d in dprs)
+            size_rng = (round(lo, 3), round(hi, 3))
     if n_gaps > 0 and size_px > 0:
-        half_em = tol / (size_px * n_gaps)
-        c_em = tracking_px / size_px
-        track_rng = (round(c_em - half_em, 4), round(c_em + half_em, 4))
         if 0.01 * size_px * n_gaps < tol:
-            warnings.append("letter spacing cannot be resolved at this size")
+            warnings.append(
+                WarningItem(
+                    code="tracking_unresolvable",
+                    text="letter spacing cannot be resolved at this size",
+                )
+            )
+        if reliable:
+            half_em = cfg.identifiability.tracking_range_px / (size_px * n_gaps)
+            c_em = tracking_px / size_px
+            track_rng = (round(c_em - half_em, 4), round(c_em + half_em, 4))
+    if not reliable:
+        warnings.append(
+            WarningItem(
+                code="measurement_unreliable",
+                text="the fit is poor: size and letter spacing cannot be reported reliably",
+            )
+        )
     return size_rng, track_rng
 
 

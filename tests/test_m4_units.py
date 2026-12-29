@@ -190,11 +190,23 @@ def test_verdict_labels() -> None:
     vc = CFG.verdict
     best = Ranked("p", "a", "a", vc.match_max_d / 2)
     assert decide([best], False, CFG).label == "match"
+    # a different design within the epsilon: the data cannot choose, so approximate (not a set)
     rival = Ranked("q", "b", "b", best.d + vc.equivalent_delta / 2)
-    assert decide([best, rival], False, CFG).label == "equivalent_set"
-    far = Ranked("p", "a", "a", vc.approximate_max_d + 0.1)
-    assert decide([far], False, CFG).label == "unknown"
+    assert decide([best, rival], False, CFG).label == "approximate"
+    # equivalent_set only for identical-outline groups (several member families)
+    group = Ranked("p", "a", "a", best.d, members=3)
+    assert decide([group], False, CFG).label == "equivalent_set"
+    assert decide([group, rival], False, CFG).label == "approximate"
+    assert decide([Ranked("p", "a", "a", vc.match_max_d + 0.01)], False, CFG).label == "approximate"
+    # unknown needs a low retrieval similarity (or an absurd D): a large D alone is a failed fit
+    far = Ranked("p", "a", "a", 1.5)
+    assert decide([far], False, CFG, top_sim=0.9).label == "approximate"
+    assert decide([far], False, CFG, top_sim=0.45).label == "unknown"
+    assert (
+        decide([Ranked("p", "a", "a", vc.unknown_max_score + 0.1)], False, CFG).label == "unknown"
+    )
     assert decide([best], True, CFG).label == "approximate"
+    assert decide([group], True, CFG).label == "approximate"
 
 
 @given(
@@ -211,3 +223,16 @@ def test_css_units_round_trip(size: float, tr_em: float, dpr: float) -> None:
 @given(w=st.floats(1, 1000))
 def test_snap_weight_is_a_multiple_of_100(w: float) -> None:
     assert snap_weight(w, False) % 100 == 0 and 100 <= snap_weight(w, False) <= 900
+
+
+def test_engine_map_stops_between_candidates_when_cancelled() -> None:
+    from typetrace.errors import CancelledError
+    from typetrace.pipeline import Engine
+
+    eng = Engine.__new__(Engine)
+    eng._pool = None
+    seen: list[int] = []
+    eng._cancel = lambda: len(seen) >= 2
+    with pytest.raises(CancelledError):
+        eng._map(lambda j: seen.append(j[0]), [(i,) for i in range(10)])  # type: ignore[arg-type]
+    assert seen == [0, 1]

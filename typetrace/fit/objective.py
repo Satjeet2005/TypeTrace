@@ -45,6 +45,8 @@ class Observation:
     edge_dt: Cov
     mass: float
     dilated: NDArray[np.bool_]
+    crop_x0: int = 0  # origin of ``cov`` in the coordinates of the map it was cropped from
+    crop_y0: int = 0
 
 
 def _edges(cov: Cov, thr: float) -> NDArray[np.bool_]:
@@ -89,6 +91,8 @@ def make_observation(
         edge_dt=_edge_dt(edges),
         mass=float(crop.sum()),
         dilated=dil,
+        crop_x0=cx0,
+        crop_y0=cy0,
     )
 
 

@@ -1,0 +1,2015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TypeTrace — Result · Full Production States</title>
+
+  <!-- Pairing C (Editorial Twist): Switzer, Instrument Serif, Commit Mono (+ IBM Plex Mono) & Specimen Fonts -->
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/400.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@5.0.8/700.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=Manrope:wght@500;600&family=Plus+Jakarta+Sans:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* =========================================================================
+       1. DESIGN SYSTEM TOKENS (DESIGN.md v4 — Strictly White / Light Theme)
+       ========================================================================= */
+    :root {
+      --bg-page: #FFFFFF;
+      --bg-panel: #FAFAFA;
+      --bg-canvas: #EBEEF2;
+      --border-hairline: #E4E6EB;
+      --border-subtle: #F0F1F4;
+      --border-strong: #CBD0D8;
+
+      --ink-primary: #111317;
+      --ink-secondary: #5C626E;
+      --ink-tertiary: #8A919E;
+
+      --accent-cobalt: #0062E6;
+      --evidence-original: #111317;
+      --evidence-reconstruct: #0066FF;
+      --evidence-mismatch: #FF6B00;
+      --verdict-match: #0E9F6E;
+      --warning-amber: #B45309;
+      --content-neutral: #6B7280;
+      --sky-wash: rgba(46, 164, 255, 0.08);
+
+      /* Frosted Optical Glass */
+      --glass-bg: rgba(255, 255, 255, 0.84);
+      --glass-border: rgba(255, 255, 255, 0.95);
+      --glass-shadow: 0 8px 28px rgba(0, 35, 95, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.96);
+
+      /* Kobayakawa Signature Glossy Beveled Pill (Primary CTAs ONLY) */
+      --pill-bg: linear-gradient(180deg, #FFFFFF 0%, #E6F1FF 100%);
+      --pill-text: #004EC2;
+      --pill-border: rgba(255, 255, 255, 0.96);
+      --pill-shadow:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 4px rgba(0, 78, 194, 0.14),
+        0 3px 10px rgba(0, 62, 168, 0.16);
+      --pill-shadow-hover:
+        inset 0 1.5px 1px #FFFFFF,
+        inset 0 -2px 5px rgba(0, 78, 194, 0.2),
+        0 5px 16px rgba(0, 62, 168, 0.22);
+
+      /* Syntax Highlighting (Swiss Light) */
+      --syn-prop: #0052CC;
+      --syn-val: #111317;
+      --syn-str: #0E7C56;
+      --syn-punct: #8A919E;
+      --syn-comment: #8A919E;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Switzer', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-optical-sizing: auto;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .font-editorial {
+      font-family: 'Instrument Serif', Georgia, serif;
+    }
+
+    .font-mono-tab {
+      font-family: 'Commit Mono', 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* Frosted Glass Surface */
+    .glass-pill {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Kobayakawa Glossy Beveled Pill */
+    .pill-glossy {
+      background: var(--pill-bg);
+      color: var(--pill-text);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      transition: transform 150ms ease-out, box-shadow 150ms ease-out;
+    }
+    .pill-glossy:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--pill-shadow-hover);
+    }
+    .pill-glossy:active {
+      transform: translateY(0px);
+    }
+
+    /* Flat Swiss Hairline Tabs (Multi-Region Bar) */
+    .hairline-tab {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: color 140ms ease-out, background-color 140ms ease-out;
+      cursor: pointer;
+    }
+    .hairline-tab:hover {
+      color: var(--ink-primary);
+      background-color: #FAFAFA;
+    }
+    .hairline-tab.is-active {
+      color: var(--ink-primary);
+      background-color: #FFFFFF;
+    }
+    .hairline-tab.is-active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.5px;
+      background-color: var(--ink-primary);
+    }
+
+    .region-tabs-scroll {
+      mask-image: linear-gradient(to right, black 95%, transparent);
+      -webkit-mask-image: linear-gradient(to right, black 95%, transparent);
+    }
+    .region-tabs-scroll::-webkit-scrollbar {
+      height: 0px;
+    }
+
+    /* Canvas Background Variants + 8px Subpixel Grid */
+    .canvas-bg-grey {
+      background-color: var(--bg-canvas);
+      background-image:
+        linear-gradient(to right, rgba(17, 19, 23, 0.055) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(17, 19, 23, 0.055) 1px, transparent 1px);
+      background-size: 8px 8px;
+    }
+    .canvas-bg-light { background-color: #FFFFFF; }
+    .canvas-bg-dark { background-color: #181A1F; }
+    .canvas-bg-checker {
+      background-color: #E5E7EB;
+      background-image:
+        linear-gradient(45deg, #D1D5DB 25%, transparent 25%),
+        linear-gradient(-45deg, #D1D5DB 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #D1D5DB 75%),
+        linear-gradient(-45deg, transparent 75%, #D1D5DB 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+
+    /* Edge-Pinned Pixel Rulers */
+    .ruler-top-ticks {
+      background-image:
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to right, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 100% 9px, 100% 4px;
+      background-position: bottom left;
+      background-repeat: no-repeat;
+    }
+    .ruler-left-ticks {
+      background-image:
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.24) 0 1px, transparent 1px 100px),
+        repeating-linear-gradient(to bottom, rgba(17, 19, 23, 0.12) 0 1px, transparent 1px 20px);
+      background-size: 9px 100%, 4px 100%;
+      background-position: top right;
+      background-repeat: no-repeat;
+    }
+
+    /* Specimen Character Transitions */
+    .glyph-char {
+      display: inline-block;
+      position: relative;
+      transition: opacity 220ms ease-out, background-color 150ms ease-out;
+      border-radius: 2px;
+    }
+    .glyph-char.is-hovered {
+      background-color: rgba(0, 98, 230, 0.12);
+    }
+
+    #specimenViewport {
+      transition: transform 460ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    #glyphInspectGeo {
+      opacity: 0;
+      transform: scale(0.96);
+      transform-origin: center;
+      transition: opacity 240ms ease-out, transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #glyphInspectGeo.geo-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* Parameter-Hover Drafting Guides on Canvas */
+    .param-guide {
+      opacity: 0;
+      transition: opacity 150ms ease-out;
+    }
+    .param-guide.is-visible {
+      opacity: 1;
+    }
+
+    /* Difference Mode Heatmap Glow */
+    .diff-high {
+      color: var(--evidence-mismatch);
+      text-shadow: 0.6px 0 0 rgba(255, 107, 0, 0.85), -0.5px 0 4px rgba(255, 107, 0, 0.45);
+    }
+    .diff-med {
+      color: var(--evidence-mismatch);
+      opacity: 0.72;
+      text-shadow: 0.3px 0 2px rgba(255, 107, 0, 0.35);
+    }
+    .diff-low {
+      color: var(--evidence-mismatch);
+      opacity: 0.16;
+    }
+
+    /* Swiss Foundry Keycap Strip */
+    .glyph-scroll {
+      mask-image: linear-gradient(to right, black 95%, transparent);
+      -webkit-mask-image: linear-gradient(to right, black 95%, transparent);
+    }
+    .glyph-scroll::-webkit-scrollbar { height: 4px; }
+    .glyph-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
+    .foundry-keycap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 34px;
+      height: 42px;
+      padding: 5px 4px 5px;
+      border-radius: 5px;
+      border: 1px solid #E4E6EB;
+      background: #FFFFFF;
+      box-shadow: 0 1px 0 #E4E6EB;
+      color: #111317;
+      transition: transform 140ms ease-out, border-color 140ms ease-out, background-color 140ms ease-out, box-shadow 140ms ease-out;
+      cursor: pointer;
+    }
+    .foundry-keycap:hover {
+      transform: translateY(-2px);
+      border-color: #111317;
+      box-shadow: 0 3px 8px rgba(17, 19, 23, 0.08);
+    }
+    .foundry-keycap.is-outlier {
+      border-color: rgba(255, 107, 0, 0.48);
+      background: rgba(255, 107, 0, 0.03);
+    }
+    .foundry-keycap.is-selected {
+      transform: translateY(-2px);
+      background: #111317;
+      border-color: #111317;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(17, 19, 23, 0.18);
+    }
+    .keycap-vf {
+      opacity: 0;
+      transition: opacity 140ms ease-out;
+    }
+    .foundry-keycap:hover .keycap-vf,
+    .foundry-keycap.is-selected .keycap-vf {
+      opacity: 1;
+    }
+
+    /* Miniature Disambiguation Keycaps (A2 Equivalent Set) */
+    .mini-keycap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 24px;
+      border-radius: 3px;
+      border: 1px solid #CBD0D8;
+      background: #FFFFFF;
+      box-shadow: 0 1px 0 #E4E6EB;
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #111317;
+    }
+
+    /* Custom Scrollbar for Right Answer Column */
+    .answer-scroll::-webkit-scrollbar { width: 5px; }
+    .answer-scroll::-webkit-scrollbar-track { background: transparent; }
+    .answer-scroll::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 9999px; }
+
+    /* Unified Dot-Free Toast */
+    .toast-enter { transform: translate(-50%, 0); opacity: 1; }
+    .toast-exit { transform: translate(-50%, 10px); opacity: 0; pointer-events: none; }
+  </style>
+</head>
+<body class="h-screen w-screen overflow-hidden flex flex-col select-none">
+
+  <!-- =========================================================================
+       1. WORKSPACE HEADER (48px fixed, sky-wash edges)
+       ========================================================================= -->
+  <header
+    class="relative h-12 shrink-0 w-full border-b border-[#E4E6EB] bg-white px-5 flex items-center justify-between z-30 overflow-hidden"
+  >
+    <div
+      aria-hidden="true"
+      class="pointer-events-none absolute inset-0"
+      style="background: linear-gradient(90deg, var(--sky-wash) 0%, transparent 34%, transparent 66%, var(--sky-wash) 100%);"
+    ></div>
+
+    <div class="relative z-10 flex items-center gap-3 min-w-0">
+      <button
+        type="button"
+        onclick="showToast('Returning to Region Select…')"
+        class="text-[12.5px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors duration-150 shrink-0 cursor-pointer"
+      >
+        ← Regions
+      </button>
+      <span class="h-3.5 w-px bg-[#E4E6EB] shrink-0"></span>
+      <span class="font-semibold tracking-[-0.03em] text-[#111317] text-[15px] shrink-0">
+        TypeTrace
+      </span>
+      <span class="h-3.5 w-px bg-[#E4E6EB] hidden sm:inline-block shrink-0"></span>
+      <span class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#8A919E] hidden sm:inline truncate">
+        RESULT / SAAS-HERO.PNG
+      </span>
+    </div>
+
+    <nav aria-label="Primary" class="relative z-10 flex items-center gap-5 h-full text-[13px] font-medium shrink-0">
+      <button type="button" aria-current="page" class="relative h-full flex items-center text-[#111317] cursor-pointer">
+        Analyse
+        <span class="absolute bottom-0 inset-x-0 h-[1.5px] bg-[#111317]"></span>
+      </button>
+      <button type="button" onclick="showToast('Compare mode — upload a reference pair')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Compare
+      </button>
+      <button type="button" onclick="showToast('Benchmark — public proof page')" class="relative h-full flex items-center text-[#5C626E] hover:text-[#111317] cursor-pointer">
+        Benchmark
+      </button>
+    </nav>
+  </header>
+
+  <!-- =========================================================================
+       2. COMPONENT D: MULTI-REGION FLUSH HAIRLINE TAB BAR (Full Width)
+       ========================================================================= -->
+  <section
+    aria-label="Analysed regions"
+    class="shrink-0 w-full border-b border-[#E4E6EB] bg-white px-4 flex items-center justify-between gap-4 z-20"
+  >
+    <!-- Scrollable Hairline Tabs ([ and ] keys step tabs) -->
+    <div
+      id="regionTabBar"
+      role="tablist"
+      aria-label="Analysed text lines"
+      class="region-tabs-scroll flex-1 min-w-0 flex items-center divide-x divide-[#F0F1F4] overflow-x-auto"
+    ></div>
+
+    <!-- Right Summary & Copy All CSS Action -->
+    <div class="shrink-0 flex items-center gap-3.5 pl-3 border-l border-[#E4E6EB]">
+      <span id="regionSummary" class="hidden md:inline font-mono-tab text-[11px] text-[#5C626E]">
+        4 lines <span class="text-[#CBD0D8]">/</span> 1 match <span class="text-[#CBD0D8]">/</span> 1 set <span class="text-[#CBD0D8]">/</span> 1 approx <span class="text-[#CBD0D8]">/</span> 1 unknown
+      </span>
+      <button
+        id="copyAllCssBtn"
+        type="button"
+        class="font-mono-tab text-[11.5px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors duration-150 cursor-pointer whitespace-nowrap"
+      >
+        Copy all CSS
+      </button>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       3. MAIN WORKSPACE (Desktop 100vh Split: Left Evidence + Right 396px Column)
+       ========================================================================= -->
+  <main class="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+
+    <!-- LEFT STAGE: Rulers + Evidence Toolbar + Microscope Canvas + Foundry Keycap Strip -->
+    <section class="relative flex-1 min-w-0 min-h-[360px] flex flex-col">
+
+      <!-- 3A. EVIDENCE CANVAS -->
+      <div
+        id="evidenceCanvas"
+        class="relative flex-1 canvas-bg-grey flex items-center justify-center overflow-hidden transition-colors duration-150 pt-6 pl-7"
+      >
+        <!-- Edge-Pinned Coordinate Pixel Rulers -->
+        <div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10 select-none">
+          <div class="absolute top-0 left-0 w-7 h-6 border-r border-b border-[#111317]/15 bg-[#EBEEF2]/90 flex items-center justify-center font-mono-tab text-[8.5px] text-[#5C626E]">
+            px
+          </div>
+          <div id="rulerTop" class="ruler-top-ticks absolute top-0 left-7 right-0 h-6 border-b border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+          <div id="rulerLeft" class="ruler-left-ticks absolute top-6 left-0 bottom-0 w-7 border-r border-[#111317]/15 bg-[#EBEEF2]/85 overflow-hidden"></div>
+        </div>
+
+        <!-- Floating Evidence Toolbar -->
+        <div class="pointer-events-none absolute top-9 left-10 right-4 z-20 flex flex-wrap items-center justify-between gap-2">
+          <div class="pointer-events-auto glass-pill rounded-full p-1 flex items-center gap-1">
+            <button type="button" data-mode="Slider" class="mode-btn flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 cursor-pointer">
+              <span>Slider</span>
+              <kbd class="mode-kbd font-mono-tab text-[10px] px-1 rounded">1</kbd>
+            </button>
+            <button type="button" data-mode="Overlay" class="mode-btn flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 cursor-pointer">
+              <span>Overlay</span>
+              <kbd class="mode-kbd font-mono-tab text-[10px] px-1 rounded">2</kbd>
+            </button>
+            <button type="button" data-mode="Difference" class="mode-btn flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-medium transition-all duration-150 cursor-pointer">
+              <span>Difference</span>
+              <kbd class="mode-kbd font-mono-tab text-[10px] px-1 rounded">3</kbd>
+            </button>
+
+            <div id="overlayControls" class="hidden items-center gap-2.5 pl-2.5 pr-2.5 ml-1 border-l border-[#E4E6EB]">
+              <label for="opacitySlider" class="font-mono-tab text-[11px] text-[#5C626E]">
+                <span id="opacityVal">65</span>%
+              </label>
+              <input id="opacitySlider" type="range" min="0" max="100" value="65" class="w-16 h-1 accent-[#111317] cursor-pointer" aria-label="Overlay opacity" />
+              <button id="blendToggle" type="button" class="font-mono-tab text-[10px] px-1.5 py-0.5 rounded-[3px] border border-[#CBD0D8] text-[#5C626E] hover:text-[#111317] cursor-pointer">
+                Normal
+              </button>
+            </div>
+          </div>
+
+          <div class="pointer-events-auto glass-pill rounded-full px-2.5 py-1.5 flex items-center gap-2.5">
+            <div class="flex items-center gap-1.5 pr-2.5 border-r border-[#E4E6EB]" role="group" aria-label="Canvas background">
+              <button type="button" data-bg="grey" aria-label="Neutral grey canvas" class="bg-swatch h-3.5 w-3.5 rounded-full bg-[#EBEEF2] border border-black/20 transition-transform duration-150 cursor-pointer"></button>
+              <button type="button" data-bg="light" aria-label="Pure white canvas" class="bg-swatch h-3.5 w-3.5 rounded-full bg-white border border-black/20 transition-transform duration-150 cursor-pointer"></button>
+              <button type="button" data-bg="dark" aria-label="Dark canvas" class="bg-swatch h-3.5 w-3.5 rounded-full bg-[#181A1F] border border-black/20 transition-transform duration-150 cursor-pointer"></button>
+              <button type="button" data-bg="checker" aria-label="Checkerboard canvas" class="bg-swatch h-3.5 w-3.5 rounded-full border border-black/20 transition-transform duration-150 cursor-pointer" style="background-image: conic-gradient(#ccc 90deg, #fff 90deg 180deg, #ccc 180deg 270deg, #fff 270deg); background-size: 6px 6px;"></button>
+            </div>
+
+            <button id="zoomBtn" type="button" title="Cycle zoom (100% / 200% / 340%)" class="font-mono-tab text-[11px] text-[#5C626E] hover:text-[#111317] min-w-[66px] text-right cursor-pointer">
+              Zoom <span id="zoomVal">200</span>%
+            </button>
+          </div>
+        </div>
+
+        <!-- Geometric Construction Crosshair -->
+        <svg aria-hidden="true" class="pointer-events-none absolute inset-0 w-full h-full opacity-[0.06]" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+          <circle cx="400" cy="250" r="190" fill="none" stroke="currentColor" stroke-width="1" />
+          <line x1="400" y1="0" x2="400" y2="500" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" />
+          <line x1="0" y1="250" x2="800" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" />
+        </svg>
+
+        <!-- Specimen Stage -->
+        <div id="specimenViewport" class="relative flex items-center justify-center" style="transform: scale(1.12) translate3d(0px, 0px, 0);">
+          <!-- Dashed Typographic Cap-Height & Baseline Drafting Guides -->
+          <div aria-hidden="true" class="pointer-events-none absolute -inset-x-24 top-[7px] bottom-[8px] border-y border-dashed border-black/[0.10]"></div>
+
+          <!-- PARAMETER HOVER GUIDE 1: Size (Cap / x-Height Bracket) -->
+          <div id="guideSize" aria-hidden="true" class="param-guide pointer-events-none hidden sm:flex items-center absolute -left-24 top-[6px] bottom-[8px]">
+            <div class="flex flex-col justify-between h-full pr-2 text-right font-mono-tab text-[9.5px] leading-none text-[#0062E6]">
+              <span id="guideCapLabel">48.0 px</span>
+              <span>34.6 x-h</span>
+              <span>0</span>
+            </div>
+            <div class="relative h-full w-2.5 border-y-[1.5px] border-l-[1.5px] border-[#0062E6]">
+              <span class="absolute top-[28%] left-0 w-2.5 h-[1.5px] bg-[#0062E6]"></span>
+            </div>
+          </div>
+
+          <!-- PARAMETER HOVER GUIDE 2: Weight (Stem Caliper) -->
+          <div id="guideWeight" aria-hidden="true" class="param-guide pointer-events-none hidden sm:flex flex-col items-center absolute left-[38%] -top-11 -translate-x-1/2">
+            <span id="guideWeightLabel" class="font-mono-tab text-[9.5px] text-[#0062E6] bg-white px-1.5 py-0.5 rounded-[2px] border border-[#0062E6]/35 whitespace-nowrap">
+              stem 5.4 px · wght 612
+            </span>
+            <div class="mt-0.5 flex items-end gap-[5px] h-3">
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+            </div>
+          </div>
+
+          <!-- PARAMETER HOVER GUIDE 3: Letter Spacing (Tracking Ticks) -->
+          <div id="guideTracking" aria-hidden="true" class="param-guide pointer-events-none hidden sm:flex flex-col items-center absolute left-1/2 -bottom-11 -translate-x-1/2">
+            <div class="flex items-center gap-3.5 h-2.5">
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+              <span class="w-[1.5px] h-full bg-[#0062E6]"></span>
+            </div>
+            <span id="guideTrackingLabel" class="mt-1 font-mono-tab text-[9.5px] text-[#0062E6] bg-white px-1.5 py-0.5 rounded-[2px] border border-[#0062E6]/35 whitespace-nowrap">
+              tracking −0.029 em
+            </span>
+          </div>
+
+          <!-- Specimen Text Stack -->
+          <div id="specimenTextWrap" class="relative text-[46px] leading-none font-semibold tracking-[-0.029em] whitespace-nowrap px-2" style="font-family: 'Inter', sans-serif;">
+            <div id="layerOriginal" class="text-[var(--evidence-original)]"></div>
+            <div id="layerReconstruct" class="absolute inset-0 px-2 text-[var(--evidence-reconstruct)] pointer-events-none" style="clip-path: inset(0 0 0 54%);"></div>
+            <div id="layerDifference" class="hidden absolute inset-0 px-2 pointer-events-none"></div>
+            <svg id="glyphInspectGeo" aria-hidden="true" class="pointer-events-none absolute z-30 overflow-visible" style="left: 0; top: 0; width: 0; height: 0;" fill="none"></svg>
+          </div>
+        </div>
+
+        <!-- Tactile Before/After Slider Divider -->
+        <div id="sliderDivider" aria-hidden="true" class="pointer-events-none absolute inset-y-0 z-10 w-[1.5px] bg-[#0066FF]" style="left: 54%;">
+          <div class="absolute top-[62%] -translate-x-1/2 -translate-y-1/2 h-8 w-8 rounded-full glass-pill border-[1.5px] border-[#0066FF] flex items-center justify-center text-[11px] font-mono-tab text-[#0066FF] shadow-[0_4px_16px_rgba(0,98,230,0.28)]">
+            ↔
+          </div>
+        </div>
+        <input id="sliderInput" type="range" min="0" max="100" value="54" aria-label="Before and after comparison slider" class="absolute inset-0 z-10 w-full h-full opacity-0 cursor-ew-resize" />
+
+        <!-- Bottom Corner Stamps -->
+        <span id="labelLeft" class="pointer-events-none absolute bottom-3 left-10 font-mono-tab text-[10.5px] uppercase tracking-[0.06em] text-[#8A919E]">
+          ORIGINAL
+        </span>
+        <span id="labelRight" class="pointer-events-none absolute bottom-3 right-4 font-mono-tab text-[10.5px] uppercase tracking-[0.06em] text-[#0066FF]">
+          RECONSTRUCTION / INTER 600
+        </span>
+      </div>
+
+      <!-- 3B. TACTILE SWISS FOUNDRY KEYCAP STRIP -->
+      <div class="shrink-0 px-4 py-2.5 border-t border-[#E4E6EB] bg-white">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="font-mono-tab text-[10.5px] uppercase tracking-[0.08em] text-[#111317] font-semibold">
+              Per-glyph error
+            </span>
+            <span class="h-3 w-px bg-[#E4E6EB]"></span>
+            <span id="glyphHint" class="font-mono-tab text-[11px] text-[#5C626E] truncate">
+              Click any keycap to zoom 3.4× with drafting geometry
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button id="resetGlyphBtn" type="button" class="hidden px-2 py-0.5 rounded-[3px] border border-[#CBD0D8] bg-[#FAFAFA] hover:bg-white font-mono-tab text-[10px] font-medium text-[#111317] cursor-pointer">
+              Reset 1× (Esc)
+            </button>
+            <div class="hidden sm:flex items-center gap-1.5 font-mono-tab text-[10px] text-[#8A919E]">
+              <span>0.00</span>
+              <span class="h-1.5 w-12 rounded-[1px] border border-black/10" style="background: linear-gradient(90deg, #0E9F6E 0%, #0066FF 50%, #FF6B00 100%);"></span>
+              <span>0.10+</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative">
+          <span aria-hidden="true" class="pointer-events-none absolute inset-x-0 bottom-[13px] border-b border-dashed border-[#E4E6EB]"></span>
+          <div id="glyphStrip" class="glyph-scroll relative flex items-center gap-1.5 overflow-x-auto py-1" role="listbox" aria-label="Per-glyph residual error"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================================
+         4. RIGHT ANSWER COLUMN (396px fixed — Components A, C, Code, B, Candidates)
+         ========================================================================= -->
+    <aside
+      class="answer-scroll w-full lg:w-[396px] shrink-0 border-t lg:border-t-0 lg:border-l border-[#E4E6EB] bg-white p-4 space-y-4 lg:overflow-y-auto"
+    >
+      <!-- COMPONENT A: DYNAMIC VERDICT SPECIMEN HEADER (Match / Equivalent set / Approximate / Unknown) -->
+      <section id="verdictHeaderMount" aria-label="Verdict summary"></section>
+
+      <!-- COMPONENT C: FLUSH HAIRLINE WARNINGS AREA (Directly under specimen header, above code card) -->
+      <section id="warningsMount" aria-label="Measurement warnings"></section>
+
+      <!-- ADAPTIVE CODE CARD -->
+      <section aria-label="Generated code" class="rounded-[6px] border border-[#E4E6EB] bg-[#FAFAFA] overflow-hidden">
+        <div class="flex items-center justify-between px-2.5 py-2 border-b border-[#E4E6EB] bg-white">
+          <div class="flex items-center gap-1" role="tablist" aria-label="Output format">
+            <button type="button" data-fmt="CSS" role="tab" class="fmt-tab px-2 py-0.5 rounded-[3px] font-mono-tab text-[11px] font-medium transition-colors duration-150 cursor-pointer">CSS</button>
+            <button type="button" data-fmt="rem" role="tab" class="fmt-tab px-2 py-0.5 rounded-[3px] font-mono-tab text-[11px] font-medium transition-colors duration-150 cursor-pointer">rem</button>
+            <button type="button" data-fmt="Tailwind" role="tab" class="fmt-tab px-2 py-0.5 rounded-[3px] font-mono-tab text-[11px] font-medium transition-colors duration-150 cursor-pointer">Tailwind</button>
+            <button type="button" data-fmt="JSON" role="tab" class="fmt-tab px-2 py-0.5 rounded-[3px] font-mono-tab text-[11px] font-medium transition-colors duration-150 cursor-pointer">JSON</button>
+          </div>
+
+          <button
+            id="copyBtn"
+            type="button"
+            class="pill-glossy px-3.5 py-1 rounded-full text-[11.5px] font-semibold tracking-[-0.01em] cursor-pointer"
+            title="Copy snippet (C)"
+          >
+            Copy
+          </button>
+        </div>
+
+        <pre class="m-0 p-3 font-mono-tab text-[12px] leading-[1.6] overflow-x-auto select-text"><code id="codeOutput"></code></pre>
+      </section>
+
+      <!-- COMPONENT B: PARAMETERS WITH RANGES, VARIABLE AXIS & UNRESOLVABLE VALUES -->
+      <section id="parametersMount" aria-label="Measured parameters"></section>
+
+      <!-- RANKED CANDIDATES PLATE -->
+      <section id="candidatesMount" aria-label="Candidate ranking"></section>
+    </aside>
+  </main>
+
+  <!-- =========================================================================
+       5. UNIFIED DOT-FREE ACCESSIBLE TOAST
+       ========================================================================= -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="toast-exit fixed bottom-5 left-1/2 z-50 px-4 py-2 rounded-[6px] border border-[#262C36] bg-[#111317] text-white text-[12.5px] font-medium shadow-lg transition-all duration-150 whitespace-nowrap"
+  >
+    <span id="toastText">CSS copied to clipboard</span>
+  </div>
+
+  <!-- =========================================================================
+       6. INTERACTIVE APPLICATION LOGIC (All 4 Verdicts + Ranges + Warnings + Multi-Region)
+       ========================================================================= -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 4 Analysed Regions — each exercises a distinct engine verdict (A1–A4)
+    // -------------------------------------------------------------------------
+    const REGIONS = [
+      {
+        id: 'reg-1',
+        index: '01',
+        text: 'Ideas into reality.',
+        verdict: 'match', // A1: Match
+        defaultMode: 'Slider',
+        best: {
+          family: 'Inter',
+          cssFamily: "'Inter', sans-serif",
+          weightName: 'SemiBold',
+          weight: 600,
+          variableAxis: 612,
+          license: 'OFL',
+          score: 0.031,
+          margin: 0.018,
+          physicalPx: 96, // 48px @ 2x
+          sizeTolerance: '±0.5',
+          trackingEm: -0.029,
+          trackingRange: '−0.034 to −0.024',
+          lineHeight: null
+        },
+        warnings: [
+          { id: 'dpr', type: 'dpr', label: 'DPR assumed 2×', desc: 'Sizes depend on the screen’s pixel density.' }
+        ],
+        candidates: [
+          { family: 'Inter', license: 'OFL', score: 0.031 },
+          { family: 'Manrope', license: 'OFL', score: 0.049 },
+          { family: 'Plus Jakarta Sans', license: 'OFL', score: 0.064 }
+        ],
+        glyphs: [
+          { char: 'I', error: 0.011 }, { char: 'd', error: 0.014 }, { char: 'e', error: 0.022 },
+          { char: 'a', error: 0.048 }, { char: 's', error: 0.019 }, { char: ' ', error: 0.004 },
+          { char: 'i', error: 0.012 }, { char: 'n', error: 0.016 }, { char: 't', error: 0.024 },
+          { char: 'o', error: 0.015 }, { char: ' ', error: 0.004 }, { char: 'r', error: 0.092 },
+          { char: 'e', error: 0.021 }, { char: 'a', error: 0.046 }, { char: 'l', error: 0.009 },
+          { char: 'i', error: 0.011 }, { char: 't', error: 0.025 }, { char: 'y', error: 0.018 },
+          { char: '.', error: 0.008 }
+        ]
+      },
+      {
+        id: 'reg-2',
+        index: '02',
+        text: 'SPECIMEN ENGINE 2.4',
+        verdict: 'equivalent_set', // A2: Equivalent set
+        defaultMode: 'Slider',
+        best: {
+          family: 'Inter',
+          cssFamily: "'Inter', sans-serif",
+          weightName: 'Medium',
+          weight: 500,
+          variableAxis: null,
+          license: 'OFL',
+          score: 0.028,
+          spread: 0.004,
+          physicalPx: 22, // 11px @ 2x
+          sizeRangeUnresolvable: '10–12 px',
+          trackingEm: 0.060,
+          trackingRange: '+0.052 to +0.068',
+          lineHeight: null
+        },
+        equivalentSet: [
+          { family: 'Inter', cssFamily: "'Inter', sans-serif", license: 'OFL', score: 0.028 },
+          { family: 'Plus Jakarta Sans', cssFamily: "'Plus Jakarta Sans', sans-serif", license: 'OFL', score: 0.030 },
+          { family: 'Manrope', cssFamily: "'Manrope', sans-serif", license: 'OFL', score: 0.032 }
+        ],
+        disambiguatingChars: ['a', 'G', 'R', 't', '1'],
+        warnings: [
+          { id: 'dpr', type: 'dpr', label: 'DPR assumed 2×', desc: 'Sizes depend on the screen’s pixel density.' },
+          { id: 'size_unres', type: 'static', label: 'Size range only', desc: 'The text is too small to measure size exactly.' }
+        ],
+        candidates: [
+          { family: 'Inter', license: 'OFL', score: 0.028, tied: true },
+          { family: 'Plus Jakarta Sans', license: 'OFL', score: 0.030, tied: true },
+          { family: 'Manrope', license: 'OFL', score: 0.032, tied: true }
+        ],
+        glyphs: Array.from('SPECIMEN ENGINE 2.4').map((ch, i) => ({
+          char: ch,
+          error: ch === ' ' ? 0.004 : ch === 'G' ? 0.044 : 0.014 + (i % 5) * 0.005
+        }))
+      },
+      {
+        id: 'reg-3',
+        index: '03',
+        text: 'Start building',
+        verdict: 'approximate', // A3: Approximate (opens Difference by default; 4 warnings tests "+1 more")
+        defaultMode: 'Difference',
+        best: {
+          family: 'Manrope',
+          cssFamily: "'Manrope', sans-serif",
+          weightName: 'Medium',
+          weight: 500,
+          variableAxis: 518,
+          license: 'OFL',
+          score: 0.084,
+          margin: 0.006,
+          physicalPx: 28, // 14px @ 2x
+          sizeTolerance: '±1.0',
+          trackingEm: -0.012,
+          trackingUnresolvable: '−0.025 to +0.005',
+          lineHeight: null
+        },
+        warnings: [
+          { id: 'dpr', type: 'dpr', label: 'DPR assumed 2×', desc: 'Sizes depend on the screen’s pixel density.' },
+          { id: 'hinted', type: 'static', label: 'Linux-style rendering', desc: 'Letter spacing looks rounded to whole pixels, so values are approximate.' },
+          { id: 'tracking_unres', type: 'static', label: 'Letter spacing range only', desc: 'Too few or too small letters to measure spacing exactly.' },
+          { id: 'degraded', type: 'static', label: 'Compressed image', desc: 'JPEG artefacts reduce accuracy.' }
+        ],
+        candidates: [
+          { family: 'Manrope', license: 'OFL', score: 0.084 },
+          { family: 'Inter', license: 'OFL', score: 0.090 },
+          { family: 'DM Sans', license: 'OFL', score: 0.098 }
+        ],
+        glyphs: Array.from('Start building').map((ch, i) => ({
+          char: ch,
+          error: ch === ' ' ? 0.006 : ch === 'g' || ch === 'r' ? 0.098 : 0.055 + (i % 4) * 0.011
+        }))
+      },
+      {
+        id: 'reg-4',
+        index: '04',
+        text: 'Read docurnentation →',
+        verdict: 'unknown', // A4: Unknown (opens Difference by default; includes editable OCR warning)
+        defaultMode: 'Difference',
+        best: {
+          family: 'DM Sans',
+          cssFamily: "'DM Sans', sans-serif",
+          weightName: 'Medium',
+          weight: 500,
+          variableAxis: null,
+          license: 'OFL',
+          score: 0.210,
+          margin: 0.004,
+          physicalPx: 28, // 14px @ 2x
+          sizeTolerance: '±1.5',
+          trackingEm: 0.000,
+          trackingRange: '−0.015 to +0.015',
+          lineHeight: null
+        },
+        warnings: [
+          { id: 'ocr', type: 'ocr', label: 'Text may be misread', desc: 'Check the text; a wrong letter changes the match.' },
+          { id: 'dpr', type: 'dpr', label: 'DPR assumed 2×', desc: 'Sizes depend on the screen’s pixel density.' }
+        ],
+        candidates: [
+          { family: 'DM Sans', license: 'OFL', score: 0.210 },
+          { family: 'Inter', license: 'OFL', score: 0.214 },
+          { family: 'Plus Jakarta Sans', license: 'OFL', score: 0.229 }
+        ],
+        glyphs: Array.from('Read docurnentation →').map((ch, i) => ({
+          char: ch,
+          error: ch === ' ' ? 0.012 : ch === 'r' || ch === 'n' ? 0.140 : 0.082 + (i % 3) * 0.014
+        }))
+      }
+    ];
+
+    const VERDICT_META = {
+      match:          { mark: '✓', color: '#0E9F6E', short: 'Match' },
+      equivalent_set: { mark: '=', color: '#0062E6', short: 'Equivalent' },
+      approximate:    { mark: '≈', color: '#B45309', short: 'Approximate' },
+      unknown:        { mark: '×', color: '#6B7280', short: 'Unknown' }
+    };
+
+    const state = {
+      activeRegionIdx: 0,
+      mode: 'Slider',       // 'Slider' | 'Overlay' | 'Difference'
+      split: 54,
+      opacity: 65,
+      blendMode: 'normal',
+      canvasBg: 'grey',
+      zoom: 200,
+      selectedGlyph: null,
+      hoveredGlyph: null,
+      format: 'CSS',        // 'CSS' | 'rem' | 'Tailwind' | 'JSON'
+      dpr: 2,
+      dprUserSet: false,
+      warningsExpanded: false,
+      editingOcr: false
+    };
+
+    // DOM References
+    const regionTabBar = document.getElementById('regionTabBar');
+    const copyAllCssBtn = document.getElementById('copyAllCssBtn');
+    const evidenceCanvas = document.getElementById('evidenceCanvas');
+    const specimenViewport = document.getElementById('specimenViewport');
+    const specimenTextWrap = document.getElementById('specimenTextWrap');
+    const layerOriginal = document.getElementById('layerOriginal');
+    const layerReconstruct = document.getElementById('layerReconstruct');
+    const layerDifference = document.getElementById('layerDifference');
+    const glyphInspectGeo = document.getElementById('glyphInspectGeo');
+    const sliderDivider = document.getElementById('sliderDivider');
+    const sliderInput = document.getElementById('sliderInput');
+    const overlayControls = document.getElementById('overlayControls');
+    const opacitySlider = document.getElementById('opacitySlider');
+    const opacityVal = document.getElementById('opacityVal');
+    const blendToggle = document.getElementById('blendToggle');
+    const zoomBtn = document.getElementById('zoomBtn');
+    const zoomVal = document.getElementById('zoomVal');
+    const glyphStrip = document.getElementById('glyphStrip');
+    const glyphHint = document.getElementById('glyphHint');
+    const resetGlyphBtn = document.getElementById('resetGlyphBtn');
+    const labelLeft = document.getElementById('labelLeft');
+    const labelRight = document.getElementById('labelRight');
+    const rulerTop = document.getElementById('rulerTop');
+    const rulerLeft = document.getElementById('rulerLeft');
+
+    const guideSize = document.getElementById('guideSize');
+    const guideCapLabel = document.getElementById('guideCapLabel');
+    const guideWeight = document.getElementById('guideWeight');
+    const guideWeightLabel = document.getElementById('guideWeightLabel');
+    const guideTracking = document.getElementById('guideTracking');
+    const guideTrackingLabel = document.getElementById('guideTrackingLabel');
+
+    const verdictHeaderMount = document.getElementById('verdictHeaderMount');
+    const warningsMount = document.getElementById('warningsMount');
+    const codeOutput = document.getElementById('codeOutput');
+    const copyBtn = document.getElementById('copyBtn');
+    const parametersMount = document.getElementById('parametersMount');
+    const candidatesMount = document.getElementById('candidatesMount');
+
+    function getActiveRegion() {
+      return REGIONS[state.activeRegionIdx];
+    }
+
+    function buildPixelRulers() {
+      let topHTML = '';
+      for (let x = 0; x <= 1600; x += 100) {
+        topHTML += `<span class="absolute top-0.5 font-mono-tab text-[8.5px] text-[#5C626E]" style="left:${x + 4}px;">${x}</span>`;
+      }
+      rulerTop.innerHTML = topHTML;
+
+      let leftHTML = '';
+      for (let y = 0; y <= 1000; y += 100) {
+        leftHTML += `<span class="absolute left-0.5 font-mono-tab text-[8.5px] text-[#5C626E]" style="top:${y + 3}px;">${y}</span>`;
+      }
+      rulerLeft.innerHTML = leftHTML;
+    }
+
+    function formatTrackingUI(val) {
+      const abs = Math.abs(val).toFixed(3);
+      if (val < -0.0005) return `−${abs} em`;
+      if (val > 0.0005) return `+${abs} em`;
+      return '0.000 em';
+    }
+
+    // -------------------------------------------------------------------------
+    // COMPONENT D: MULTI-REGION TAB BAR
+    // -------------------------------------------------------------------------
+    function renderRegionTabs() {
+      regionTabBar.innerHTML = REGIONS.map((r, idx) => {
+        const active = idx === state.activeRegionIdx;
+        const meta = VERDICT_META[r.verdict];
+        const trunc = r.text.length > 24 ? r.text.slice(0, 23) + '…' : r.text;
+
+        return `
+          <button
+            type="button"
+            role="tab"
+            aria-selected="${active}"
+            data-region-idx="${idx}"
+            class="hairline-tab ${active ? 'is-active' : ''}"
+          >
+            <span
+              class="h-4 min-w-[20px] px-1 rounded-[2px] border font-mono-tab text-[9.5px] font-semibold flex items-center justify-center ${
+                active ? 'border-[#111317] bg-[#111317] text-white' : 'border-[#E4E6EB] bg-white text-[#5C626E]'
+              }"
+            >${r.index}</span>
+            <span class="truncate max-w-[175px]">${trunc}</span>
+            <span class="font-mono-tab text-[11px] font-bold" style="color:${meta.color};" title="${meta.short}">${meta.mark}</span>
+          </button>
+        `;
+      }).join('');
+
+      regionTabBar.querySelectorAll('button[data-region-idx]').forEach((btn) => {
+        btn.addEventListener('click', () => switchRegion(Number(btn.dataset.regionIdx)));
+      });
+    }
+
+    function switchRegion(idx) {
+      state.activeRegionIdx = idx;
+      const r = getActiveRegion();
+      state.mode = r.defaultMode;
+      state.selectedGlyph = null;
+      state.hoveredGlyph = null;
+      state.zoom = 200;
+      state.warningsExpanded = false;
+      state.editingOcr = false;
+      buildSpecimenLayers();
+      updateUI();
+    }
+
+    // -------------------------------------------------------------------------
+    // COMPONENT A: VERDICT-AWARE SPECIMEN HEADER (A1, A2, A3, A4)
+    // -------------------------------------------------------------------------
+    function renderVerdictHeader() {
+      const r = getActiveRegion();
+      const b = r.best;
+
+      if (r.verdict === 'match') {
+        verdictHeaderMount.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+              <span>SPECIMEN MATCH</span>
+              <span class="px-1.5 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">${b.license}</span>
+            </div>
+
+            <div class="mt-1 flex items-baseline justify-between gap-2">
+              <h1 class="text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#111317]" style="font-family: ${b.cssFamily};">
+                ${b.family}
+              </h1>
+              <span class="font-mono-tab text-[12px] text-[#5C626E]">
+                ${b.weightName} <strong class="font-semibold text-[#111317]">${b.weight}</strong>
+              </span>
+            </div>
+
+            <!-- 3-Column Hairline Metric Plate (No percentage) -->
+            <div class="mt-2.5 grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+              <div class="py-2 pr-2">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">
+                  <span class="text-[#0E9F6E] mr-1">✓</span>Match
+                </div>
+              </div>
+              <div class="py-2 px-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Residual</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">${b.score.toFixed(3)}</div>
+              </div>
+              <div class="py-2 pl-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Margin</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#0E9F6E]">+${b.margin.toFixed(3)}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (r.verdict === 'equivalent_set') {
+        const tiedRows = r.equivalentSet
+          .map(
+            (f) => `
+              <div class="py-2 flex items-baseline justify-between gap-2">
+                <div class="flex items-baseline gap-2 min-w-0">
+                  <span class="text-[18px] leading-tight font-semibold tracking-[-0.02em] text-[#111317] truncate" style="font-family: ${f.cssFamily};">${f.family}</span>
+                  <span class="font-mono-tab text-[9.5px] px-1 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#8A919E] shrink-0">${f.license}</span>
+                </div>
+                <span class="font-mono-tab text-[12px] text-[#5C626E] shrink-0">${f.score.toFixed(3)}</span>
+              </div>
+            `
+          )
+          .join('');
+
+        const keycaps = r.disambiguatingChars
+          .map((ch) => `<span class="mini-keycap">${ch}</span>`)
+          .join('');
+
+        verdictHeaderMount.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">
+              <span>EQUIVALENT SET</span>
+              <span class="text-[#0062E6] font-semibold">${r.equivalentSet.length} TIED</span>
+            </div>
+
+            <div class="mt-1 flex items-baseline justify-between gap-2">
+              <h1 class="text-[24px] leading-none font-semibold tracking-[-0.025em] text-[#111317]">
+                Equivalent <em class="font-editorial italic font-normal text-[1.18em]">set</em>
+              </h1>
+              <button
+                type="button"
+                onclick="showToast('Opening N-way Candidate Compare for ${r.equivalentSet.length} tied fonts →')"
+                class="font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+              >
+                Compare the set →
+              </button>
+            </div>
+
+            <!-- Flush Hairline Tied Fonts List -->
+            <div class="mt-2.5 border-t border-[#E4E6EB] divide-y divide-[#F0F1F4]">
+              ${tiedRows}
+            </div>
+
+            <!-- 3-Column Hairline Metric Plate -->
+            <div class="grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+              <div class="py-2 pr-2">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">
+                  <span class="text-[#0062E6] mr-1">=</span>Equivalent
+                </div>
+              </div>
+              <div class="py-2 px-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Spread</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">${b.spread.toFixed(3)}</div>
+              </div>
+              <div class="py-2 pl-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Fonts</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">${r.equivalentSet.length}</div>
+              </div>
+            </div>
+
+            <p class="mt-2.5 text-[13px] leading-[1.45] text-[#5C626E]">
+              These fonts draw your text identically. Any of them reproduces the screenshot.
+            </p>
+
+            <!-- Clickable Disambiguation Strip -->
+            <button
+              type="button"
+              onclick="showToast('Opening N-way Candidate Compare (disambiguating: a G R t 1) →')"
+              class="mt-2.5 w-full text-left py-2 border-y border-[#E4E6EB] hover:bg-[#FAFAFA] transition-colors duration-150 cursor-pointer group"
+            >
+              <div class="flex flex-wrap items-center gap-1.5 text-[12px] text-[#5C626E]">
+                <span>A sample containing</span>
+                <span class="inline-flex items-center gap-1 mx-0.5">${keycaps}</span>
+                <span>would separate them.</span>
+                <span class="ml-auto font-mono-tab text-[10.5px] text-[#0062E6] opacity-75 group-hover:opacity-100">Compare →</span>
+              </div>
+            </button>
+          </div>
+        `;
+      } else if (r.verdict === 'approximate') {
+        verdictHeaderMount.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#B45309]">
+              <span>CLOSEST REPRODUCIBLE</span>
+              <span class="px-1.5 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#5C626E]">${b.license}</span>
+            </div>
+
+            <div class="mt-1 flex items-baseline justify-between gap-2">
+              <h1 class="text-[28px] leading-none font-semibold tracking-[-0.03em] text-[#111317]" style="font-family: ${b.cssFamily};">
+                ${b.family}
+              </h1>
+              <span class="font-mono-tab text-[12px] text-[#5C626E]">
+                ${b.weightName} <strong class="font-semibold text-[#111317]">${b.weight}</strong>
+              </span>
+            </div>
+
+            <!-- 3-Column Hairline Metric Plate -->
+            <div class="mt-2.5 grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+              <div class="py-2 pr-2">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">
+                  <span class="text-[#B45309] mr-1">≈</span>Approximate
+                </div>
+              </div>
+              <div class="py-2 px-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Residual</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#B45309]">${b.score.toFixed(3)}</div>
+              </div>
+              <div class="py-2 pl-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Margin</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#5C626E]">+${b.margin.toFixed(3)}</div>
+              </div>
+            </div>
+
+            <p class="mt-2.5 text-[13px] leading-[1.45] text-[#5C626E]">
+              No font in the index matches exactly. This is the closest font that reproduces the screenshot.
+            </p>
+          </div>
+        `;
+      } else {
+        // A4: Unknown
+        verdictHeaderMount.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#6B7280]">
+              <span>NOT IN INDEX</span>
+              <span class="text-[#8A919E]">298 FAMILIES</span>
+            </div>
+
+            <h1 class="mt-1 text-[24px] leading-none font-semibold tracking-[-0.025em] text-[#111317]">
+              Font not <em class="font-editorial italic font-normal text-[1.18em]">found</em>
+            </h1>
+
+            <!-- Closest Open Alternative Hairline Row -->
+            <div class="mt-2.5 py-2 border-t border-[#E4E6EB] flex items-baseline justify-between gap-2">
+              <span class="text-[12px] text-[#5C626E]">Closest open alternative</span>
+              <div class="flex items-baseline gap-1.5">
+                <span class="text-[15px] font-semibold text-[#111317]" style="font-family: ${b.cssFamily};">${b.family}</span>
+                <span class="font-mono-tab text-[9.5px] px-1 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#8A919E]">${b.license}</span>
+              </div>
+            </div>
+
+            <!-- 3-Column Hairline Metric Plate -->
+            <div class="grid grid-cols-3 border-y border-[#E4E6EB] divide-x divide-[#E4E6EB]">
+              <div class="py-2 pr-2">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Verdict</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">
+                  <span class="text-[#6B7280] mr-1">×</span>Unknown
+                </div>
+              </div>
+              <div class="py-2 px-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Residual</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#6B7280]">${b.score.toFixed(2)}</div>
+              </div>
+              <div class="py-2 pl-2.5">
+                <div class="font-mono-tab text-[9.5px] uppercase tracking-[0.06em] text-[#8A919E]">Index</div>
+                <div class="mt-0.5 font-mono-tab text-[12px] font-semibold text-[#111317]">298 families</div>
+              </div>
+            </div>
+
+            <p class="mt-2.5 text-[13px] leading-[1.45] text-[#5C626E]">
+              This font isn’t one of the 298 open-licence families TypeTrace knows. It may be a commercial or custom font.
+            </p>
+
+            <!-- Next Steps Hairline List -->
+            <div class="mt-2.5 border-y border-[#E4E6EB] divide-y divide-[#F0F1F4]">
+              <button
+                type="button"
+                onclick="copyActiveSnippet()"
+                class="w-full py-2 flex items-center justify-between text-left text-[12.5px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+              >
+                <span>Use the closest open alternative</span>
+                <span class="font-mono-tab text-[11px]">Copy CSS →</span>
+              </button>
+              <button
+                type="button"
+                onclick="showToast('URL inspection mode — coming in next milestone')"
+                class="w-full py-2 flex items-center justify-between text-left text-[12.5px] text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+              >
+                <span>Paste the page URL for an exact answer</span>
+                <span class="font-mono-tab text-[10px] text-[#8A919E]">URL mode</span>
+              </button>
+              <button
+                type="button"
+                onclick="showToast('WhatFontIs fallback — configure API key in settings')"
+                class="w-full py-2 flex items-center justify-between text-left text-[12.5px] text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+              >
+                <span>Identify the original with WhatFontIs</span>
+                <span class="font-mono-tab text-[10px] text-[#8A919E]">Fallback</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // COMPONENT C: FLUSH HAIRLINE WARNINGS AREA (Max 3 visible + "+N more")
+    // -------------------------------------------------------------------------
+    function renderWarnings() {
+      const r = getActiveRegion();
+      if (!r.warnings || r.warnings.length === 0) {
+        warningsMount.innerHTML = '';
+        return;
+      }
+
+      const maxVisible = 3;
+      const visibleList = state.warningsExpanded ? r.warnings : r.warnings.slice(0, maxVisible);
+      const hiddenCount = r.warnings.length - visibleList.length;
+
+      const rowsHTML = visibleList
+        .map((w) => {
+          if (w.type === 'dpr') {
+            const labelText = state.dprUserSet ? `DPR set to ${state.dpr}×` : `DPR assumed ${state.dpr}×`;
+            return `
+              <div class="py-2 flex items-center justify-between gap-2.5">
+                <div class="min-w-0">
+                  <div class="text-[12px] font-semibold text-[#111317]">
+                    <span class="font-mono-tab text-[#B45309] mr-1.5">§</span>${labelText}
+                  </div>
+                  <div class="text-[11.5px] text-[#5C626E] pl-4">${w.desc}</div>
+                </div>
+                <div class="shrink-0 flex items-center p-0.5 rounded-[4px] border border-[#CBD0D8] bg-[#FAFAFA]" role="group" aria-label="Device pixel ratio">
+                  ${[1, 2, 3]
+                    .map(
+                      (val) => `
+                        <button
+                          type="button"
+                          data-dpr="${val}"
+                          class="dpr-btn font-mono-tab text-[11px] px-2 py-0.5 rounded-[3px] transition-colors duration-150 cursor-pointer"
+                          style="background-color:${state.dpr === val ? '#111317' : 'transparent'}; color:${state.dpr === val ? '#FFFFFF' : '#5C626E'};"
+                        >${val}×</button>
+                      `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `;
+          }
+
+          if (w.type === 'ocr') {
+            return `
+              <div class="py-2">
+                <div class="flex items-start justify-between gap-2.5">
+                  <div class="min-w-0">
+                    <div class="text-[12px] font-semibold text-[#111317]">
+                      <span class="font-mono-tab text-[#B45309] mr-1.5">§</span>${w.label}
+                    </div>
+                    <div class="text-[11.5px] text-[#5C626E] pl-4">${w.desc}</div>
+                  </div>
+                  <button
+                    id="editOcrBtn"
+                    type="button"
+                    class="shrink-0 font-mono-tab text-[11px] font-medium text-[#0062E6] hover:text-[#111317] transition-colors cursor-pointer"
+                  >
+                    ${state.editingOcr ? 'Cancel' : 'Edit text →'}
+                  </button>
+                </div>
+                ${
+                  state.editingOcr
+                    ? `
+                      <div class="mt-2 pl-4 flex items-center gap-1.5">
+                        <input
+                          id="ocrFixInput"
+                          type="text"
+                          value="${r.text.replace(/"/g, '&quot;')}"
+                          aria-label="Edit recognised text"
+                          class="flex-1 min-w-0 h-7 px-2 rounded-[3px] border border-[#0062E6] bg-white text-[12px] text-[#111317]"
+                        />
+                        <button
+                          id="ocrRerunBtn"
+                          type="button"
+                          class="h-7 px-2.5 rounded-[3px] bg-[#111317] text-white font-mono-tab text-[11px] font-medium cursor-pointer"
+                        >
+                          Re-run
+                        </button>
+                      </div>
+                    `
+                    : ''
+                }
+              </div>
+            `;
+          }
+
+          return `
+            <div class="py-2">
+              <div class="text-[12px] font-semibold text-[#111317]">
+                <span class="font-mono-tab text-[#B45309] mr-1.5">§</span>${w.label}
+              </div>
+              <div class="text-[11.5px] text-[#5C626E] pl-4">${w.desc}</div>
+            </div>
+          `;
+        })
+        .join('');
+
+      const overflowToggle =
+        r.warnings.length > maxVisible
+          ? `
+            <button
+              id="toggleWarningsBtn"
+              type="button"
+              class="pt-1.5 font-mono-tab text-[11px] font-medium text-[#5C626E] hover:text-[#111317] transition-colors cursor-pointer"
+            >
+              ${hiddenCount > 0 ? `+${hiddenCount} more` : 'Show fewer'}
+            </button>
+          `
+          : '';
+
+      warningsMount.innerHTML = `
+        <div class="border-b border-[#E4E6EB] pb-2">
+          <div class="divide-y divide-[#F0F1F4]">${rowsHTML}</div>
+          ${overflowToggle}
+        </div>
+      `;
+
+      // Bind DPR buttons
+      warningsMount.querySelectorAll('.dpr-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.dpr = Number(btn.dataset.dpr);
+          state.dprUserSet = true;
+          updateUI();
+          showToast(`DPR set to ${state.dpr}× / Size recalculated`);
+        });
+      });
+
+      // Bind Overflow Toggle
+      const toggleBtn = document.getElementById('toggleWarningsBtn');
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          state.warningsExpanded = !state.warningsExpanded;
+          renderWarnings();
+        });
+      }
+
+      // Bind Inline OCR Edit & Re-run
+      const editOcrBtn = document.getElementById('editOcrBtn');
+      if (editOcrBtn) {
+        editOcrBtn.addEventListener('click', () => {
+          state.editingOcr = !state.editingOcr;
+          renderWarnings();
+          if (state.editingOcr) {
+            const inp = document.getElementById('ocrFixInput');
+            if (inp) { inp.focus(); inp.select(); }
+          }
+        });
+      }
+      const ocrRerunBtn = document.getElementById('ocrRerunBtn');
+      if (ocrRerunBtn) {
+        ocrRerunBtn.addEventListener('click', () => {
+          const inp = document.getElementById('ocrFixInput');
+          const nextText = (inp && inp.value.trim()) || r.text;
+          r.text = nextText;
+          r.glyphs = Array.from(nextText).map((ch, i) => ({
+            char: ch,
+            error: ch === ' ' ? 0.008 : 0.072 + (i % 3) * 0.014
+          }));
+          r.warnings = r.warnings.filter((w) => w.id !== 'ocr');
+          state.editingOcr = false;
+          buildSpecimenLayers();
+          updateUI();
+          showToast(`Re-ran fit with known text: "${nextText}"`);
+        });
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // COMPONENT B: UNCERTAINTY-AWARE PARAMETERS (Zero Confidence Bars)
+    // -------------------------------------------------------------------------
+    function renderParameters() {
+      const r = getActiveRegion();
+      const b = r.best;
+      const cssPx = Math.round(b.physicalPx / state.dpr);
+      const isSizeUnres = Boolean(b.sizeRangeUnresolvable);
+      const isTrackUnres = Boolean(b.trackingUnresolvable);
+
+      // Update hover guide labels on the canvas
+      guideCapLabel.textContent = `${cssPx}.0 px`;
+      guideWeightLabel.textContent = b.variableAxis
+        ? `stem 5.4 px · wght ${b.variableAxis}`
+        : `stem 4.8 px · ${b.weight}`;
+      guideTrackingLabel.textContent = `tracking ${formatTrackingUI(b.trackingEm)}`;
+
+      parametersMount.innerHTML = `
+        <div class="pt-2 border-t border-[#E4E6EB]">
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E]">Parameters</h2>
+            <span class="font-mono-tab text-[9.5px] text-[#8A919E]">Hover row to show guide</span>
+          </div>
+
+          <div class="divide-y divide-[#F0F1F4]">
+            <!-- Weight Row (Variable font shows wght axis beside CSS value) -->
+            <div data-param-guide="weight" class="param-row py-2 -mx-1.5 px-1.5 rounded-[3px] hover:bg-[#FAFAFA] transition-colors">
+              <div class="grid grid-cols-[104px_1fr_auto] items-baseline gap-2">
+                <span class="text-[13px] text-[#5C626E]">Weight</span>
+                <span class="font-mono-tab text-[13px] font-medium text-[#111317]">
+                  ${b.weight}
+                </span>
+                <span class="font-mono-tab text-[11.5px] text-[#8A919E] text-right">
+                  ${b.variableAxis ? `wght ${b.variableAxis}` : b.weightName.toLowerCase()}
+                </span>
+              </div>
+            </div>
+
+            <!-- Size Row (Resolved ±tolerance OR Unresolvable range + § marginalia) -->
+            <div data-param-guide="size" class="param-row py-2 -mx-1.5 px-1.5 rounded-[3px] hover:bg-[#FAFAFA] transition-colors">
+              <div class="grid grid-cols-[104px_1fr_auto] items-baseline gap-2">
+                <span class="text-[13px] text-[#5C626E]">Size</span>
+                <span class="font-mono-tab text-[13px] font-medium ${isSizeUnres ? 'text-[#8A919E]' : 'text-[#111317]'}">
+                  ${isSizeUnres ? b.sizeRangeUnresolvable : `${cssPx} px`}
+                </span>
+                <span class="font-mono-tab text-[11.5px] text-[#8A919E] text-right">
+                  ${isSizeUnres ? 'range only' : b.sizeTolerance}
+                </span>
+              </div>
+              ${
+                isSizeUnres
+                  ? `<div class="mt-1 text-[11px] leading-snug text-[#5C626E]"><span class="font-mono-tab text-[#B45309] mr-1">§</span>Too small to measure exactly. Any value in this range looks the same.</div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Letter Spacing Row (Range OR Unresolvable + § marginalia) -->
+            <div data-param-guide="tracking" class="param-row py-2 -mx-1.5 px-1.5 rounded-[3px] hover:bg-[#FAFAFA] transition-colors">
+              <div class="grid grid-cols-[104px_1fr_auto] items-baseline gap-2">
+                <span class="text-[13px] text-[#5C626E]">Letter spacing</span>
+                <span class="font-mono-tab text-[13px] font-medium ${isTrackUnres ? 'text-[#8A919E]' : 'text-[#111317]'}">
+                  ${formatTrackingUI(b.trackingEm)}
+                </span>
+                <span class="font-mono-tab text-[11.5px] text-[#8A919E] text-right">
+                  ${isTrackUnres ? b.trackingUnresolvable : b.trackingRange}
+                </span>
+              </div>
+              ${
+                isTrackUnres
+                  ? `<div class="mt-1 text-[11px] leading-snug text-[#5C626E]"><span class="font-mono-tab text-[#B45309] mr-1">§</span>Too small to measure exactly. Any value in this range looks the same.</div>`
+                  : ''
+              }
+            </div>
+
+            <!-- Line Height Row (Not applicable) -->
+            <div class="py-2 -mx-1.5 px-1.5">
+              <div class="grid grid-cols-[104px_1fr_auto] items-baseline gap-2">
+                <span class="text-[13px] text-[#5C626E]">Line height</span>
+                <span class="font-mono-tab text-[13px] text-[#8A919E]">—</span>
+                <span class="font-mono-tab text-[11.5px] text-[#8A919E] text-right">one line only</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Hover on parameter rows illuminates the matching drafting guide on the Evidence Canvas
+      parametersMount.querySelectorAll('.param-row').forEach((row) => {
+        const key = row.dataset.paramGuide;
+        row.addEventListener('mouseenter', () => {
+          if (state.selectedGlyph !== null) return;
+          guideSize.classList.toggle('is-visible', key === 'size');
+          guideWeight.classList.toggle('is-visible', key === 'weight');
+          guideTracking.classList.toggle('is-visible', key === 'tracking');
+        });
+        row.addEventListener('mouseleave', () => {
+          guideSize.classList.remove('is-visible');
+          guideWeight.classList.remove('is-visible');
+          guideTracking.classList.remove('is-visible');
+        });
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // RANKED CANDIDATES PLATE
+    // -------------------------------------------------------------------------
+    function renderCandidates() {
+      const r = getActiveRegion();
+      candidatesMount.innerHTML = `
+        <div class="pt-2 border-t border-[#E4E6EB]">
+          <h2 class="font-mono-tab text-[10px] uppercase tracking-[0.08em] text-[#8A919E] mb-1.5">
+            Candidates
+          </h2>
+          <div class="divide-y divide-[#F0F1F4]">
+            ${r.candidates
+              .map((c, idx) => {
+                const isFirst = idx === 0;
+                const scoreColor =
+                  isFirst && r.verdict === 'match'
+                    ? '#0E9F6E'
+                    : c.tied
+                    ? '#0062E6'
+                    : '#5C626E';
+                return `
+                  <div class="group h-8 px-1.5 -mx-1.5 flex items-center justify-between text-[13px] ${
+                    isFirst ? 'bg-[#FAFAFA]' : 'hover:bg-[#FAFAFA]'
+                  } transition-colors duration-150">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="h-4 min-w-[20px] px-1 rounded-[2px] border ${
+                        isFirst ? 'border-[#CBD0D8] text-[#111317] font-semibold' : 'border-[#E4E6EB] text-[#5C626E] font-medium'
+                      } bg-white font-mono-tab text-[9.5px] flex items-center justify-center">0${idx + 1}</span>
+                      <span class="${isFirst ? 'font-semibold' : 'font-medium'} text-[#111317] truncate">${c.family}</span>
+                      <span class="font-mono-tab text-[9.5px] px-1 py-0.5 rounded-[2px] border border-[#E4E6EB] text-[#8A919E]">${c.license}</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                      ${
+                        !isFirst
+                          ? `<button type="button" onclick="showToast('Opening Candidate Compare: ${r.best.family} vs. ${c.family} →')" class="opacity-0 group-hover:opacity-100 focus:opacity-100 font-mono-tab text-[10.5px] font-medium text-[#0062E6] transition-opacity cursor-pointer">Compare →</button>`
+                          : ''
+                      }
+                      <span class="font-mono-tab text-[12px] ${isFirst ? 'font-semibold' : ''}" style="color:${scoreColor};">${c.score.toFixed(3)}</span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // ADAPTIVE CODE GENERATOR (CSS / rem / Tailwind / JSON per Verdict + DPR)
+    // -------------------------------------------------------------------------
+    function getRegionCssBlock(r) {
+      const b = r.best;
+      const px = Math.round(b.physicalPx / state.dpr);
+      const famStack =
+        r.verdict === 'equivalent_set'
+          ? r.equivalentSet.map((f) => `'${f.family}'`).join(', ') + ', sans-serif'
+          : `'${b.family}', sans-serif`;
+
+      const headerComment =
+        r.verdict === 'approximate'
+          ? '/* closest match, not exact */\n'
+          : r.verdict === 'unknown'
+          ? '/* closest open alternative; original font unknown */\n'
+          : '';
+
+      return (
+        `${headerComment}` +
+        `font-family: ${famStack};\n` +
+        `font-weight: ${b.weight};\n` +
+        `font-size: ${px}px;\n` +
+        `letter-spacing: ${b.trackingEm.toFixed(3)}em;`
+      );
+    }
+
+    function getRawSnippet() {
+      const r = getActiveRegion();
+      const b = r.best;
+      const px = Math.round(b.physicalPx / state.dpr);
+      const rem = (px / 16).toFixed(px % 16 === 0 ? 0 : 2);
+
+      if (state.format === 'CSS') return getRegionCssBlock(r);
+
+      const famStack =
+        r.verdict === 'equivalent_set'
+          ? r.equivalentSet.map((f) => `'${f.family}'`).join(', ') + ', sans-serif'
+          : `'${b.family}', sans-serif`;
+
+      if (state.format === 'rem') {
+        const headerComment =
+          r.verdict === 'approximate'
+            ? '/* closest match, not exact */\n'
+            : r.verdict === 'unknown'
+            ? '/* closest open alternative; original font unknown */\n'
+            : '';
+        return `${headerComment}font-family: ${famStack};\nfont-weight: ${b.weight};\nfont-size: ${rem}rem;\nletter-spacing: ${b.trackingEm.toFixed(3)}em;`;
+      }
+
+      if (state.format === 'Tailwind') {
+        const weightCls = b.weight >= 600 ? 'font-semibold' : 'font-medium';
+        return `font-['${b.family}'] ${weightCls} text-[${px}px] tracking-[${b.trackingEm.toFixed(3)}em]`;
+      }
+
+      return JSON.stringify(
+        {
+          verdict: r.verdict,
+          fontFamily: r.verdict === 'equivalent_set' ? r.equivalentSet.map((f) => f.family) : b.family,
+          fontWeight: b.weight,
+          ...(b.variableAxis ? { variableWeightAxis: b.variableAxis } : {}),
+          fontSizePx: px,
+          letterSpacingEm: b.trackingEm,
+          dpr: state.dpr
+        },
+        null,
+        2
+      );
+    }
+
+    function renderHighlightedSnippet() {
+      const r = getActiveRegion();
+      const b = r.best;
+      const px = Math.round(b.physicalPx / state.dpr);
+      const rem = (px / 16).toFixed(px % 16 === 0 ? 0 : 2);
+      const p = (t) => `<span style="color:var(--syn-prop)">${t}</span>`;
+      const v = (t) => `<span style="color:var(--syn-val)">${t}</span>`;
+      const s = (t) => `<span style="color:var(--syn-str)">${t}</span>`;
+      const u = (t) => `<span style="color:var(--syn-punct)">${t}</span>`;
+      const c = (t) => `<span style="color:var(--syn-comment);font-style:italic">${t}</span>`;
+
+      const commentLine =
+        r.verdict === 'approximate'
+          ? `${c('/* closest match, not exact */')}\n`
+          : r.verdict === 'unknown'
+          ? `${c('/* closest open alternative; original font unknown */')}\n`
+          : '';
+
+      const famHtml =
+        r.verdict === 'equivalent_set'
+          ? r.equivalentSet.map((f) => s(`'${f.family}'`)).join(u(', ')) + u(', sans-serif;')
+          : `${s(`'${b.family}'`)}${u(', sans-serif;')}`;
+
+      const trackDisp = b.trackingEm < 0 ? `−${Math.abs(b.trackingEm).toFixed(3)}em` : `${b.trackingEm.toFixed(3)}em`;
+
+      if (state.format === 'CSS') {
+        codeOutput.innerHTML =
+          commentLine +
+          `${p('font-family')}${u(': ')}${famHtml}\n` +
+          `${p('font-weight')}${u(': ')}${v(b.weight)}${u(';')}\n` +
+          `${p('font-size')}${u(': ')}${v(px + 'px')}${u(';')}\n` +
+          `${p('letter-spacing')}${u(': ')}${v(trackDisp)}${u(';')}`;
+      } else if (state.format === 'rem') {
+        codeOutput.innerHTML =
+          commentLine +
+          `${p('font-family')}${u(': ')}${famHtml}\n` +
+          `${p('font-weight')}${u(': ')}${v(b.weight)}${u(';')}\n` +
+          `${p('font-size')}${u(': ')}${v(rem + 'rem')}${u(';')}\n` +
+          `${p('letter-spacing')}${u(': ')}${v(trackDisp)}${u(';')}`;
+      } else if (state.format === 'Tailwind') {
+        const weightCls = b.weight >= 600 ? 'font-semibold' : 'font-medium';
+        codeOutput.innerHTML =
+          `${s(`font-['${b.family}']`)} ${p(weightCls)}\n` +
+          `${p(`text-[${px}px]`)} ${p(`tracking-[${b.trackingEm.toFixed(3)}em]`)}`;
+      } else {
+        codeOutput.textContent = getRawSnippet();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // EVIDENCE CANVAS & 3.4× GLYPH MICROSCOPE
+    // -------------------------------------------------------------------------
+    function buildSpecimenLayers() {
+      const r = getActiveRegion();
+      specimenTextWrap.style.fontFamily = r.best.cssFamily;
+      specimenTextWrap.style.fontWeight = String(r.best.weight);
+      specimenTextWrap.style.letterSpacing = `${r.best.trackingEm}em`;
+
+      const makeSpans = (isDiff) =>
+        r.glyphs
+          .map((g, i) => {
+            const ch = g.char === ' ' ? '&nbsp;' : g.char;
+            let diffClass = '';
+            if (isDiff) {
+              diffClass = g.error >= 0.07 ? 'diff-high' : g.error >= 0.04 ? 'diff-med' : 'diff-low';
+            }
+            return `<span class="glyph-char ${diffClass}" data-idx="${i}">${ch}</span>`;
+          })
+          .join('');
+
+      layerOriginal.innerHTML = makeSpans(false);
+      layerReconstruct.innerHTML = makeSpans(false);
+      layerDifference.innerHTML = makeSpans(true);
+    }
+
+    function getGlyphMetrics(idx) {
+      const spans = layerOriginal.querySelectorAll('.glyph-char');
+      const el = spans[idx];
+      if (!el) return null;
+      const w = el.offsetWidth;
+      const h = el.offsetHeight;
+      const left = el.offsetLeft;
+      const top = el.offsetTop;
+      const wrapW = specimenTextWrap.offsetWidth;
+      const wrapH = specimenTextWrap.offsetHeight;
+      return { left, top, w, h, dx: (left + w / 2) - (wrapW / 2), dy: (top + h / 2) - (wrapH / 2) };
+    }
+
+    function buildGlyphGeoSVG(ch, w, h, err) {
+      const accent = err >= 0.06 ? '#FF6B00' : '#0062E6';
+      const pad = 6;
+      const x0 = -pad, y0 = -pad, x1 = w + pad, y1 = h + pad;
+      const xhY = h * 0.30, baseY = h * 0.85;
+      return `
+        <line x1="0" y1="${y0}" x2="0" y2="${y1}" stroke="rgba(17,19,23,0.22)" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />
+        <line x1="${w.toFixed(1)}" y1="${y0}" x2="${w.toFixed(1)}" y2="${y1}" stroke="rgba(17,19,23,0.22)" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />
+        <line x1="${(x0 - 8).toFixed(1)}" y1="${xhY.toFixed(1)}" x2="${(x1 + 8).toFixed(1)}" y2="${xhY.toFixed(1)}" stroke="rgba(0,98,230,0.32)" stroke-width="1" stroke-dasharray="2 3" vector-effect="non-scaling-stroke" />
+        <line x1="${(x0 - 8).toFixed(1)}" y1="${baseY.toFixed(1)}" x2="${(x1 + 8).toFixed(1)}" y2="${baseY.toFixed(1)}" stroke="rgba(17,19,23,0.30)" stroke-width="1" vector-effect="non-scaling-stroke" />
+        <path d="M ${x0} ${y0 + 5} V ${y0} H ${x0 + 5}" stroke="${accent}" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+        <path d="M ${x1 - 5} ${y0} H ${x1} V ${y0 + 5}" stroke="${accent}" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+        <path d="M ${x0} ${y1 - 5} V ${y1} H ${x0 + 5}" stroke="${accent}" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+        <path d="M ${x1 - 5} ${y1} H ${x1} V ${y1 - 5}" stroke="${accent}" stroke-width="1.2" vector-effect="non-scaling-stroke" />
+      `;
+    }
+
+    function renderGlyphStrip() {
+      const r = getActiveRegion();
+      glyphStrip.innerHTML = r.glyphs
+        .map((g, i) => {
+          const isSelected = state.selectedGlyph === i;
+          const isOutlier = g.error >= 0.06;
+          const displayChar = g.char === ' ' ? '␣' : g.char;
+          const barColor = g.error >= 0.06 ? '#FF6B00' : g.error >= 0.04 ? '#0066FF' : '#0E9F6E';
+          const barWidth = Math.max(18, Math.min(100, Math.round((g.error / 0.1) * 100)));
+
+          return `
+            <button
+              type="button"
+              role="option"
+              aria-selected="${isSelected}"
+              data-glyph="${i}"
+              title="'${g.char === ' ' ? 'space' : g.char}' residual: ${g.error.toFixed(3)}"
+              class="foundry-keycap shrink-0 ${isSelected ? 'is-selected' : isOutlier ? 'is-outlier' : ''}"
+            >
+              <span aria-hidden="true" class="keycap-vf pointer-events-none absolute top-1 left-1 w-1.5 h-1.5 border-t border-l ${isSelected ? 'border-[#60A5FA]' : 'border-[#0062E6]'}"></span>
+              <span aria-hidden="true" class="keycap-vf pointer-events-none absolute top-1 right-1 w-1.5 h-1.5 border-t border-r ${isSelected ? 'border-[#60A5FA]' : 'border-[#0062E6]'}"></span>
+              <span class="text-[14px] leading-none font-medium" style="font-family: ${r.best.cssFamily};">${displayChar}</span>
+              <span class="w-full h-[2.5px] rounded-[1px] ${isSelected ? 'bg-white/20' : 'bg-[#EBEEF2]'} overflow-hidden">
+                <span class="block h-full" style="width:${barWidth}%; background-color:${barColor};"></span>
+              </span>
+            </button>
+          `;
+        })
+        .join('');
+
+      glyphStrip.querySelectorAll('button[data-glyph]').forEach((btn) => {
+        const idx = Number(btn.dataset.glyph);
+        btn.addEventListener('click', () => {
+          if (state.selectedGlyph === idx) {
+            state.selectedGlyph = null;
+            state.zoom = 200;
+          } else {
+            state.selectedGlyph = idx;
+            state.zoom = 340;
+          }
+          updateUI();
+        });
+        btn.addEventListener('mouseenter', () => {
+          state.hoveredGlyph = idx;
+          syncHoverPreview();
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (state.hoveredGlyph === idx) {
+            state.hoveredGlyph = null;
+            syncHoverPreview();
+          }
+        });
+      });
+    }
+
+    function syncHoverPreview() {
+      const r = getActiveRegion();
+      layerOriginal.querySelectorAll('.glyph-char').forEach((sp, i) => {
+        sp.classList.toggle('is-hovered', state.selectedGlyph === null && state.hoveredGlyph === i);
+      });
+      if (state.selectedGlyph === null && state.hoveredGlyph !== null) {
+        const g = r.glyphs[state.hoveredGlyph];
+        glyphHint.textContent = `Zoom '${g.char === ' ' ? 'space' : g.char}' / err ${g.error.toFixed(3)} ↗`;
+      } else if (state.selectedGlyph === null) {
+        glyphHint.textContent = 'Click any keycap to zoom 3.4× with drafting geometry';
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // MASTER UI SYNC
+    // -------------------------------------------------------------------------
+    function updateUI() {
+      const r = getActiveRegion();
+      const isMicroscope = state.selectedGlyph !== null;
+
+      renderRegionTabs();
+      renderVerdictHeader();
+      renderWarnings();
+      renderParameters();
+      renderCandidates();
+
+      // Mode buttons
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.style.backgroundColor = active ? '#111317' : 'transparent';
+        btn.style.color = active ? '#FFFFFF' : '#5C626E';
+        const kbd = btn.querySelector('.mode-kbd');
+        kbd.style.opacity = active ? '0.65' : '0.8';
+        kbd.style.backgroundColor = active ? 'rgba(255,255,255,0.14)' : 'rgba(128,128,128,0.14)';
+      });
+
+      overlayControls.classList.toggle('hidden', state.mode !== 'Overlay');
+      overlayControls.classList.toggle('flex', state.mode === 'Overlay');
+
+      // Evidence Layers
+      if (isMicroscope) {
+        sliderDivider.style.display = 'none';
+        sliderInput.style.display = 'none';
+        layerReconstruct.style.display = 'block';
+        layerReconstruct.style.clipPath = 'none';
+        layerReconstruct.style.opacity = '0.32';
+        layerReconstruct.style.mixBlendMode = 'normal';
+        layerDifference.classList.add('hidden');
+        const g = r.glyphs[state.selectedGlyph];
+        labelLeft.textContent = `GLYPH '${g.char === ' ' ? 'SPACE' : g.char}' / ERR ${g.error.toFixed(3)}`;
+        labelRight.textContent = '3.4× MICROSCOPE / ← → TO STEP';
+      } else if (state.mode === 'Slider') {
+        sliderDivider.style.display = 'block';
+        sliderInput.style.display = 'block';
+        sliderDivider.style.left = `${state.split}%`;
+        sliderInput.value = state.split;
+        layerReconstruct.style.display = 'block';
+        layerReconstruct.style.opacity = '1';
+        layerReconstruct.style.mixBlendMode = 'normal';
+        layerReconstruct.style.clipPath = `inset(0 0 0 ${state.split}%)`;
+        layerDifference.classList.add('hidden');
+        labelLeft.textContent = 'ORIGINAL';
+        labelRight.textContent = `RECONSTRUCTION / ${r.best.family.toUpperCase()} ${r.best.weight}`;
+      } else if (state.mode === 'Overlay') {
+        sliderDivider.style.display = 'none';
+        sliderInput.style.display = 'none';
+        layerReconstruct.style.display = 'block';
+        layerReconstruct.style.clipPath = 'none';
+        layerReconstruct.style.opacity = (state.opacity / 100).toFixed(2);
+        layerReconstruct.style.mixBlendMode = state.blendMode;
+        layerDifference.classList.add('hidden');
+        labelLeft.textContent = `ONION-SKIN / ${state.opacity}%`;
+        labelRight.textContent = `BLEND: ${state.blendMode.toUpperCase()}`;
+      } else {
+        sliderDivider.style.display = 'none';
+        sliderInput.style.display = 'none';
+        layerReconstruct.style.display = 'none';
+        layerDifference.classList.remove('hidden');
+        labelLeft.textContent = 'RESIDUAL HEATMAP';
+        labelRight.textContent = `MEAN ERROR / ${r.best.score.toFixed(3)}`;
+      }
+
+      // Canvas BG Swatches
+      evidenceCanvas.classList.remove('canvas-bg-grey', 'canvas-bg-light', 'canvas-bg-dark', 'canvas-bg-checker');
+      evidenceCanvas.classList.add(`canvas-bg-${state.canvasBg}`);
+      layerOriginal.style.color = state.canvasBg === 'dark' ? '#F3F5F8' : '#111317';
+      document.querySelectorAll('.bg-swatch').forEach((s) => {
+        const active = s.dataset.bg === state.canvasBg;
+        s.style.boxShadow = active ? '0 0 0 2px #0062E6' : 'none';
+        s.style.transform = active ? 'scale(1.15)' : 'scale(1)';
+      });
+
+      // Zoom & Glyph Microscope
+      zoomVal.textContent = state.zoom;
+      if (isMicroscope) {
+        const m = getGlyphMetrics(state.selectedGlyph);
+        const g = r.glyphs[state.selectedGlyph];
+        const zoomScale = window.innerWidth < 640 ? 2.4 : 3.4;
+        if (m) {
+          specimenViewport.style.transform = `scale(${zoomScale}) translate3d(${(-m.dx).toFixed(2)}px, ${(-m.dy).toFixed(2)}px, 0)`;
+          glyphInspectGeo.style.left = `${m.left.toFixed(2)}px`;
+          glyphInspectGeo.style.top = `${m.top.toFixed(2)}px`;
+          glyphInspectGeo.style.width = `${m.w.toFixed(2)}px`;
+          glyphInspectGeo.style.height = `${m.h.toFixed(2)}px`;
+          glyphInspectGeo.setAttribute('viewBox', `0 0 ${Math.max(1, m.w).toFixed(2)} ${Math.max(1, m.h).toFixed(2)}`);
+          glyphInspectGeo.innerHTML = buildGlyphGeoSVG(g.char, m.w, m.h, g.error);
+          glyphInspectGeo.classList.add('geo-active');
+        }
+        [layerOriginal, layerReconstruct, layerDifference].forEach((layer) => {
+          layer.querySelectorAll('.glyph-char').forEach((sp, i) => {
+            sp.style.opacity = i === state.selectedGlyph ? '1' : '0.14';
+            sp.classList.remove('is-hovered');
+          });
+        });
+        glyphHint.textContent = `Inspecting '${g.char === ' ' ? 'space' : g.char}' / err ${g.error.toFixed(3)} / ← → step`;
+        resetGlyphBtn.classList.remove('hidden');
+      } else {
+        const scaleMap = { 100: 0.82, 200: 1.08, 340: 1.95 };
+        specimenViewport.style.transform = `scale(${scaleMap[state.zoom] || 1.08}) translate3d(0px, 0px, 0)`;
+        glyphInspectGeo.classList.remove('geo-active');
+        [layerOriginal, layerReconstruct, layerDifference].forEach((layer) => {
+          layer.querySelectorAll('.glyph-char').forEach((sp) => { sp.style.opacity = '1'; });
+        });
+        glyphHint.textContent = 'Click any keycap to zoom 3.4× with drafting geometry';
+        resetGlyphBtn.classList.add('hidden');
+      }
+
+      // Format Tabs
+      document.querySelectorAll('.fmt-tab').forEach((tab) => {
+        const active = tab.dataset.fmt === state.format;
+        tab.style.backgroundColor = active ? '#111317' : 'transparent';
+        tab.style.color = active ? '#FFFFFF' : '#5C626E';
+      });
+
+      renderGlyphStrip();
+      renderHighlightedSnippet();
+    }
+
+    // -------------------------------------------------------------------------
+    // CLIPBOARD & TOAST
+    // -------------------------------------------------------------------------
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = message;
+      toast.classList.remove('toast-exit');
+      toast.classList.add('toast-enter');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('toast-enter');
+        toast.classList.add('toast-exit');
+      }, 2200);
+    }
+
+    function copyText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    function copyActiveSnippet() {
+      copyText(getRawSnippet());
+      copyBtn.textContent = 'Copied ✓';
+      showToast(`${state.format} copied to clipboard`);
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+    }
+
+    // -------------------------------------------------------------------------
+    // EVENT LISTENERS & SCOPED KEYBOARD SHORTCUTS
+    // -------------------------------------------------------------------------
+    copyAllCssBtn.addEventListener('click', () => {
+      const combined = REGIONS.map((r) => `/* ${r.index}: ${r.text} */\n${getRegionCssBlock(r)}`).join('\n\n');
+      copyText(combined);
+      copyAllCssBtn.textContent = 'Copied all ✓';
+      showToast('Copied CSS blocks for all 4 regions');
+      setTimeout(() => { copyAllCssBtn.textContent = 'Copy all CSS'; }, 1500);
+    });
+
+    document.querySelectorAll('.mode-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        if (state.selectedGlyph !== null) { state.selectedGlyph = null; state.zoom = 200; }
+        updateUI();
+      });
+    });
+
+    sliderInput.addEventListener('input', (e) => {
+      state.split = Number(e.target.value);
+      sliderDivider.style.left = `${state.split}%`;
+      layerReconstruct.style.clipPath = `inset(0 0 0 ${state.split}%)`;
+    });
+
+    opacitySlider.addEventListener('input', (e) => {
+      state.opacity = Number(e.target.value);
+      opacityVal.textContent = state.opacity;
+      updateUI();
+    });
+
+    blendToggle.addEventListener('click', () => {
+      state.blendMode = state.blendMode === 'normal' ? 'difference' : 'normal';
+      blendToggle.textContent = state.blendMode === 'normal' ? 'Normal' : 'Difference';
+      updateUI();
+    });
+
+    document.querySelectorAll('.bg-swatch').forEach((s) => {
+      s.addEventListener('click', () => { state.canvasBg = s.dataset.bg; updateUI(); });
+    });
+
+    zoomBtn.addEventListener('click', () => {
+      const cycle = [100, 200, 340];
+      state.zoom = cycle[(cycle.indexOf(state.zoom) + 1) % cycle.length];
+      if (state.zoom !== 340) state.selectedGlyph = null;
+      updateUI();
+    });
+
+    resetGlyphBtn.addEventListener('click', () => {
+      state.selectedGlyph = null;
+      state.zoom = 200;
+      updateUI();
+    });
+
+    document.querySelectorAll('.fmt-tab').forEach((tab) => {
+      tab.addEventListener('click', () => { state.format = tab.dataset.fmt; updateUI(); });
+    });
+
+    copyBtn.addEventListener('click', copyActiveSnippet);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') && e.target.id !== 'sliderInput') {
+        return;
+      }
+
+      if (e.key === '[') {
+        e.preventDefault();
+        switchRegion((state.activeRegionIdx - 1 + REGIONS.length) % REGIONS.length);
+      } else if (e.key === ']') {
+        e.preventDefault();
+        switchRegion((state.activeRegionIdx + 1) % REGIONS.length);
+      } else if (e.key === '1') {
+        state.mode = 'Slider'; state.selectedGlyph = null; state.zoom = 200; updateUI();
+      } else if (e.key === '2') {
+        state.mode = 'Overlay'; state.selectedGlyph = null; state.zoom = 200; updateUI();
+      } else if (e.key === '3') {
+        state.mode = 'Difference'; state.selectedGlyph = null; state.zoom = 200; updateUI();
+      } else if ((e.key === 'c' || e.key === 'C') && !e.metaKey && !e.ctrlKey) {
+        copyActiveSnippet();
+      } else if (e.key === 'ArrowLeft') {
+        if (state.selectedGlyph !== null) {
+          e.preventDefault();
+          const len = getActiveRegion().glyphs.length;
+          state.selectedGlyph = (state.selectedGlyph - 1 + len) % len;
+          updateUI();
+        } else if (state.mode === 'Slider') {
+          e.preventDefault();
+          state.split = Math.max(0, state.split - (e.shiftKey ? 10 : 1));
+          updateUI();
+        }
+      } else if (e.key === 'ArrowRight') {
+        if (state.selectedGlyph !== null) {
+          e.preventDefault();
+          const len = getActiveRegion().glyphs.length;
+          state.selectedGlyph = (state.selectedGlyph + 1) % len;
+          updateUI();
+        } else if (state.mode === 'Slider') {
+          e.preventDefault();
+          state.split = Math.min(100, state.split + (e.shiftKey ? 10 : 1));
+          updateUI();
+        }
+      } else if (e.key === 'Escape' && state.selectedGlyph !== null) {
+        state.selectedGlyph = null;
+        state.zoom = 200;
+        updateUI();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.selectedGlyph !== null) updateUI();
+    });
+
+    window.onload = function () {
+      buildPixelRulers();
+      buildSpecimenLayers();
+      updateUI();
+    };
+  </script>
+</body>
+</html>

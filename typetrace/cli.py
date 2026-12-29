@@ -95,6 +95,27 @@ def analyze(
     typer.echo(res.model_dump_json(indent=2))
 
 
+@app.command()
+def serve(
+    host: Annotated[str, typer.Option(help="Bind address.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option(help="Port.")] = 8765,
+) -> None:
+    """Run the REST API (needs the `api` extra: `uv pip install fastapi uvicorn ...`)."""
+    import uvicorn
+
+    from typetrace.api.app import create_app
+
+    uvicorn.run(create_app(), host=host, port=port, log_level="info")
+
+
+@app.command()
+def mcp() -> None:
+    """Run the MCP server over stdio (tools: analyze_typography, compare_typography, ...)."""
+    from typetrace.mcp_server import main as run_mcp
+
+    run_mcp()
+
+
 @dev_app.command()
 def parity(
     fonts: Annotated[Path, typer.Option(help="Directory of fixture fonts.")] = _REPO_ROOT

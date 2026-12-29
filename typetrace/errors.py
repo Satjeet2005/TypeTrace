@@ -55,3 +55,11 @@ class ModelError(TypeTraceError):
 
 class FitError(TypeTraceError):
     """The optimiser could not evaluate or fit a candidate (e.g. empty observation)."""
+
+
+class CancelledError(TypeTraceError):
+    """The caller cancelled the analysis (checked between candidates and between fit stages)."""
+
+
+class UnsupportedScriptError(TypeTraceError):
+    """The text is not in a script the engine supports (Latin only)."""

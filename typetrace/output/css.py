@@ -19,17 +19,22 @@ def css_for(
     variable: bool,
     dpr: float,
     line_height_px: float | None = None,
+    stack: list[str] | None = None,
 ) -> CssResult:
     """CSS reproducing a fit made in device px at ``dpr``.
 
     ``font-size = size_px / dpr``, ``letter-spacing = tracking_px / size_px`` in em (3 decimals),
     ``line-height = baseline-to-baseline / dpr`` (multi-line only; ``None`` otherwise).
+    ``stack`` lists the identical-outline member families of an equivalent set (the first is
+    ``family``); they are written as one ``font-family`` stack.
     """
+    names = stack if stack and len(stack) > 1 else [family]
+    family_css = ", ".join(f'"{n}"' for n in names)
     size_css = size_px / dpr
     ls_em = round(tracking_px / size_px, 3)
     w = snap_weight(weight, variable)
     lines = [
-        f'font-family: "{family}";',
+        f"font-family: {family_css};",
         f"font-size: {size_css:.2f}px;",
         f"font-weight: {w:g};",
         f"letter-spacing: {ls_em:.3f}em;",
@@ -39,7 +44,7 @@ def css_for(
         lh = line_height_px / dpr
         lines.append(f"line-height: {lh:.2f}px;")
     return CssResult(
-        font_family=family,
+        font_family=", ".join(names),
         font_size_px=round(size_css, 2),
         font_weight=w,
         letter_spacing_em=ls_em,
