@@ -37,6 +37,7 @@ def run_rows(
     text_from_ocr: bool = True,
     force_truth_family: bool = False,
     only: str = "",
+    leave_group_out: bool = False,
 ) -> pd.DataFrame:
     paths = _font_paths()
     out: list[dict[str, object]] = []
@@ -62,6 +63,11 @@ def run_rows(
                 (str(r.family_slug),) if force_truth_family else (),
                 only_slugs=[str(r.family_slug)] if only == "family" else None,
                 only_files=[str(r.font_file)] if only == "file" else None,
+                exclude_groups=(
+                    [engine.index.group_of.get(str(r.family_slug), str(r.family_slug))]
+                    if leave_group_out
+                    else ()
+                ),
             )
             res = f.result
             rec["latency_s"] = time.perf_counter() - t0
@@ -260,6 +266,7 @@ def main(
     device: str = "cpu",
     sets: list[str] | None = None,
     name: str = "",
+    leave_group_out: bool = False,
 ) -> None:
     from bench.m4_diag import apply_overrides
     from typetrace.config import default_config
@@ -274,7 +281,7 @@ def main(
     engine = Engine(
         config=apply_overrides(default_config(), sets or []), workers=workers, device=device
     )
-    rows = run_rows(engine, sub, root, out)
+    rows = run_rows(engine, sub, root, out, leave_group_out=leave_group_out)
     out.mkdir(parents=True, exist_ok=True)
     d = score(sub, rows, engine)
     tag = name or f"{suite}-n{n}"
