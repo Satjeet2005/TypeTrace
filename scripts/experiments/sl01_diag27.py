@@ -56,22 +56,47 @@ for i in T:
 t = pd.DataFrame(rows)
 t["gap"] = t.d_true - t.d_pred
 print(len(t), "cases (true file refined, neighbour won)")
-print("direction: heavier", int((t.dw > 0).sum()), "lighter", int((t.dw < 0).sum()), "same class", int((t.dw == 0).sum()))
+print(
+    "direction: heavier",
+    int((t.dw > 0).sum()),
+    "lighter",
+    int((t.dw < 0).sum()),
+    "same class",
+    int((t.dw == 0).sum()),
+)
 print("median |class step|", float(t.dw.abs().median()))
-print("device px (ink size): median", float(t.dev_px.median()), "| <=16:", int((t.dev_px <= 16).sum()),
-      "16-32:", int(((t.dev_px > 16) & (t.dev_px <= 32)).sum()), ">32:", int((t.dev_px > 32).sum()))
+print(
+    "device px (ink size): median",
+    float(t.dev_px.median()),
+    "| <=16:",
+    int((t.dev_px <= 16).sum()),
+    "16-32:",
+    int(((t.dev_px > 16) & (t.dev_px <= 32)).sum()),
+    ">32:",
+    int((t.dev_px > 32).sum()),
+)
 base = d.loc[sorted(T)]
-print("all 124 targets device px median", float((base.size_px * base.dpr).median()),
-      "<=16:", int(((base.size_px * base.dpr) <= 16).sum()))
+print(
+    "all 124 targets device px median",
+    float((base.size_px * base.dpr).median()),
+    "<=16:",
+    int(((base.size_px * base.dpr) <= 16).sum()),
+)
 for lab, sub in (("heavier", t[t.dw > 0]), ("lighter", t[t.dw < 0])):
     if len(sub):
-        print(f"{lab}: n {len(sub)}, median device px {sub.dev_px.median():.0f}, "
-              f"median D gap (true - winner) {sub.gap.median():.4f}, max {sub.gap.max():.4f}, "
-              f"fg estimate - label (lum) median {sub.fg_err.median():+.1f}, bg median {sub.bg_err.median():+.1f}")
-print("D gap quantiles (true - winner): ", t.gap.quantile([.1, .5, .9]).round(4).tolist())
+        print(
+            f"{lab}: n {len(sub)}, median device px {sub.dev_px.median():.0f}, "
+            f"median D gap (true - winner) {sub.gap.median():.4f}, max {sub.gap.max():.4f}, "
+            f"fg estimate - label (lum) median {sub.fg_err.median():+.1f}, bg median {sub.bg_err.median():+.1f}"
+        )
+print("D gap quantiles (true - winner): ", t.gap.quantile([0.1, 0.5, 0.9]).round(4).tolist())
 print("degradation:", t.degr.value_counts().to_dict())
 cs = ctrl.assign(dev=ctrl.size_px * ctrl.dpr)
 ce = [endpoints(r)[0] for _, r in ctrl.head(60).iterrows()]
-print("controls (60): fg estimate - label (lum) median", round(float(np.median(ce)), 2),
-      "| controls device px median", float(cs.dev.median()))
+print(
+    "controls (60): fg estimate - label (lum) median",
+    round(float(np.median(ce)), 2),
+    "| controls device px median",
+    float(cs.dev.median()),
+)
 t.to_csv(R / "sl01-diag27.csv", index=False)
