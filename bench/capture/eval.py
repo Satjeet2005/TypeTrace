@@ -8,7 +8,7 @@ hinting flag and OS, with Wilson 95% intervals.
 Metrics (never gated):
 
 * ``in_index``: design (equivalence group) top-1 / top-5; weight within +-50 of the CSS value
-  (synthesised bold excluded); CSS size within +-1 px; letter-spacing within +-0.01 em. Parameter
+  (synthesised bold and static families, which report no weight, are excluded); CSS size within +-1 px; letter-spacing within +-0.01 em. Parameter
   metrics are shown for all rows and for rows whose top-1 design is right.
 * ``out_of_index`` and ``holdout``: share of verdict ``unknown`` (correct) and of ``match``
   (false match).
@@ -167,7 +167,9 @@ def score(df: pd.DataFrame) -> pd.DataFrame:
         [g in t.split("|")[:5] for g, t in zip(d.group, top, strict=True)], index=d.index
     )
     d["top5"] = inx & ok & in5
-    w_applies = inx & ok & ~d.synthesized.astype(bool) & d.truth_weight.notna()
+    pw = d.get("pred_weight", pd.Series(np.nan, index=d.index))
+    # static families return no weight: not a miss, the metric does not apply
+    w_applies = inx & ok & ~d.synthesized.astype(bool) & d.truth_weight.notna() & pw.notna()
     d["weight_ok"] = w_applies & (
         (d.get("pred_weight", np.nan) - d.truth_weight).abs() <= WEIGHT_TOL
     )
