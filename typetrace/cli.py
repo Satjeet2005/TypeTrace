@@ -187,11 +187,27 @@ def bench_m4(
     set_: Annotated[
         list[str] | None, typer.Option("--set", help="section.key=json override")
     ] = None,
+    leave_group_out: Annotated[
+        bool,
+        typer.Option(help="Remove each line's true group from retrieval (simulated open set)."),
+    ] = False,
+    gate_milestone: Annotated[
+        str, typer.Option(help="Milestone label; required (and logged) for synth-val2/unknown2.")
+    ] = "",
 ) -> None:
     """M4 gate metrics: run the full pipeline on a Synth suite."""
     from bench.m4_eval import main as run_m4
 
-    run_m4(suite=suite, n=n, workers=workers, out=out, sets=set_ or [], name=name)
+    run_m4(
+        suite=suite,
+        n=n,
+        workers=workers,
+        out=out,
+        sets=set_ or [],
+        name=name,
+        leave_group_out=leave_group_out,
+        gate_milestone=gate_milestone,
+    )
 
 
 @bench_app.command("research")

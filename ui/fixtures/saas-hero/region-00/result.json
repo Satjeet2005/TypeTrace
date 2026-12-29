@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-SemiBold.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "OpenSans[wdth,wght].ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "opensans",
    "canonical_family": "Open Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -465,15 +477,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 37.3,
-  "ocr": 109.0,
-  "metrics": 6.0,
-  "retrieval": 42.5,
-  "screen": 3672.1,
-  "refine": 1293.9,
-  "full_line": 45.9,
-  "verdict_css": 17.8,
-  "total": 5247.2
+  "preprocess": 33.9,
+  "ocr": 106.7,
+  "metrics": 5.6,
+  "retrieval": 44.3,
+  "screen": 3433.2,
+  "refine": 1219.3,
+  "full_line": 42.9,
+  "verdict_css": 17.4,
+  "total": 4922.8
  },
  "size_css_range": [
   13.659,

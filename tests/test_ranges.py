@@ -42,13 +42,13 @@ def test_unreliable_fit_reports_no_interval_but_a_warning() -> None:
     not Path("data/results/m4/gate-baseline.parquet").exists(), reason="needs the M4 run"
 )
 def test_reported_intervals_contain_the_truth_at_the_stated_rate() -> None:
-    """Containment on synth-tune lines with a reliable fit (D <= match_max_d): ~90% by design.
+    """Containment on synth-tune lines with a reliable fit (D <= reliable_max_d): ~90% by design.
 
     ``size_err_px`` is |size error| in device px of ink height and ``track_err_px`` the tracking
     error in device px of line width, i.e. exactly the half-widths the intervals use.
     """
     d = pd.read_parquet("data/results/m4/gate-baseline.parquet")
-    d = d[d.ok & (d.d <= CFG.verdict.match_max_d)]
+    d = d[d.ok & (d.d <= CFG.identifiability.reliable_max_d)]
     size = float((d.size_err_px <= CFG.identifiability.size_range_px).mean())
     track = float((d.track_err_px <= CFG.identifiability.tracking_range_px).mean())
     assert size >= 0.88 and track >= 0.88, (size, track)

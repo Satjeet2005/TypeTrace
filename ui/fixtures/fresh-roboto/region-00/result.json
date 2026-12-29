@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "roboto",
   "canonical_family": "Roboto",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "RobotoMono[wght].ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "robotomono",
    "canonical_family": "Roboto Mono",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Lato-Black.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "lato",
    "canonical_family": "Lato",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Lato-Bold.ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "lato",
    "canonical_family": "Lato",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -556,15 +568,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 43.7,
-  "ocr": 111.5,
-  "metrics": 15.4,
-  "retrieval": 38.1,
-  "screen": 3646.8,
-  "refine": 4528.7,
-  "full_line": 176.1,
-  "verdict_css": 61.8,
-  "total": 8700.5
+  "preprocess": 46.9,
+  "ocr": 108.4,
+  "metrics": 15.5,
+  "retrieval": 32.2,
+  "screen": 3498.1,
+  "refine": 4195.0,
+  "full_line": 161.1,
+  "verdict_css": 57.5,
+  "total": 8184.1
  },
  "size_css_range": [
   43.54,

@@ -29,7 +29,9 @@
   "in_equivalent_set": false,
   "group": "ibmplexsans",
   "canonical_family": "IBM Plex Sans",
-  "members": []
+  "members": [],
+  "member_font_ids": [],
+  "member_licenses": []
  },
  "candidates": [
   {
@@ -54,7 +56,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Regular.ttf",
@@ -78,7 +82,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Roboto[wdth,wght].ttf",
@@ -102,7 +108,9 @@
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "IBMPlexSansArabic-Medium.ttf",
@@ -126,7 +134,9 @@
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   },
   {
    "font_id": "Krub-SemiBold.ttf",
@@ -150,7 +160,9 @@
    "in_equivalent_set": false,
    "group": "krub",
    "canonical_family": "Krub",
-   "members": []
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
@@ -413,14 +425,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 27.4,
-  "ocr": 105.5,
-  "metrics": 5.4,
-  "retrieval": 50.1,
-  "screen": 3521.8,
-  "refine": 1126.5,
-  "verdict_css": 18.9,
-  "total": 4875.0
+  "preprocess": 27.6,
+  "ocr": 106.8,
+  "metrics": 4.8,
+  "retrieval": 34.2,
+  "screen": 3241.0,
+  "refine": 1056.5,
+  "verdict_css": 18.5,
+  "total": 4510.0
  },
  "size_css_range": [
   14.69,
@@ -432,13 +444,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.1"
+  "1 other design(s) within 0.15"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.1"
+   "text": "1 other design(s) within 0.15"
   }
  ],
  "text": "Unlimited projects",

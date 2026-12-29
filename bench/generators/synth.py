@@ -26,7 +26,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 
 from bench.generators.chromium_render import ChromiumRenderer
-from bench.generators.vocab import Split, make_text
+from bench.generators.vocab import Split, make_short_text, make_text
 from typetrace.fonts.loader import FontInfo, load_font_info
 
 log = logging.getLogger(__name__)
@@ -45,6 +45,9 @@ class SuiteSpec:
     hinting: tuple[tuple[str, float], ...]  # (Chromium flag, probability)
     split: Split = "tune"
     holdout: bool = False  # draw fonts from the held-out families instead of the indexed ones
+    short_only: bool = False  # 1-3 character strings only (synth-short2)
+    # suites whose strings (and the LoRA training pool) are never drawn
+    exclude: tuple[str, ...] = ()
 
 
 SUITES: dict[str, SuiteSpec] = {
@@ -61,16 +64,103 @@ SUITES: dict[str, SuiteSpec] = {
     "synth-unknown": SuiteSpec(
         "synth-unknown", 300, 5001, (("none", 0.7), ("slight", 0.3)), holdout=True
     ),
+    # GATE-ONLY sets (M7 onwards): the same generator and distributions as synth-val / synth-unknown
+    # with new seeds and strings that appear in no other suite nor in the LoRA training pool. Read
+    # once per milestone at the gate through ``gate_read`` (logged in docs/reports/gate-reads.md).
+    "synth-val2": SuiteSpec(
+        "synth-val2",
+        1000,
+        6001,
+        (("none", 0.7), ("slight", 0.3)),
+        split="gate",
+        exclude=("synth-tune", "synth-val", "synth-unknown", "train-pool"),
+    ),
+    "synth-unknown2": SuiteSpec(
+        "synth-unknown2",
+        300,
+        6002,
+        (("none", 0.7), ("slight", 0.3)),
+        split="gate",
+        holdout=True,
+        exclude=("synth-tune", "synth-val", "synth-unknown", "train-pool"),
+    ),
+    # Added before any M7.1 code was evaluated: the power set for the 1-3 character gate (~400 lines).
+    "synth-short2": SuiteSpec(
+        "synth-short2",
+        400,
+        6003,
+        (("none", 0.7), ("slight", 0.3)),
+        split="gate",
+        short_only=True,
+        exclude=("synth-tune", "synth-val", "synth-unknown", "synth-val2", "synth-unknown2"),
+    ),
     "synth-test": SuiteSpec("synth-test", 4000, 2001, (("none", 0.7), ("slight", 0.3)), "test"),
 }
 
 LOCKED_SUITES = frozenset({"synth-test"})
+GATE_SUITES = frozenset({"synth-val2", "synth-unknown2", "synth-short2"})
 TEST_RUNS_LOG = REPO_ROOT / "docs" / "reports" / "test_runs.md"
+GATE_READS_LOG = REPO_ROOT / "docs" / "reports" / "gate-reads.md"
+TRAIN_POOL = DATA_DIR / "_exclusions" / "train_pool.txt"
 _frozen_depth = 0
+_gate_depth = 0
 
 
 class SuiteLockedError(PermissionError):
-    """A locked suite (``synth-test``) was read outside a frozen run."""
+    """A locked suite (``synth-test``) or gate-only suite was read outside its logged access."""
+
+
+@contextmanager
+def gate_read(milestone: str, command: str) -> Iterator[None]:
+    """Allow ``load_labels`` on the gate-only suites inside the block and log the read.
+
+    One line per read in ``docs/reports/gate-reads.md``: UTC time, milestone, git commit, command.
+    Calibration, tuning and research code must never call this (tests/test_split_guard.py).
+    """
+    global _gate_depth
+    commit = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True, text=True
+    ).stdout.strip()
+    if not GATE_READS_LOG.exists():
+        GATE_READS_LOG.parent.mkdir(parents=True, exist_ok=True)
+        GATE_READS_LOG.write_text(
+            "# Gate-set reads (synth-val2, synth-unknown2)\n\n"
+            "Each row is one read of a gate-only suite. Rule: once per milestone, at the gate.\n\n"
+            "| UTC time | milestone | commit | command |\n|---|---|---|---|\n"
+        )
+    stamp = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
+    with GATE_READS_LOG.open("a") as fh:
+        fh.write(f"| {stamp} | {milestone} | {commit} | {command} |\n")
+    _gate_depth += 1
+    try:
+        yield
+    finally:
+        _gate_depth -= 1
+
+
+POOL_MIN_CHARS = 4  # shorter strings cannot avoid the random-text training pool (every 2-3 letter combination is in it)
+
+
+def excluded_strings(spec: SuiteSpec) -> tuple[set[str], set[str]]:
+    """``(banned, banned_long)``: other suites' texts (any length) and the LoRA training pool.
+
+    The training pool is enforced only for strings of ``POOL_MIN_CHARS`` or more characters
+    (non-space); short strings overlap the pseudo-text pool by construction, and that overlap is
+    reported in the data manifest instead.
+    """
+    out: set[str] = set()
+    pool: set[str] = set()
+    for name in spec.exclude:
+        if name == "train-pool":
+            if TRAIN_POOL.exists():
+                pool |= {ln for ln in TRAIN_POOL.read_text().split("\n") if ln}
+            else:
+                raise FileNotFoundError(
+                    f"{TRAIN_POOL} missing: run scripts/leakage_check.py --seed 7004 --dump-pool {TRAIN_POOL}"
+                )
+        else:  # generation reads texts only, never metrics
+            out |= set(pd.read_parquet(DATA_DIR / name / "labels.parquet", columns=["text"]).text)
+    return out, pool
 
 
 @contextmanager
@@ -214,10 +304,21 @@ def _draw_font(rng: random.Random, fonts: list[FontInfo]) -> tuple[FontInfo, int
 def sample_params(spec: SuiteSpec, fonts: list[FontInfo]) -> list[SynthSample]:
     """Deterministic parameter sampling: sample ``i`` depends only on (suite seed, i)."""
     out = []
+    banned, banned_long = excluded_strings(spec) if spec.exclude else (set(), set())
+
+    def is_banned(t: str) -> bool:
+        return t in banned or (len(t.replace(" ", "")) >= POOL_MIN_CHARS and t in banned_long)
+
     for i in range(spec.n):
         rng = random.Random(f"{spec.seed}-{i}")
         f, weight = _draw_font(rng, fonts)
-        text, cat = make_text(rng, spec.split)
+        text, cat = make_short_text(rng) if spec.short_only else make_text(rng, spec.split)
+        for _ in range(200):  # redraw until the string is new (same RNG stream, deterministic)
+            if not is_banned(text):
+                break
+            text, cat = make_short_text(rng) if spec.short_only else make_text(rng, spec.split)
+        else:
+            raise ValueError(f"{spec.name}: no unseen string after 200 draws (sample {i})")
         while not f.covers(text):  # skip fonts that lack a glyph (no Chromium fallback fonts)
             f, weight = _draw_font(rng, fonts)
         flags, probs = zip(*spec.hinting, strict=True)
@@ -391,6 +492,12 @@ def load_labels(suite: str, data_dir: Path | None = None) -> tuple[pd.DataFrame,
 
     Locked suites raise ``SuiteLockedError`` unless called inside ``frozen_test_access``.
     """
+    if suite in GATE_SUITES and _gate_depth == 0:
+        raise SuiteLockedError(
+            f"{suite} is gate-only: read it through `gate_read(milestone, command)` "
+            "(`bench m4 --gate-milestone M7.x`), once per milestone; logged in "
+            "docs/reports/gate-reads.md."
+        )
     if suite in LOCKED_SUITES and _frozen_depth == 0:
         raise SuiteLockedError(
             f"{suite} is locked: it is read only by `bench run --suite {suite} --frozen` "

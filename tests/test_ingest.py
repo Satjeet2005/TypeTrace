@@ -4,6 +4,7 @@ import cv2
 import numpy as np
 import pytest
 
+from typetrace.config import default_config
 from typetrace.errors import ColorEstimationError, ImageLoadError
 from typetrace.ingest import (
     coverage_map,
@@ -136,3 +137,68 @@ def test_no_resampling_without_skew() -> None:
     pre = preprocess(img)
     assert not pre.deskewed and pre.coverage.shape == cov.shape
     assert np.abs(pre.coverage - cov).max() < 0.02
+
+
+def _text_image(font_dir: Path, text: str, size: float, font: str = "Inter-Variable.ttf"):  # type: ignore[no-untyped-def]
+    from typetrace.fonts import load_font_info
+    from typetrace.models import RenderParams
+    from typetrace.render import render
+
+    cov = render(text, load_font_info(font_dir / font), RenderParams(size_px=size)).coverage
+    cov = np.pad(cov, 24)
+    return cov, np.repeat(np.round(255 * (1 - cov))[..., None], 3, axis=2).astype(np.uint8)
+
+
+_LEVEL_LINES = [
+    ("Sign in", 20, "Inter-Variable.ttf"),
+    ("Subscribe", 16, "Roboto-Variable.ttf"),
+    ("Pricing and plans", 28, "Lora-Variable.ttf"),
+    ("Get started today", 14, "Manrope-Variable.ttf"),
+    ("zzxvw", 40, "Inter-Variable.ttf"),
+    ("Ideas into products", 18, "JetBrainsMono-Variable.ttf"),
+    ("12:45", 24, "Inter-Variable.ttf"),
+    ("Ok", 12, "Roboto-Variable.ttf"),
+]
+
+
+@pytest.mark.parametrize(("text", "size", "font"), _LEVEL_LINES)
+def test_level_lines_are_never_rotated(font_dir: Path, text: str, size: float, font: str) -> None:
+    """Regression (M7.0): the legacy estimator rotated ~25% of level lines; confident/off never."""
+    cov, img = _text_image(font_dir, text, size, font)
+    for mode in ("confident", "off"):
+        cfg = default_config().ingest.model_copy(update={"deskew_mode": mode})
+        pre = preprocess(img, None, cfg)
+        assert not pre.deskewed, (mode, text, pre.skew_deg, pre.skew_gain)
+        assert pre.coverage.shape == cov.shape
+
+
+@pytest.mark.parametrize("angle", [-4.0, -2.0, 2.0, 3.0, 5.0])
+def test_genuinely_tilted_line_is_still_deskewed(font_dir: Path, angle: float) -> None:
+    """A confidently tilted line (2-5 deg, three stacked lines of real text) is levelled."""
+    _, one = _text_image(font_dir, "Pricing and plans for teams", 26)
+    img = np.concatenate([one, one, one], axis=0)
+    h, w = img.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), angle, 1.0)
+    tilted = cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255))
+    pre = preprocess(tilted)  # default config: confident
+    assert pre.deskewed and pre.skew_deg == pytest.approx(angle, abs=0.5)
+    assert pre.skew_gain >= default_config().ingest.deskew_min_gain
+    off = preprocess(
+        tilted, None, default_config().ingest.model_copy(update={"deskew_mode": "off"})
+    )
+    assert not off.deskewed
+
+
+def test_deskew_threshold_and_gain_are_honoured(font_dir: Path) -> None:
+    _, one = _text_image(font_dir, "Pricing and plans for teams", 26)
+    img = np.concatenate([one, one, one], axis=0)
+    h, w = img.shape[:2]
+    m = cv2.getRotationMatrix2D((w / 2, h / 2), 2.0, 1.0)
+    tilted = cv2.warpAffine(img, m, (w, h), flags=cv2.INTER_LINEAR, borderValue=(255, 255, 255))
+    base = default_config().ingest
+    assert preprocess(tilted, None, base).deskewed
+    assert not preprocess(
+        tilted, None, base.model_copy(update={"deskew_threshold_deg": 3.0})
+    ).deskewed
+    assert not preprocess(tilted, None, base.model_copy(update={"deskew_min_gain": 50.0})).deskewed
+    assert preprocess(tilted, None, base.model_copy(update={"deskew_mode": "legacy"})).deskewed

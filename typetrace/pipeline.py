@@ -186,6 +186,7 @@ class Engine:
         only_files: Sequence[str] | None = None,
         on_event: Callable[[TraceEvent], None] | None = None,
         cancel: Callable[[], bool] | None = None,
+        exclude_groups: Sequence[str] = (),
     ) -> Fitted:
         """Analyse one text region of an image (stages 1-8).
 
@@ -196,10 +197,14 @@ class Engine:
         (running best D per font) after screening and refinement; used by the API's SSE trace.
         ``force_slugs`` (benchmarks only) adds those families to the shortlist; ``only_slugs`` /
         ``only_files`` (benchmarks only) restrict it to those families / file names.
+        ``exclude_groups`` (benchmarks only) removes those equivalence groups from retrieval and the
+        shortlist: the simulated open set used to calibrate the unknown gate on tune lines.
         """
         self._cancel = cancel
         try:
-            return self._analyze(req, force_slugs, only_slugs, only_files, on_event)
+            return self._analyze(
+                req, force_slugs, only_slugs, only_files, on_event, tuple(exclude_groups)
+            )
         finally:
             self._cancel = None
 
@@ -210,6 +215,7 @@ class Engine:
         only_slugs: Sequence[str] | None = None,
         only_files: Sequence[str] | None = None,
         on_event: Callable[[TraceEvent], None] | None = None,
+        exclude_groups: tuple[str, ...] = (),
     ) -> Fitted:
         cfg = self.cfg
         timing: dict[str, float] = {}
@@ -237,7 +243,7 @@ class Engine:
                     emit(TraceEvent(type="candidate", font_id=fid, d=round(d, 5), step=step))
 
         t = time.perf_counter()
-        pre = preprocess(load_image(req.image_path), req.bbox_px)
+        pre = preprocess(load_image(req.image_path), req.bbox_px, cfg.ingest)
         cov = pre.coverage
         t = lap("preprocess", t)
         warnings: list[WarningItem] = []
@@ -267,8 +273,17 @@ class Engine:
         est_css = ink_h / (dpr or 1.0) / 0.85
         k = adaptive_k(len(text.replace(" ", "")), est_css, dpr, cfg)
         vec = self.embedder.embed([normalise_line(cov, cfg)])[0]
-        hits = self.index.search_families(vec, k)
+        if exclude_groups:
+            hits = [
+                h
+                for h in self.index.search_families(vec, k + len(exclude_groups) + 8)
+                if h.instances[0].group not in exclude_groups
+            ][:k]
+        else:
+            hits = self.index.search_families(vec, k)
         entries = build_shortlist(hits, self.index, cfg, force_slugs)
+        if exclude_groups:
+            entries = [e for e in entries if e.group not in exclude_groups]
         if only_slugs is not None:
             entries = [e for e in entries if e.slug in set(only_slugs)]
         if only_files is not None:
@@ -689,7 +704,7 @@ class Engine:
             best.tracking_px,
             best.dpr,
             req.dpr is not None,
-            best.d <= cfg.verdict.match_max_d,
+            best.d <= cfg.identifiability.reliable_max_d,
             text,
             obs,
             cfg,
@@ -792,8 +807,9 @@ def _resolution(
     ``ink_h / size_css`` device px per CSS px. A parameter whose 0.01 em (tracking) or 1 CSS px
     (size) step moves the extent by less than ``tol_px`` cannot be resolved (warning).
     With an unknown DPR the size interval is the union over ``plausible_dprs``. When the fit is
-    unreliable (best D above ``match_max_d``) no interval is reported: a precise-looking range
-    around a poor fit would mislead, so a ``measurement_unreliable`` warning is added instead.
+    unreliable (best D above ``identifiability.reliable_max_d``) no interval is reported: a
+    precise-looking range around a poor fit would mislead, so a ``measurement_unreliable`` warning
+    is added instead.
     """
     tol = cfg.identifiability.tol_px
     n_gaps = max(len(text) - 1, 0)

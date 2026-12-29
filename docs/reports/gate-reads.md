@@ -1,0 +1,15 @@
+# Gate-set reads (synth-val2, synth-unknown2)
+
+Each row is one read of a gate-only suite. Rule: once per milestone, at the gate. Calibration,
+tuning and research scripts must not read them (`tests/test_split_guard.py`).
+
+| UTC time | milestone | commit | command |
+|---|---|---|---|
+| 2026-12-29 | M7.0 setup | c7040d4 | scripts/make_manifest.py (labels only: strings, distributions, hashes; no engine result) |
+| 2026-12-29 04:18:39 | M7.0-v0.1-baseline | c7040d4 | bench m4 --suite synth-val2 --n 1000 --name v01-val2 ['ingest.deskew_mode="legacy"', 'verdict.unknown_sim_weight=8.0', 'verdict.unknown_max_score=3.9241320997680664', 'verdict.match_max_d=0.4', 'verdict.equivalent_delta=0.1'] |
+| 2026-12-29 05:43:44 | M7.0-v0.1-baseline | ac901e4 | bench m4 --suite synth-unknown2 --n 300 --name v01-unknown2 ['ingest.deskew_mode="legacy"', 'verdict.unknown_sim_weight=8.0', 'verdict.unknown_max_score=3.9241320997680664', 'verdict.match_max_d=0.4', 'verdict.equivalent_delta=0.1'] |
+| 2026-12-29 06:08:53 | M7.0-gate | 7cd8792 | bench m4 --suite synth-val2 --n 1000 --name v02-val2  |
+| 2026-12-29 07:08:53 | M7.0-gate | 7cd8792 | bench m4 --suite synth-unknown2 --n 300 --name v02-unknown2  |
+| 2026-12-29 07:35:14 | M7.0-short2-baseline | 64ff22d | bench m4 --suite synth-short2 --n 400 --name v01-short2 ['ingest.deskew_mode="legacy"', 'verdict.unknown_sim_weight=8.0', 'verdict.unknown_max_score=3.9241320997680664', 'verdict.match_max_d=0.4', 'verdict.equivalent_delta=0.1'] |
+| 2026-12-29 | M7.0 setup (short2) | 64ff22d | scripts/make_manifest.py after generating synth-short2 (labels only) |
+| 2026-12-29 07:45:40 | M7.0-short2-baseline | 51a0a2e | bench m4 --suite synth-short2 --n 400 --name v02-short2  |

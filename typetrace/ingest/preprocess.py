@@ -13,6 +13,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
+from typetrace.config import IngestConfig, default_config
 from typetrace.errors import ColorEstimationError, ImageLoadError
 from typetrace.models import BBox
 
@@ -32,6 +33,7 @@ class Preprocessed:
     skew_deg: float
     deskewed: bool
     bbox_px: BBox
+    skew_gain: float = 0.0
 
 
 def load_image(path: str | Path) -> RGB:
@@ -104,28 +106,41 @@ def coverage_map(img: RGB, bg: tuple[float, float, float], fg: tuple[float, floa
     return np.asarray(np.clip(t, 0.0, 1.0), dtype=np.float32)
 
 
-def estimate_skew_deg(cov: Cov, max_deg: float = 5.0, step: float = 0.1) -> float:
-    """Skew angle in degrees (positive = text rises to the right) by maximising row-profile
-    sharpness over rotations in ``[-max_deg, max_deg]``. Returns 0.0 for ink-free input."""
+def estimate_skew(cov: Cov, max_deg: float = 5.0, step: float = 0.1) -> tuple[float, float]:
+    """Skew angle and its confidence ``(angle_deg, gain)``.
+
+    The angle (positive = text rises to the right) maximises row-profile sharpness (sum of squared
+    row ink counts) over shears in ``[-max_deg, max_deg]``. ``gain = best / level - 1`` is the
+    relative sharpness gained over the unrotated image: 0 means the best angle is no sharper than
+    level text (so the estimate is noise), large values mean the whole line tilts. Ink-free input
+    returns ``(0.0, 0.0)``.
+    """
     if cov.max() <= 0 or cov.shape[1] < 16:
-        return 0.0
+        return 0.0, 0.0
     _h, w = cov.shape
     pad = int(np.ceil(w * np.tan(np.radians(max_deg)))) + 2
     padded = np.pad(cov, ((pad, pad), (0, 0)))
     ys, xs = np.nonzero(padded > 0.2)
     if ys.size == 0:
-        return 0.0
+        return 0.0, 0.0
     cx = w / 2.0
-    best, best_a = -1.0, 0.0
+    best, best_a, level = -1.0, 0.0, 0.0
     for a in np.arange(-max_deg, max_deg + step / 2, step):
         # Rotating the ink by +a about the centre; text rising to the right (a>0 skew) is
         # levelled by shearing y' = y + (x - cx) * tan(a).
         yy = np.round(ys + (xs - cx) * np.tan(np.radians(a))).astype(int)
         prof = np.bincount(yy - yy.min())
         score = float((prof.astype(np.float64) ** 2).sum())
+        if abs(a) < step / 2:
+            level = score
         if score > best + 1e-9:
             best, best_a = score, float(a)
-    return best_a
+    return best_a, (best / level - 1.0) if level > 0 else 0.0
+
+
+def estimate_skew_deg(cov: Cov, max_deg: float = 5.0, step: float = 0.1) -> float:
+    """Skew angle in degrees (see :func:`estimate_skew`)."""
+    return estimate_skew(cov, max_deg, step)[0]
 
 
 def deskew(cov: Cov, angle_deg: float) -> Cov:
@@ -137,14 +152,27 @@ def deskew(cov: Cov, angle_deg: float) -> Cov:
 
 
 def preprocess(
-    img: RGB, bbox: BBox | None = None, deskew_threshold_deg: float = 0.5
+    img: RGB,
+    bbox: BBox | None = None,
+    ingest: IngestConfig | None = None,
 ) -> Preprocessed:
-    """Crop -> colours -> coverage -> deskew only if the estimated skew exceeds the threshold."""
+    """Crop -> colours -> coverage -> optional deskew, per ``ingest.deskew_mode``.
+
+    * ``off``: never rotate (UI screenshots are axis-aligned).
+    * ``confident`` (default): rotate only if ``|angle| > deskew_threshold_deg`` AND the sharpness
+      gain of that angle over level text reaches ``deskew_min_gain``.
+    * ``legacy``: v0.1 behaviour, rotate whenever ``|angle| > deskew_threshold_deg``.
+    """
+    cfg = ingest or default_config().ingest
     crop, box = crop_bbox(img, bbox)
     bg, fg = estimate_colors(crop)
     cov = coverage_map(crop, bg, fg)
-    angle = estimate_skew_deg(cov)
-    do = abs(angle) > deskew_threshold_deg
+    if cfg.deskew_mode == "off":
+        return Preprocessed(cov, bg, fg, 0.0, False, box)
+    angle, gain = estimate_skew(cov, cfg.skew_max_deg, cfg.skew_step_deg)
+    do = abs(angle) > cfg.deskew_threshold_deg
+    if cfg.deskew_mode == "confident":
+        do = do and gain >= cfg.deskew_min_gain
     if do:
         cov = deskew(cov, angle)
-    return Preprocessed(cov, bg, fg, angle, do, box)
+    return Preprocessed(cov, bg, fg, angle, do, box, gain)
