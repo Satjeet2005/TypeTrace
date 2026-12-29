@@ -190,3 +190,7 @@ verdicts match 573 / approximate 363 / unknown 30 / equivalent_set 23; simulated
 The lower match_max_d is what rule 2' returns: with the glyph penalty the open-set lines that reach
 `match` sit at larger D. Consequence to report at the gate: match share falls.
 - 2026-12-29: CLAUDE.md M7.1 row marked gates met, pending merge (report docs/reports/M7.1.md).
+
+## 2026-12-29: parallel agents (owner instruction)
+
+Agent B works in `~/Desktop/typetrace-b` on `track-b/real-data` (real-capture eval set, corpus-expansion prep: list and licence check only, M8 URL/CSS mode). Agent A alone reads gate sets, changes calibration/configs/CLAUDE.md/DECISIONS.md and merges. GPU jobs go through `flock ~/.typetrace-gpu.lock`; ports 8765/5173 stay with A. B's branch is reviewed like a PR (rebased on `main`) before merging; corpus expansion becomes its own milestone after M7.3 using B's vetted list. Rules recorded in CLAUDE.md under "Parallel agents". Reason: the two tracks are independent and the gate-set discipline needs a single reader.

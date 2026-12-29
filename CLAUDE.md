@@ -138,8 +138,8 @@ uv run typetrace analyze <image> [--bbox x0,y0,x1,y1] [--text "..."] [--dpr 2] [
 uv run typetrace index build --fonts data/fonts   # writes data/index
 uv run typetrace bench m3                  # M3 retrieval gate on synth-tune
 scripts/setup_gpu.sh                      # once: CUDA torch into data/cache/cuda-torch (isolated from the CPU env)
-scripts/run_gpu.sh scripts/train_retrieval.py --steps 16000 --r 32 --mlp --seed 7004 --out data/models/retrieval-lora-v4.pt   # GPU training of the adapter
-scripts/run_gpu.sh scripts/train_glyph.py ...   # glyph model (M7.1), same wrapper
+flock ~/.typetrace-gpu.lock scripts/run_gpu.sh scripts/train_retrieval.py --steps 16000 --r 32 --mlp --seed 7004 --out data/models/retrieval-lora-v4.pt   # GPU training of the adapter
+flock ~/.typetrace-gpu.lock scripts/run_gpu.sh scripts/train_glyph.py ...   # glyph model (M7.1), same wrapper
 uv run typetrace bench run --suite synth-tune
 uv run typetrace bench report
 ```
@@ -232,6 +232,16 @@ Order: M6 → M7.0 → M7.1 → M7.2 → (SL-09, corpus, real eval set, M7.3) �
 The UI phase started after M6.
 
 **UI phase (in progress, `ui/`):** visuals come from `docs/DESIGN.md`, per-screen KEEP/CHANGE/REMOVE from `docs/UI_AUDIT.md`, missing states from `docs/MISSING_SCREENS.md`, prototype in `docs/ui/typetrace-prototype.html`. **Rule "project → UI":** the `models.py` result served by the API is the contract; every value on screen comes from an API field (or is decorative on the landing page only). No engine logic in the UI and no browser-rendered evidence. Types are generated from the OpenAPI schema (`npm run gen:api` in `ui/`).
+
+## Parallel agents
+
+A second agent (Agent B) works in the worktree `~/Desktop/typetrace-b` on branch `track-b/real-data`: the real-capture eval set, corpus-expansion preparation (candidate list and licence check only) and M8 URL/CSS mode. Agent A is the agent that owns the engine milestones. Rules:
+
+- **Agent A alone** reads gate sets, changes calibration, `configs/*.toml`, `CLAUDE.md` and `docs/DECISIONS.md`, and merges to `main`. Agent B proposes such changes in its reports and never edits them.
+- **GPU:** wrap every GPU job in `flock ~/.typetrace-gpu.lock <cmd>` (for example `flock ~/.typetrace-gpu.lock scripts/run_gpu.sh scripts/train_glyph.py ...`), so jobs from both agents never overlap.
+- **Ports:** 8765 (API) and 5173 (Vite) belong to Agent A. Agent B uses other ports and never stops a process it did not start.
+- **Review before merge:** when B reports done, A reviews its branch, rebased on `main`, like a PR (diff, tests, ruff, mypy, invariants, data discipline) before merging.
+- **Corpus expansion** is integrated by A as its own milestone after M7.3, using B's vetted list. The 30 held-out families stay held out.
 
 ## How to work
 
