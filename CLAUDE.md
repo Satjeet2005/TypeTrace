@@ -137,7 +137,9 @@ uv run pytest                             # full suite
 uv run typetrace analyze <image> [--bbox x0,y0,x1,y1] [--text "..."] [--dpr 2] [--out out/]
 uv run typetrace index build --fonts data/fonts   # writes data/index
 uv run typetrace bench m3                  # M3 retrieval gate on synth-tune
-PYTHONPATH=data/cache/cuda-torch uv run --no-sync python scripts/train_retrieval.py --steps 16000 --r 32 --mlp --seed 7004 --out data/models/retrieval-lora-v4.pt   # GPU training of the adapter
+scripts/setup_gpu.sh                      # once: CUDA torch into data/cache/cuda-torch (isolated from the CPU env)
+scripts/run_gpu.sh scripts/train_retrieval.py --steps 16000 --r 32 --mlp --seed 7004 --out data/models/retrieval-lora-v4.pt   # GPU training of the adapter
+scripts/run_gpu.sh scripts/train_glyph.py ...   # glyph model (M7.1), same wrapper
 uv run typetrace bench run --suite synth-tune
 uv run typetrace bench report
 ```

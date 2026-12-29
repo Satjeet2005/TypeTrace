@@ -75,5 +75,16 @@ curl -L -o data/cache/wheels/torch.whl "https://download.pytorch.org/whl/cpu/tor
 uv pip install data/cache/wheels/torch.whl
 ```
 
-GPU training uses a separate CUDA build on `PYTHONPATH` (`data/cache/cuda-torch`), never installed
-into the project environment.
+### GPU training (LoRA adapter, glyph model)
+Training needs a CUDA build of torch, kept apart from the project environment so the engine stays on
+CPU torch. Set it up once and run training scripts through the wrapper:
+
+```bash
+scripts/setup_gpu.sh                      # installs torch 2.14.1+cu130 into data/cache/cuda-torch (~6 GB); idempotent
+scripts/run_gpu.sh scripts/train_glyph.py --steps 16000 --out data/models/glyph-v1.pt
+```
+
+`setup_gpu.sh` checks `torch.cuda.is_available()` and is a no-op when the install already works. On a
+slow link, download the wheels with `curl` into a folder and pass `TORCH_WHEEL_DIR=<folder>`. The
+alternative `uv sync --no-group cpu --group gpu` swaps the project's torch for the CUDA build instead
+(the engine runs on CPU either way). `run_gpu.sh` is `PYTHONPATH=data/cache/cuda-torch uv run --no-sync python`.
