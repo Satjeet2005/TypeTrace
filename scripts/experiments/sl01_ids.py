@@ -29,5 +29,7 @@ out = {
 }
 p = ROOT / "data/results/m72/sl01-ids.json"
 p.write_text(json.dumps(out))
-(ROOT / "data/results/m72/sl01-ids-all.json").write_text(json.dumps(out["targets"] + out["controls"]))
+(ROOT / "data/results/m72/sl01-ids-all.json").write_text(
+    json.dumps(out["targets"] + out["controls"])
+)
 print(len(out["targets"]), len(out["controls"]), hashlib.sha256(p.read_bytes()).hexdigest())
