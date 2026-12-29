@@ -5,7 +5,7 @@
   "x1": 316,
   "y1": 522
  },
- "verdict": "approximate",
+ "verdict": "match",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -78,10 +78,36 @@
    },
    "d_score": 0.19116,
    "rank": 1,
-   "margin_to_next": 0.23558,
+   "margin_to_next": 1.34194,
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Lilex[wght].ttf",
+   "family": "Lilex",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 30.69756421283451,
+    "weight": 539.4065130602418,
+    "tracking_px": -2.455805137026761,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.5331,
+   "rank": 2,
+   "margin_to_next": -1.10636,
+   "in_equivalent_set": false,
+   "group": "lilex",
+   "canonical_family": "Lilex",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,7 +129,7 @@
     "axes": {}
    },
    "d_score": 0.42674,
-   "rank": 2,
+   "rank": 3,
    "margin_to_next": -0.06881,
    "in_equivalent_set": false,
    "group": "inter",
@@ -129,37 +155,11 @@
     "axes": {}
    },
    "d_score": 0.35793,
-   "rank": 3,
-   "margin_to_next": 0.20548,
-   "in_equivalent_set": false,
-   "group": "ibmplexsansarabic",
-   "canonical_family": "IBM Plex Sans Arabic",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "Nunito[wght].ttf",
-   "family": "Nunito",
-   "style": "ExtraLight",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 30.149593841217513,
-    "weight": 500.0,
-    "tracking_px": -0.11770693226369855,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.56342,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "nunito",
-   "canonical_family": "Nunito",
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -386,14 +386,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 26.4,
-  "ocr": 106.2,
+  "preprocess": 25.2,
+  "ocr": 100.2,
   "metrics": 4.3,
-  "retrieval": 29.2,
-  "screen": 2838.4,
-  "refine": 832.0,
-  "verdict_css": 18.6,
-  "total": 3882.0
+  "retrieval": 57.1,
+  "screen": 3214.3,
+  "refine": 1266.1,
+  "verdict_css": 19.5,
+  "total": 4714.7
  },
  "size_css_range": [
   14.647,
@@ -404,16 +404,8 @@
   0.0042
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [
-  "1 other design(s) within 0.15"
- ],
- "warning_items": [
-  {
-   "code": "verdict_note",
-   "severity": "info",
-   "text": "1 other design(s) within 0.15"
-  }
- ],
+ "warnings": [],
+ "warning_items": [],
  "text": "Basic analytics",
  "ocr": {
   "text": "Basic analytics",

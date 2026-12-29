@@ -104,10 +104,36 @@
    },
    "d_score": 0.69512,
    "rank": 2,
-   "margin_to_next": -0.10359,
+   "margin_to_next": 0.21468,
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "IBMPlexSans[wdth,wght].ttf",
+   "family": "IBM Plex Sans",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 18.594701075238977,
+    "weight": 504.0142359015608,
+    "tracking_px": -0.3251103585456312,
+    "offset_x_px": -0.48145294189453125,
+    "offset_y_px": 0.35862064361572266,
+    "hinting": "none",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.9098,
+   "rank": 3,
+   "margin_to_next": -0.31827,
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -129,37 +155,11 @@
     "axes": {}
    },
    "d_score": 0.59153,
-   "rank": 3,
-   "margin_to_next": 0.04593,
-   "in_equivalent_set": false,
-   "group": "allerta",
-   "canonical_family": "Allerta",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "DMSans-Italic[opsz,wght].ttf",
-   "family": "DM Sans",
-   "style": "9pt Italic",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 17.983554403131354,
-    "weight": 400.0,
-    "tracking_px": -0.3719571758345509,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 1.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.63746,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "dmsans",
-   "canonical_family": "DM Sans",
+   "group": "allerta",
+   "canonical_family": "Allerta",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -529,22 +529,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 6.4,
-  "ocr": 157.6,
-  "metrics": 6.3,
-  "retrieval": 45.3,
-  "screen": 4200.9,
-  "refine": 934.9,
-  "full_line": 23.9,
-  "verdict_css": 14.2,
-  "total": 5411.8
+  "preprocess": 4.1,
+  "ocr": 107.1,
+  "metrics": 4.3,
+  "retrieval": 59.6,
+  "screen": 2645.0,
+  "refine": 1264.2,
+  "full_line": 34.1,
+  "verdict_css": 14.5,
+  "total": 4145.0
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "7 other design(s) within 0.15"
+  "8 other design(s) within 0.1"
  ],
  "warning_items": [
   {
@@ -555,7 +555,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "7 other design(s) within 0.15"
+   "text": "8 other design(s) within 0.1"
   }
  ],
  "text": "Account settings and billing",

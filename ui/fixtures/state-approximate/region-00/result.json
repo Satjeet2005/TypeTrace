@@ -436,14 +436,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 18.1,
-  "ocr": 128.1,
-  "metrics": 9.2,
-  "retrieval": 47.8,
-  "screen": 5219.5,
-  "refine": 4832.8,
-  "verdict_css": 48.1,
-  "total": 10360.6
+  "preprocess": 13.4,
+  "ocr": 98.8,
+  "metrics": 7.3,
+  "retrieval": 60.1,
+  "screen": 5776.5,
+  "refine": 5481.1,
+  "verdict_css": 50.2,
+  "total": 11541.6
  },
  "size_css_range": null,
  "tracking_em_range": null,
@@ -451,7 +451,7 @@
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "3 other design(s) within 0.15"
+  "2 other design(s) within 0.1"
  ],
  "warning_items": [
   {
@@ -467,7 +467,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "3 other design(s) within 0.15"
+   "text": "2 other design(s) within 0.1"
   }
  ],
  "text": "Ideas into reality.",

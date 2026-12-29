@@ -81,36 +81,10 @@
    },
    "d_score": 1.05883,
    "rank": 1,
-   "margin_to_next": -0.52906,
+   "margin_to_next": -0.24467,
    "in_equivalent_set": false,
    "group": "itim",
    "canonical_family": "Itim",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "ClarityCity[wght].ttf",
-   "family": "Clarity City",
-   "style": "Regular",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 11.614936824144948,
-    "weight": 555.3043096056963,
-    "tracking_px": -0.5225743279378782,
-    "offset_x_px": -0.19297027587890625,
-    "offset_y_px": 0.1023702621459961,
-    "hinting": "none",
-    "dpr": 1.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.52976,
-   "rank": 2,
-   "margin_to_next": 0.2844,
-   "in_equivalent_set": false,
-   "group": "claritycity",
-   "canonical_family": "Clarity City",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -132,8 +106,8 @@
     "axes": {}
    },
    "d_score": 0.81416,
-   "rank": 3,
-   "margin_to_next": null,
+   "rank": 2,
+   "margin_to_next": -0.2844,
    "in_equivalent_set": false,
    "group": "biryani",
    "canonical_family": "Biryani",
@@ -142,27 +116,53 @@
    "member_licenses": []
   },
   {
-   "font_id": "Biryani-SemiBold.ttf",
-   "family": "Biryani",
-   "style": "SemiBold",
+   "font_id": "ClarityCity[wght].ttf",
+   "family": "Clarity City",
+   "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 10.596696852784893,
-    "weight": null,
-    "tracking_px": -0.025273626869018018,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
+    "size_px": 11.614936824144948,
+    "weight": 555.3043096056963,
+    "tracking_px": -0.5225743279378782,
+    "offset_x_px": -0.19297027587890625,
+    "offset_y_px": 0.1023702621459961,
     "hinting": "none",
     "dpr": 1.0,
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 0.42322,
+   "d_score": 0.52976,
+   "rank": 3,
+   "margin_to_next": 0.156,
+   "in_equivalent_set": false,
+   "group": "claritycity",
+   "canonical_family": "Clarity City",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Poppins-SemiBold.ttf",
+   "family": "Poppins",
+   "style": "SemiBold",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 10.714874791590027,
+    "weight": null,
+    "tracking_px": -0.4272518096599379,
+    "offset_x_px": 0.5870285034179688,
+    "offset_y_px": 0.04144001007080078,
+    "hinting": "none",
+    "dpr": 1.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.68576,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "biryani",
-   "canonical_family": "Biryani",
+   "group": "poppins",
+   "canonical_family": "Poppins",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -488,15 +488,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 4.5,
-  "ocr": 113.4,
-  "metrics": 8.5,
-  "retrieval": 40.3,
-  "screen": 2324.0,
-  "refine": 697.4,
-  "full_line": 27.5,
-  "verdict_css": 11.7,
-  "total": 3239.1
+  "preprocess": 3.2,
+  "ocr": 105.4,
+  "metrics": 8.4,
+  "retrieval": 69.5,
+  "screen": 2432.9,
+  "refine": 881.3,
+  "full_line": 35.4,
+  "verdict_css": 12.3,
+  "total": 3559.1
  },
  "size_css_range": null,
  "tracking_em_range": null,
@@ -504,7 +504,7 @@
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.131591531329346"
+  "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.181"
  ],
  "warning_items": [
   {
@@ -520,7 +520,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.131591531329346"
+   "text": "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.181"
   }
  ],
  "text": "Last synced 4 minutes ago",

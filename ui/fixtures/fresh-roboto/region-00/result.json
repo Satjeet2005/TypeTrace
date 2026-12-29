@@ -78,10 +78,36 @@
    },
    "d_score": 2.02121,
    "rank": 1,
-   "margin_to_next": -0.94189,
+   "margin_to_next": -0.92563,
    "in_equivalent_set": false,
    "group": "robotomono",
    "canonical_family": "Roboto Mono",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Inter[opsz,wght].ttf",
+   "family": "Inter",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 87.09711858284282,
+    "weight": 571.5030350581086,
+    "tracking_px": -0.35157357317350335,
+    "offset_x_px": 1.0675048828125,
+    "offset_y_px": -0.9264602661132812,
+    "hinting": "light",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.09558,
+   "rank": 2,
+   "margin_to_next": -0.01625,
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,7 +129,7 @@
     "axes": {}
    },
    "d_score": 1.07933,
-   "rank": 2,
+   "rank": 3,
    "margin_to_next": 0.58701,
    "in_equivalent_set": false,
    "group": "ibmplexsans",
@@ -129,32 +155,6 @@
     "axes": {}
    },
    "d_score": 1.66634,
-   "rank": 3,
-   "margin_to_next": null,
-   "in_equivalent_set": false,
-   "group": "lato",
-   "canonical_family": "Lato",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "Lato-Bold.ttf",
-   "family": "Lato",
-   "style": "Bold",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 90.0339004861268,
-    "weight": null,
-    "tracking_px": -0.8502712417706562,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.89354,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
@@ -568,15 +568,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 46.9,
+  "preprocess": 42.9,
   "ocr": 108.4,
-  "metrics": 15.5,
-  "retrieval": 32.2,
-  "screen": 3498.1,
-  "refine": 4195.0,
-  "full_line": 161.1,
-  "verdict_css": 57.5,
-  "total": 8184.1
+  "metrics": 15.8,
+  "retrieval": 74.3,
+  "screen": 3647.3,
+  "refine": 5908.8,
+  "full_line": 249.1,
+  "verdict_css": 69.3,
+  "total": 10201.5
  },
  "size_css_range": [
   43.54,

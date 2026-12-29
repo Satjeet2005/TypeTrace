@@ -25,7 +25,7 @@
   },
   "d_score": 0.03145,
   "rank": 0,
-  "margin_to_next": 1.09947,
+  "margin_to_next": 1.3,
   "in_equivalent_set": true,
   "group": "aneklatin",
   "canonical_family": "Anek Latin",
@@ -61,7 +61,7 @@
    },
    "d_score": 0.03145,
    "rank": 0,
-   "margin_to_next": 1.09947,
+   "margin_to_next": 1.3,
    "in_equivalent_set": true,
    "group": "aneklatin",
    "canonical_family": "Anek Latin",
@@ -96,7 +96,7 @@
    },
    "d_score": 0.55296,
    "rank": 1,
-   "margin_to_next": 0.57796,
+   "margin_to_next": 0.77849,
    "in_equivalent_set": true,
    "group": "aneklatin",
    "canonical_family": "Anek Latin",
@@ -112,32 +112,6 @@
     "OFL-1.1",
     "OFL-1.1"
    ]
-  },
-  {
-   "font_id": "SofiaSans[wght].ttf",
-   "family": "Sofia Sans",
-   "style": "Regular",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 71.61785997144227,
-    "weight": 378.01932600117766,
-    "tracking_px": -0.07289625226236951,
-    "offset_x_px": 1.46856689453125,
-    "offset_y_px": -0.09981918334960938,
-    "hinting": "light",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 1.13092,
-   "rank": 2,
-   "margin_to_next": 0.20053,
-   "in_equivalent_set": false,
-   "group": "sofiasans",
-   "canonical_family": "Sofia Sans",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
   },
   {
    "font_id": "Matangi[wght].ttf",
@@ -156,8 +130,8 @@
     "axes": {}
    },
    "d_score": 1.33145,
-   "rank": 3,
-   "margin_to_next": 0.11634,
+   "rank": 2,
+   "margin_to_next": -0.20053,
    "in_equivalent_set": false,
    "group": "matangi",
    "canonical_family": "Matangi",
@@ -166,38 +140,64 @@
    "member_licenses": []
   },
   {
-   "font_id": "Manrope[wght].ttf",
-   "family": "Manrope",
-   "style": "ExtraLight",
+   "font_id": "SofiaSans[wght].ttf",
+   "family": "Sofia Sans",
+   "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 66.2236992801653,
-    "weight": 600.0,
-    "tracking_px": -0.9630467425325864,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
+    "size_px": 71.61785997144227,
+    "weight": 378.01932600117766,
+    "tracking_px": -0.07289625226236951,
+    "offset_x_px": 1.46856689453125,
+    "offset_y_px": -0.09981918334960938,
+    "hinting": "light",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.13092,
+   "rank": 3,
+   "margin_to_next": 0.68754,
+   "in_equivalent_set": false,
+   "group": "sofiasans",
+   "canonical_family": "Sofia Sans",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "BricolageGrotesque[opsz,wdth,wght].ttf",
+   "family": "Bricolage Grotesque",
+   "style": "96pt ExtraBold",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 67.4017520920964,
+    "weight": 800.0,
+    "tracking_px": -2.5991604677118567,
+    "offset_x_px": 0.4974212646484375,
+    "offset_y_px": -1.0021934509277344,
     "hinting": "none",
     "dpr": 2.0,
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 1.44778,
+   "d_score": 1.81846,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "manrope",
-   "canonical_family": "Manrope",
+   "group": "bricolagegrotesque",
+   "canonical_family": "Bricolage Grotesque",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
   }
  ],
  "disambiguating_chars": [
-  "J",
   "%",
-  "j",
+  "y",
   "$",
-  "@"
+  "V",
+  "m"
  ],
  "css": [
   {
@@ -426,14 +426,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 16.3,
-  "ocr": 121.5,
-  "metrics": 6.9,
-  "retrieval": 42.2,
-  "screen": 5093.2,
-  "refine": 4317.7,
-  "verdict_css": 45.4,
-  "total": 9682.3
+  "preprocess": 20.6,
+  "ocr": 114.2,
+  "metrics": 7.6,
+  "retrieval": 72.9,
+  "screen": 5463.9,
+  "refine": 6420.8,
+  "verdict_css": 113.4,
+  "total": 12296.4
  },
  "size_css_range": [
   35.523,

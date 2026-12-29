@@ -78,7 +78,7 @@
    },
    "d_score": 0.8988,
    "rank": 1,
-   "margin_to_next": 0.58337,
+   "margin_to_next": 0.67677,
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
@@ -87,27 +87,27 @@
    "member_licenses": []
   },
   {
-   "font_id": "Lato-Regular.ttf",
-   "family": "Lato",
+   "font_id": "PlusJakartaSans[wght].ttf",
+   "family": "Plus Jakarta Sans",
    "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 43.16704395710845,
-    "weight": null,
-    "tracking_px": -0.31334820209233666,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
+    "size_px": 38.59770062892661,
+    "weight": 451.3654889570165,
+    "tracking_px": 0.5435200022935065,
+    "offset_x_px": -0.61083984375,
+    "offset_y_px": -0.13753509521484375,
     "hinting": "light",
     "dpr": 2.0,
     "advance_mode": "integer",
     "axes": {}
    },
-   "d_score": 1.48216,
+   "d_score": 1.57557,
    "rank": 2,
-   "margin_to_next": 0.03707,
+   "margin_to_next": -0.05634,
    "in_equivalent_set": false,
-   "group": "lato",
-   "canonical_family": "Lato",
+   "group": "plusjakartasans",
+   "canonical_family": "Plus Jakarta Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -130,7 +130,7 @@
    },
    "d_score": 1.51923,
    "rank": 3,
-   "margin_to_next": -0.90096,
+   "margin_to_next": -0.03707,
    "in_equivalent_set": false,
    "group": "valleysans",
    "canonical_family": "Valley Sans",
@@ -139,22 +139,22 @@
    "member_licenses": []
   },
   {
-   "font_id": "Lato-Medium.ttf",
+   "font_id": "Lato-Regular.ttf",
    "family": "Lato",
-   "style": "Medium",
+   "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 41.60015243812297,
+    "size_px": 43.16704395710845,
     "weight": null,
-    "tracking_px": 0.14252118727692153,
+    "tracking_px": -0.31334820209233666,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
-    "hinting": "none",
+    "hinting": "light",
     "dpr": 2.0,
-    "advance_mode": "linear",
+    "advance_mode": "integer",
     "axes": {}
    },
-   "d_score": 0.61828,
+   "d_score": 1.48216,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
@@ -945,22 +945,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 64.2,
-  "ocr": 193.8,
-  "metrics": 25.9,
-  "retrieval": 45.4,
-  "screen": 2948.6,
-  "refine": 1376.5,
-  "full_line": 109.3,
-  "verdict_css": 21.8,
-  "total": 4836.2
+  "preprocess": 92.5,
+  "ocr": 286.2,
+  "metrics": 36.8,
+  "retrieval": 195.3,
+  "screen": 3022.4,
+  "refine": 1896.2,
+  "full_line": 160.4,
+  "verdict_css": 22.8,
+  "total": 5761.8
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "5 other design(s) within 0.15"
+  "4 other design(s) within 0.1"
  ],
  "warning_items": [
   {
@@ -971,7 +971,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "5 other design(s) within 0.15"
+   "text": "4 other design(s) within 0.1"
   }
  ],
  "text": "Plan, build and release from one place, with every change reviewed.",

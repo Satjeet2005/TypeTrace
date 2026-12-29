@@ -5,7 +5,7 @@
   "x1": 767,
   "y1": 312
  },
- "verdict": "approximate",
+ "verdict": "match",
  "assumed_dpr": null,
  "best": {
   "font_id": "DMSans[opsz,wght].ttf",
@@ -25,7 +25,7 @@
   },
   "d_score": 0.10709,
   "rank": 0,
-  "margin_to_next": 0.45084,
+  "margin_to_next": 0.1384,
   "in_equivalent_set": false,
   "group": "dmsans",
   "canonical_family": "DM Sans",
@@ -52,36 +52,10 @@
    },
    "d_score": 0.10709,
    "rank": 0,
-   "margin_to_next": 0.45084,
+   "margin_to_next": 0.1384,
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "Inter[opsz,wght].ttf",
-   "family": "Inter",
-   "style": "Regular",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 37.07095448298128,
-    "weight": 552.2203173195768,
-    "tracking_px": 1.1002476570010817,
-    "offset_x_px": -0.047985076904296875,
-    "offset_y_px": 0.13784027099609375,
-    "hinting": "none",
-    "dpr": 3.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.55793,
-   "rank": 1,
-   "margin_to_next": -0.31244,
-   "in_equivalent_set": false,
-   "group": "inter",
-   "canonical_family": "Inter",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,11 +77,37 @@
     "axes": {}
    },
    "d_score": 0.24549,
-   "rank": 2,
-   "margin_to_next": 0.32783,
+   "rank": 1,
+   "margin_to_next": 0.31244,
    "in_equivalent_set": false,
    "group": "manrope",
    "canonical_family": "Manrope",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Inter[opsz,wght].ttf",
+   "family": "Inter",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 37.07095448298128,
+    "weight": 552.2203173195768,
+    "tracking_px": 1.1002476570010817,
+    "offset_x_px": -0.047985076904296875,
+    "offset_y_px": 0.13784027099609375,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.55793,
+   "rank": 2,
+   "margin_to_next": 0.01539,
+   "in_equivalent_set": false,
+   "group": "inter",
+   "canonical_family": "Inter",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -282,15 +282,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 14.6,
-  "ocr": 98.5,
-  "metrics": 2.5,
-  "retrieval": 39.0,
-  "screen": 1127.5,
-  "variants": 164.1,
-  "refine": 705.3,
-  "verdict_css": 22.6,
-  "total": 2188.4
+  "preprocess": 17.6,
+  "ocr": 136.2,
+  "metrics": 3.5,
+  "retrieval": 59.9,
+  "screen": 2143.2,
+  "variants": 395.0,
+  "refine": 852.2,
+  "verdict_css": 23.0,
+  "total": 3642.7
  },
  "size_css_range": [
   12.641,
@@ -301,16 +301,8 @@
   0.0246
  ],
  "rendering_profile": "unhinted_linear_advances",
- "warnings": [
-  "1 other design(s) within 0.15"
- ],
- "warning_items": [
-  {
-   "code": "verdict_note",
-   "severity": "info",
-   "text": "1 other design(s) within 0.15"
-  }
- ],
+ "warnings": [],
+ "warning_items": [],
  "text": "Drafts",
  "ocr": {
   "text": "Drafts",

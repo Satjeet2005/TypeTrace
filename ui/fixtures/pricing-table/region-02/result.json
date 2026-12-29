@@ -78,10 +78,36 @@
    },
    "d_score": 0.02677,
    "rank": 1,
-   "margin_to_next": 0.78454,
+   "margin_to_next": 0.81305,
    "in_equivalent_set": false,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Lilex[wght].ttf",
+   "family": "Lilex",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 94.99766734035133,
+    "weight": 653.0154108575379,
+    "tracking_px": 0.8737161309768258,
+    "offset_x_px": 0.3638458251953125,
+    "offset_y_px": -0.2873039245605469,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.83983,
+   "rank": 2,
+   "margin_to_next": -0.02851,
+   "in_equivalent_set": false,
+   "group": "lilex",
+   "canonical_family": "Lilex",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,7 +129,7 @@
     "axes": {}
    },
    "d_score": 0.81131,
-   "rank": 2,
+   "rank": 3,
    "margin_to_next": -0.27107,
    "in_equivalent_set": false,
    "group": "lato",
@@ -129,32 +155,6 @@
     "axes": {}
    },
    "d_score": 0.54025,
-   "rank": 3,
-   "margin_to_next": null,
-   "in_equivalent_set": false,
-   "group": "ibmplexsansarabic",
-   "canonical_family": "IBM Plex Sans Arabic",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "IBMPlexSansArabic-Bold.ttf",
-   "family": "IBM Plex Sans Arabic",
-   "style": "Bold",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 95.98853866555484,
-    "weight": null,
-    "tracking_px": -0.5005897166781637,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.57872,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
@@ -243,15 +243,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 29.3,
-  "ocr": 98.3,
-  "metrics": 3.4,
-  "retrieval": 29.2,
-  "screen": 2145.2,
-  "variants": 305.0,
-  "refine": 1056.8,
-  "verdict_css": 72.0,
-  "total": 3758.8
+  "preprocess": 33.2,
+  "ocr": 123.4,
+  "metrics": 4.4,
+  "retrieval": 71.0,
+  "screen": 2316.7,
+  "variants": 322.9,
+  "refine": 1760.9,
+  "verdict_css": 76.9,
+  "total": 4730.3
  },
  "size_css_range": [
   47.555,
@@ -263,13 +263,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.15"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.15"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "$12",

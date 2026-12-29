@@ -25,7 +25,7 @@
   },
   "d_score": 0.01822,
   "rank": 0,
-  "margin_to_next": 1.09495,
+  "margin_to_next": 1.10769,
   "in_equivalent_set": false,
   "group": "inter",
   "canonical_family": "Inter",
@@ -52,36 +52,10 @@
    },
    "d_score": 0.01822,
    "rank": 0,
-   "margin_to_next": 1.09495,
+   "margin_to_next": 1.10769,
    "in_equivalent_set": false,
    "group": "inter",
    "canonical_family": "Inter",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "ValleySans[wght].ttf",
-   "family": "Valley Sans",
-   "style": "Thin",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 108.96640095074815,
-    "weight": 776.2018630457853,
-    "tracking_px": -8.717312076059853,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "light",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 1.11317,
-   "rank": 1,
-   "margin_to_next": 0.01274,
-   "in_equivalent_set": false,
-   "group": "valleysans",
-   "canonical_family": "Valley Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,11 +77,37 @@
     "axes": {}
    },
    "d_score": 1.12591,
-   "rank": 2,
-   "margin_to_next": -0.02991,
+   "rank": 1,
+   "margin_to_next": -0.01274,
    "in_equivalent_set": false,
    "group": "monasans",
    "canonical_family": "Mona Sans",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "ValleySans[wght].ttf",
+   "family": "Valley Sans",
+   "style": "Thin",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 108.96640095074815,
+    "weight": 776.2018630457853,
+    "tracking_px": -8.717312076059853,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "light",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.11317,
+   "rank": 2,
+   "margin_to_next": -0.01717,
+   "in_equivalent_set": false,
+   "group": "valleysans",
+   "canonical_family": "Valley Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -166,11 +166,11 @@
   }
  ],
  "disambiguating_chars": [
-  "&",
+  "J",
+  "@",
   "%",
-  "x",
-  "5",
-  "1"
+  "a",
+  "m"
  ],
  "css": [
   {
@@ -594,15 +594,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 84.8,
-  "ocr": 112.2,
-  "metrics": 45.7,
-  "retrieval": 40.2,
-  "screen": 6406.2,
-  "refine": 9148.1,
-  "full_line": 411.2,
-  "verdict_css": 143.5,
-  "total": 16588.6
+  "preprocess": 82.5,
+  "ocr": 109.4,
+  "metrics": 49.5,
+  "retrieval": 69.5,
+  "screen": 6717.3,
+  "refine": 9713.9,
+  "full_line": 441.6,
+  "verdict_css": 198.2,
+  "total": 17628.7
  },
  "size_css_range": [
   55.619,

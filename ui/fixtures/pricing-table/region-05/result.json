@@ -78,10 +78,36 @@
    },
    "d_score": 0.46701,
    "rank": 1,
-   "margin_to_next": -0.05289,
+   "margin_to_next": 1.07987,
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Lilex-Italic[wght].ttf",
+   "family": "Lilex",
+   "style": "Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 27.87938656836874,
+    "weight": 537.528155473775,
+    "tracking_px": -2.0909539926276555,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "integer",
+    "axes": {}
+   },
+   "d_score": 1.54688,
+   "rank": 2,
+   "margin_to_next": -1.13277,
+   "in_equivalent_set": false,
+   "group": "lilex",
+   "canonical_family": "Lilex",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,7 +129,7 @@
     "axes": {}
    },
    "d_score": 0.41411,
-   "rank": 2,
+   "rank": 3,
    "margin_to_next": -0.11769,
    "in_equivalent_set": false,
    "group": "krub",
@@ -129,48 +155,22 @@
     "axes": {}
    },
    "d_score": 0.29642,
-   "rank": 3,
-   "margin_to_next": 0.05859,
+   "rank": 4,
+   "margin_to_next": null,
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
-  },
-  {
-   "font_id": "Inter[opsz,wght].ttf",
-   "family": "Inter",
-   "style": "Regular",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 26.49698180191154,
-    "weight": 400.0,
-    "tracking_px": -0.2882240232695665,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.35501,
-   "rank": 4,
-   "margin_to_next": null,
-   "in_equivalent_set": false,
-   "group": "inter",
-   "canonical_family": "Inter",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
-  "W",
-  "w",
-  "i",
-  "r",
-  "j"
+  "j",
+  "J",
+  "1",
+  "7",
+  "@"
  ],
  "css": [
   {
@@ -412,15 +412,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 30.9,
-  "ocr": 124.0,
-  "metrics": 4.9,
-  "retrieval": 36.7,
-  "screen": 2294.8,
-  "refine": 659.0,
-  "full_line": 24.4,
-  "verdict_css": 16.3,
-  "total": 3206.4
+  "preprocess": 26.2,
+  "ocr": 108.3,
+  "metrics": 4.6,
+  "retrieval": 60.9,
+  "screen": 2217.3,
+  "refine": 1013.2,
+  "full_line": 32.6,
+  "verdict_css": 17.0,
+  "total": 3494.9
  },
  "size_css_range": [
   13.644,
@@ -432,13 +432,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "8 other design(s) within 0.15"
+  "7 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "8 other design(s) within 0.15"
+   "text": "7 other design(s) within 0.1"
   }
  ],
  "text": "per user each month",
