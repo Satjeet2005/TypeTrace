@@ -25,7 +25,7 @@
   },
   "d_score": 1.59573,
   "rank": 0,
-  "margin_to_next": 0.45377,
+  "margin_to_next": 0.17022,
   "in_equivalent_set": false,
   "group": "librebaskerville",
   "canonical_family": "Libre Baskerville",
@@ -52,7 +52,7 @@
    },
    "d_score": 1.59573,
    "rank": 0,
-   "margin_to_next": 0.45377,
+   "margin_to_next": 0.17022,
    "in_equivalent_set": false,
    "group": "librebaskerville",
    "canonical_family": "Libre Baskerville",
@@ -61,14 +61,14 @@
    "member_licenses": []
   },
   {
-   "font_id": "Pacifico-Regular.ttf",
-   "family": "Pacifico",
-   "style": "Regular",
+   "font_id": "Baskervville-Italic[wght].ttf",
+   "family": "Baskervville",
+   "style": "Italic",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 81.28005573513663,
-    "weight": null,
-    "tracking_px": 5.721939573748966,
+    "size_px": 91.69759442950796,
+    "weight": 538.8343303972474,
+    "tracking_px": -0.5070203338078023,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
     "hinting": "none",
@@ -76,38 +76,12 @@
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 2.04951,
+   "d_score": 1.76595,
    "rank": 1,
-   "margin_to_next": -0.40838,
+   "margin_to_next": -0.01772,
    "in_equivalent_set": false,
-   "group": "pacifico",
-   "canonical_family": "Pacifico",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "Lato-BlackItalic.ttf",
-   "family": "Lato",
-   "style": "Black Italic",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 85.63718271805861,
-    "weight": null,
-    "tracking_px": 2.505367307988587,
-    "offset_x_px": 1.740203857421875,
-    "offset_y_px": -1.6833953857421875,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 1.64113,
-   "rank": 2,
-   "margin_to_next": 0.1071,
-   "in_equivalent_set": false,
-   "group": "lato",
-   "canonical_family": "Lato",
+   "group": "baskervville",
+   "canonical_family": "Baskervville",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -129,8 +103,8 @@
     "axes": {}
    },
    "d_score": 1.74823,
-   "rank": 3,
-   "margin_to_next": -0.16801,
+   "rank": 2,
+   "margin_to_next": 0.30128,
    "in_equivalent_set": false,
    "group": "notoserif",
    "canonical_family": "Noto Serif",
@@ -151,14 +125,14 @@
    ]
   },
   {
-   "font_id": "Lato-BoldItalic.ttf",
-   "family": "Lato",
-   "style": "Bold Italic",
+   "font_id": "Pacifico-Regular.ttf",
+   "family": "Pacifico",
+   "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 86.97301197085113,
+    "size_px": 81.28005573513663,
     "weight": null,
-    "tracking_px": 2.106324341368664,
+    "tracking_px": 5.721939573748966,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
     "hinting": "none",
@@ -166,7 +140,33 @@
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 1.58022,
+   "d_score": 2.04951,
+   "rank": 3,
+   "margin_to_next": -0.4809,
+   "in_equivalent_set": false,
+   "group": "pacifico",
+   "canonical_family": "Pacifico",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Lato-BlackItalic.ttf",
+   "family": "Lato",
+   "style": "Black Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 86.50220476571579,
+    "weight": null,
+    "tracking_px": 2.0272715367753826,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.56861,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
@@ -178,11 +178,11 @@
   }
  ],
  "disambiguating_chars": [
-  "J",
+  "7",
+  "5",
+  "3",
   "%",
-  "f",
-  "Y",
-  "v"
+  "9"
  ],
  "css": [
   {
@@ -411,22 +411,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 25.8,
-  "ocr": 115.2,
-  "metrics": 10.8,
+  "preprocess": 23.5,
+  "ocr": 104.2,
+  "metrics": 9.3,
   "retrieval": 48.7,
-  "screen": 6087.2,
-  "refine": 5265.3,
-  "full_line": 166.3,
-  "verdict_css": 103.1,
-  "total": 11897.5
+  "screen": 6879.2,
+  "refine": 7783.5,
+  "full_line": 118.7,
+  "verdict_css": 65.6,
+  "total": 15090.9
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.131591531329346"
+  "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.181"
  ],
  "warning_items": [
   {
@@ -437,7 +437,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.131591531329346"
+   "text": "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.181"
   }
  ],
  "text": "Welcome back, Sam",

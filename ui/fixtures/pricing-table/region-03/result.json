@@ -8,58 +8,32 @@
  "verdict": "approximate",
  "assumed_dpr": null,
  "best": {
-  "font_id": "IBMPlexSans[wdth,wght].ttf",
-  "family": "IBM Plex Sans",
-  "style": "Regular",
+  "font_id": "IBMPlexSansArabic-SemiBold.ttf",
+  "family": "IBM Plex Sans Arabic",
+  "style": "SemiBold",
   "license": "OFL-1.1",
   "params": {
-   "size_px": 95.9231503124765,
-   "weight": 603.8987519698226,
-   "tracking_px": 0.0005163490180137842,
-   "offset_x_px": 0.10733795166015625,
-   "offset_y_px": -0.0393524169921875,
-   "hinting": "none",
+   "size_px": 95.96697560057785,
+   "weight": null,
+   "tracking_px": -0.10511817943738322,
+   "offset_x_px": 0.09992218017578125,
+   "offset_y_px": -0.23628997802734375,
+   "hinting": "light",
    "dpr": 2.0,
    "advance_mode": "linear",
    "axes": {}
   },
-  "d_score": 0.05425,
+  "d_score": 0.04439,
   "rank": 0,
-  "margin_to_next": -0.00986,
+  "margin_to_next": 0.00986,
   "in_equivalent_set": false,
-  "group": "ibmplexsans",
-  "canonical_family": "IBM Plex Sans",
+  "group": "ibmplexsansarabic",
+  "canonical_family": "IBM Plex Sans Arabic",
   "members": [],
   "member_font_ids": [],
   "member_licenses": []
  },
  "candidates": [
-  {
-   "font_id": "IBMPlexSans[wdth,wght].ttf",
-   "family": "IBM Plex Sans",
-   "style": "Regular",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 95.9231503124765,
-    "weight": 603.8987519698226,
-    "tracking_px": 0.0005163490180137842,
-    "offset_x_px": 0.10733795166015625,
-    "offset_y_px": -0.0393524169921875,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.05425,
-   "rank": 0,
-   "margin_to_next": -0.00986,
-   "in_equivalent_set": false,
-   "group": "ibmplexsans",
-   "canonical_family": "IBM Plex Sans",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
   {
    "font_id": "IBMPlexSansArabic-SemiBold.ttf",
    "family": "IBM Plex Sans Arabic",
@@ -77,11 +51,37 @@
     "axes": {}
    },
    "d_score": 0.04439,
-   "rank": 1,
-   "margin_to_next": 0.7941,
+   "rank": 0,
+   "margin_to_next": 0.00986,
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "IBMPlexSans[wdth,wght].ttf",
+   "family": "IBM Plex Sans",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 95.9231503124765,
+    "weight": 603.8987519698226,
+    "tracking_px": 0.0005163490180137842,
+    "offset_x_px": 0.10733795166015625,
+    "offset_y_px": -0.0393524169921875,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.05425,
+   "rank": 1,
+   "margin_to_next": 0.78424,
+   "in_equivalent_set": false,
+   "group": "ibmplexsans",
+   "canonical_family": "IBM Plex Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -169,17 +169,17 @@
   "@",
   "7",
   "P",
-  "F",
-  "$"
+  "T",
+  "F"
  ],
  "css": [
   {
-   "font_family": "IBM Plex Sans",
-   "font_size_px": 47.96,
-   "font_weight": 604.0,
-   "letter_spacing_em": 0.0,
+   "font_family": "IBM Plex Sans Arabic",
+   "font_size_px": 47.98,
+   "font_weight": 400.0,
+   "letter_spacing_em": -0.001,
    "line_height_px": null,
-   "css": "font-family: \"IBM Plex Sans\";\nfont-size: 47.96px;\nfont-weight: 604;\nletter-spacing: 0.000em;"
+   "css": "font-family: \"IBM Plex Sans Arabic\";\nfont-size: 47.98px;\nfont-weight: 400;\nletter-spacing: -0.001em;"
   }
  ],
  "evidence": {
@@ -192,17 +192,17 @@
    {
     "char": "$",
     "cluster": 0,
-    "l1": 0.00655337135796506
+    "l1": 0.057110925991979075
    },
    {
     "char": "2",
     "cluster": 1,
-    "l1": 0.01314919952508432
+    "l1": 0.055539774041848136
    },
    {
     "char": "9",
     "cluster": 2,
-    "l1": 0.014226865441906546
+    "l1": 0.055924798505731
    }
   ],
   "glyph_boxes": [
@@ -210,25 +210,25 @@
     "char": "$",
     "cluster": 0,
     "x0": 5.0,
-    "y0": 6.0,
+    "y0": 7.0,
     "x1": 56.0,
-    "y1": 89.0
+    "y1": 90.0
    },
    {
     "char": "2",
     "cluster": 1,
     "x0": 64.0,
-    "y0": 12.0,
-    "x1": 113.0,
-    "y1": 81.0
+    "y0": 13.0,
+    "x1": 112.0,
+    "y1": 82.0
    },
    {
     "char": "9",
     "cluster": 2,
     "x0": 121.0,
-    "y0": 12.0,
-    "x1": 171.0,
-    "y1": 81.0
+    "y0": 13.0,
+    "x1": 170.0,
+    "y1": 82.0
    }
   ],
   "crop_origin_px": [
@@ -243,33 +243,33 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 28.2,
-  "ocr": 104.8,
-  "metrics": 3.2,
-  "retrieval": 32.8,
-  "screen": 2508.6,
-  "variants": 279.2,
-  "refine": 1534.3,
-  "verdict_css": 79.2,
-  "total": 4593.8
+  "preprocess": 28.4,
+  "ocr": 100.4,
+  "metrics": 3.4,
+  "retrieval": 57.7,
+  "screen": 2590.5,
+  "variants": 281.2,
+  "refine": 1545.4,
+  "verdict_css": 80.5,
+  "total": 4718.4
  },
  "size_css_range": [
-  47.528,
-  48.395
+  47.55,
+  48.417
  ],
  "tracking_em_range": [
-  -0.0221,
-  0.0222
+  -0.0232,
+  0.021
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.15"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.15"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "$29",
@@ -410,7 +410,7 @@
   "ink_y1_px": 89.0,
   "size_reference": "none"
  },
- "size_px": 95.923,
+ "size_px": 95.967,
  "dpr": 2.0,
  "index_families": 298,
  "dpr_guess": null

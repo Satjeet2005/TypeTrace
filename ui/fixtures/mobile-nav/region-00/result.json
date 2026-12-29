@@ -25,7 +25,7 @@
   },
   "d_score": 0.02381,
   "rank": 0,
-  "margin_to_next": 0.81844,
+  "margin_to_next": 1.3171,
   "in_equivalent_set": false,
   "group": "dmsans",
   "canonical_family": "DM Sans",
@@ -52,10 +52,36 @@
    },
    "d_score": 0.02381,
    "rank": 0,
-   "margin_to_next": 0.81844,
+   "margin_to_next": 1.3171,
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Poppins-BoldItalic.ttf",
+   "family": "Poppins",
+   "style": "Bold Italic",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 78.5276264038075,
+    "weight": null,
+    "tracking_px": -2.9614039374537633,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.34091,
+   "rank": 1,
+   "margin_to_next": -0.49866,
+   "in_equivalent_set": false,
+   "group": "poppins",
+   "canonical_family": "Poppins",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -77,7 +103,7 @@
     "axes": {}
    },
    "d_score": 0.84225,
-   "rank": 1,
+   "rank": 2,
    "margin_to_next": 0.03016,
    "in_equivalent_set": false,
    "group": "inter",
@@ -103,8 +129,8 @@
     "axes": {}
    },
    "d_score": 0.87241,
-   "rank": 2,
-   "margin_to_next": 0.4685,
+   "rank": 3,
+   "margin_to_next": 0.10035,
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
@@ -113,40 +139,14 @@
    "member_licenses": []
   },
   {
-   "font_id": "Poppins-BoldItalic.ttf",
-   "family": "Poppins",
-   "style": "Bold Italic",
+   "font_id": "PlusJakartaSans[wght].ttf",
+   "family": "Plus Jakarta Sans",
+   "style": "Regular",
    "license": "OFL-1.1",
    "params": {
-    "size_px": 78.5276264038075,
-    "weight": null,
-    "tracking_px": -2.9614039374537633,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 3.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 1.34091,
-   "rank": 3,
-   "margin_to_next": -0.4155,
-   "in_equivalent_set": false,
-   "group": "poppins",
-   "canonical_family": "Poppins",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "DMSans-Italic[opsz,wght].ttf",
-   "family": "DM Sans",
-   "style": "9pt Italic",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 82.44420840878831,
+    "size_px": 80.34811584049152,
     "weight": 800.0,
-    "tracking_px": -1.4831022618653755,
+    "tracking_px": -1.054631280172314,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
     "hinting": "none",
@@ -154,23 +154,23 @@
     "advance_mode": "linear",
     "axes": {}
    },
-   "d_score": 0.92541,
+   "d_score": 0.97276,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "dmsans",
-   "canonical_family": "DM Sans",
+   "group": "plusjakartasans",
+   "canonical_family": "Plus Jakarta Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
   }
  ],
  "disambiguating_chars": [
-  "1",
+  "j",
   "g",
-  "@",
-  "%",
-  "Y"
+  "m",
+  "i",
+  "a"
  ],
  "css": [
   {
@@ -308,14 +308,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 22.8,
-  "ocr": 108.6,
-  "metrics": 6.4,
-  "retrieval": 45.7,
-  "screen": 3223.3,
-  "refine": 2873.9,
-  "verdict_css": 62.2,
-  "total": 6377.8
+  "preprocess": 21.6,
+  "ocr": 97.3,
+  "metrics": 5.9,
+  "retrieval": 61.5,
+  "screen": 3414.2,
+  "refine": 3835.4,
+  "verdict_css": 66.8,
+  "total": 7544.6
  },
  "size_css_range": [
   27.727,

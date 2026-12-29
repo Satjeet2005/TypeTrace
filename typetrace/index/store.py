@@ -69,6 +69,19 @@ class FontIndex:
             self._by_group.setdefault(inst.group, []).append(i)
             self.group_of[inst.slug] = inst.group
 
+    def hit_for_group(self, group: str, score: float) -> FamilyHit:
+        """A :class:`FamilyHit` for a design with a given score (used for injected designs)."""
+        insts = tuple(self.instances[i] for i in self._by_group[group])
+        rep = next((x for x in insts if x.slug == group), insts[0])
+        return FamilyHit(
+            group, rep.family, rep.category, score, insts, tuple(sorted({x.slug for x in insts}))
+        )
+
+    @property
+    def groups(self) -> list[str]:
+        """Sorted design (equivalence group) ids."""
+        return sorted(self._by_group)
+
     def instances_of(self, slug: str) -> list[FontInstance]:
         """All instances of one family (empty for unknown slugs)."""
         g = self.group_of.get(slug)

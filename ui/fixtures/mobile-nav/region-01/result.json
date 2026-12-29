@@ -25,7 +25,7 @@
   },
   "d_score": 0.0522,
   "rank": 0,
-  "margin_to_next": 0.30011,
+  "margin_to_next": 0.38641,
   "in_equivalent_set": false,
   "group": "dmsans",
   "canonical_family": "DM Sans",
@@ -52,36 +52,10 @@
    },
    "d_score": 0.0522,
    "rank": 0,
-   "margin_to_next": 0.30011,
+   "margin_to_next": 0.38641,
    "in_equivalent_set": false,
    "group": "dmsans",
    "canonical_family": "DM Sans",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "HindColombo-Medium.ttf",
-   "family": "Hind Colombo",
-   "style": "Medium",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 40.651824193100744,
-    "weight": null,
-    "tracking_px": 0.2823693027698858,
-    "offset_x_px": -0.61285400390625,
-    "offset_y_px": 0.3729686737060547,
-    "hinting": "none",
-    "dpr": 3.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.35231,
-   "rank": 1,
-   "margin_to_next": 0.08629,
-   "in_equivalent_set": false,
-   "group": "hindcolombo",
-   "canonical_family": "Hind Colombo",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,11 +77,63 @@
     "axes": {}
    },
    "d_score": 0.4386,
-   "rank": 2,
-   "margin_to_next": -0.13648,
+   "rank": 1,
+   "margin_to_next": -0.00117,
    "in_equivalent_set": false,
    "group": "xmind",
    "canonical_family": "Xmind",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Manrope[wght].ttf",
+   "family": "Manrope",
+   "style": "ExtraLight",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 38.138240354188056,
+    "weight": 658.3592135001261,
+    "tracking_px": 0.09406086589226437,
+    "offset_x_px": -1.5008583068847656,
+    "offset_y_px": 0.0165557861328125,
+    "hinting": "light",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.43743,
+   "rank": 2,
+   "margin_to_next": -0.08512,
+   "in_equivalent_set": false,
+   "group": "manrope",
+   "canonical_family": "Manrope",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "HindColombo-Medium.ttf",
+   "family": "Hind Colombo",
+   "style": "Medium",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 40.651824193100744,
+    "weight": null,
+    "tracking_px": 0.2823693027698858,
+    "offset_x_px": -0.61285400390625,
+    "offset_y_px": 0.3729686737060547,
+    "hinting": "none",
+    "dpr": 3.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.35231,
+   "rank": 3,
+   "margin_to_next": -0.05019,
+   "in_equivalent_set": false,
+   "group": "hindcolombo",
+   "canonical_family": "Hind Colombo",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -129,47 +155,21 @@
     "axes": {}
    },
    "d_score": 0.30212,
-   "rank": 3,
-   "margin_to_next": -0.07514,
+   "rank": 4,
+   "margin_to_next": null,
    "in_equivalent_set": false,
    "group": "plusjakartasans",
    "canonical_family": "Plus Jakarta Sans",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
-  },
-  {
-   "font_id": "Outfit[wght].ttf",
-   "family": "Outfit",
-   "style": "Thin",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 41.44843774988539,
-    "weight": 401.026476658375,
-    "tracking_px": -0.09388374437873637,
-    "offset_x_px": -0.5172080993652344,
-    "offset_y_px": 0.19397926330566406,
-    "hinting": "none",
-    "dpr": 3.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.22698,
-   "rank": 4,
-   "margin_to_next": null,
-   "in_equivalent_set": false,
-   "group": "outfit",
-   "canonical_family": "Outfit",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
   }
  ],
  "disambiguating_chars": [
+  "@",
+  "1",
+  "g",
   "J",
-  "3",
-  "9",
-  "5",
   "0"
  ],
  "css": [
@@ -269,15 +269,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 12.5,
-  "ocr": 102.5,
+  "preprocess": 12.0,
+  "ocr": 98.6,
   "metrics": 2.4,
-  "retrieval": 40.4,
-  "screen": 1920.4,
-  "variants": 1038.7,
-  "refine": 1105.4,
-  "verdict_css": 21.6,
-  "total": 4261.6
+  "retrieval": 61.7,
+  "screen": 2292.5,
+  "variants": 1019.4,
+  "refine": 1559.2,
+  "verdict_css": 26.3,
+  "total": 5092.0
  },
  "size_css_range": [
   12.699,
@@ -289,13 +289,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "best D 0.052, retrieval similarity 0.55: score 5.46 above 5.131591531329346"
+  "best D 0.052, retrieval similarity 0.55: score 5.46 above 5.181"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.052, retrieval similarity 0.55: score 5.46 above 5.131591531329346"
+   "text": "best D 0.052, retrieval similarity 0.55: score 5.46 above 5.181"
   }
  ],
  "text": "Inbox",

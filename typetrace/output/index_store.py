@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
@@ -67,3 +68,13 @@ def write_index(data: IndexData, directory: Path, config: Config | None = None) 
         con.commit()
     finally:
         con.close()
+
+
+GLYPH_PROTOS_FILE = "glyph_protos.npz"
+
+
+def write_glyph_protos(arrays: dict[str, np.ndarray[Any, Any]], directory: Path) -> Path:
+    """Write the glyph prototype arrays next to the index; returns the file path."""
+    path = directory / GLYPH_PROTOS_FILE
+    np.savez_compressed(path, **arrays)  # type: ignore[arg-type]
+    return path

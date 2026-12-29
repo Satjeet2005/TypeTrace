@@ -14,6 +14,7 @@ class FusionInput:
     group: str
     d: float
     sim: float | None
+    glyph_pen: float = 0.0  # best glyph log-prob minus this design's (>= 0)
 
 
 def bucket(n_chars: int, config: Config) -> int:
@@ -37,4 +38,8 @@ def fused_scores(
     if not fc.enabled:
         return [it.d for it in items]
     alpha = fc.alpha[bucket(n_chars, config)]
-    return [it.d + alpha * (top_sim - (floor_sim if it.sim is None else it.sim)) for it in items]
+    lam = config.glyph.lam if config.glyph.enabled else 0.0
+    return [
+        it.d + alpha * (top_sim - (floor_sim if it.sim is None else it.sim)) + lam * it.glyph_pen
+        for it in items
+    ]

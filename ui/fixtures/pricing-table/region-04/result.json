@@ -78,10 +78,36 @@
    },
    "d_score": 0.66006,
    "rank": 1,
-   "margin_to_next": -0.0429,
+   "margin_to_next": 0.45425,
    "in_equivalent_set": false,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "MiriamLibre[wght].ttf",
+   "family": "Miriam Libre",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 25.944574004802213,
+    "weight": 700.0,
+    "tracking_px": -0.2021825117050794,
+    "offset_x_px": 0.929595947265625,
+    "offset_y_px": 0.11085319519042969,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.11431,
+   "rank": 2,
+   "margin_to_next": -0.49715,
+   "in_equivalent_set": false,
+   "group": "miriamlibre",
+   "canonical_family": "Miriam Libre",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -103,7 +129,7 @@
     "axes": {}
    },
    "d_score": 0.61715,
-   "rank": 2,
+   "rank": 3,
    "margin_to_next": -0.27758,
    "in_equivalent_set": false,
    "group": "signikanegative",
@@ -129,37 +155,11 @@
     "axes": {}
    },
    "d_score": 0.33957,
-   "rank": 3,
-   "margin_to_next": 0.00581,
-   "in_equivalent_set": false,
-   "group": "krub",
-   "canonical_family": "Krub",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "Roboto[wdth,wght].ttf",
-   "family": "Roboto",
-   "style": "Regular",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 27.78662621586222,
-    "weight": 500.0,
-    "tracking_px": 0.12542667545966846,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.34538,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "roboto",
-   "canonical_family": "Roboto",
+   "group": "krub",
+   "canonical_family": "Krub",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -412,15 +412,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 29.6,
-  "ocr": 118.0,
-  "metrics": 4.9,
-  "retrieval": 39.4,
-  "screen": 2439.4,
-  "refine": 695.2,
-  "full_line": 25.0,
-  "verdict_css": 19.2,
-  "total": 3388.0
+  "preprocess": 28.3,
+  "ocr": 113.5,
+  "metrics": 5.0,
+  "retrieval": 60.1,
+  "screen": 3452.1,
+  "refine": 2046.0,
+  "full_line": 34.3,
+  "verdict_css": 17.5,
+  "total": 5771.7
  },
  "size_css_range": [
   13.772,
@@ -432,13 +432,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "6 other design(s) within 0.15"
+  "6 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "6 other design(s) within 0.15"
+   "text": "6 other design(s) within 0.1"
   }
  ],
  "text": "per user each month",

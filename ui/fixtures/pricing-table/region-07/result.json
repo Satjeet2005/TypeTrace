@@ -104,10 +104,36 @@
    },
    "d_score": 0.38634,
    "rank": 2,
-   "margin_to_next": -0.06331,
+   "margin_to_next": 1.2834,
    "in_equivalent_set": false,
    "group": "roboto",
    "canonical_family": "Roboto",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "Lilex[wght].ttf",
+   "family": "Lilex",
+   "style": "Regular",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 31.7472779445175,
+    "weight": 573.9153143335236,
+    "tracking_px": -2.5397822355614,
+    "offset_x_px": 0.2909698486328125,
+    "offset_y_px": 0.4229278564453125,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 1.66974,
+   "rank": 3,
+   "margin_to_next": -1.34672,
+   "in_equivalent_set": false,
+   "group": "lilex",
+   "canonical_family": "Lilex",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -129,37 +155,11 @@
     "axes": {}
    },
    "d_score": 0.32302,
-   "rank": 3,
-   "margin_to_next": 0.09543,
-   "in_equivalent_set": false,
-   "group": "ibmplexsansarabic",
-   "canonical_family": "IBM Plex Sans Arabic",
-   "members": [],
-   "member_font_ids": [],
-   "member_licenses": []
-  },
-  {
-   "font_id": "Krub-SemiBold.ttf",
-   "family": "Krub",
-   "style": "SemiBold",
-   "license": "OFL-1.1",
-   "params": {
-    "size_px": 27.879578997436237,
-    "weight": null,
-    "tracking_px": 0.0812900365979452,
-    "offset_x_px": 0.0,
-    "offset_y_px": 0.0,
-    "hinting": "none",
-    "dpr": 2.0,
-    "advance_mode": "linear",
-    "axes": {}
-   },
-   "d_score": 0.41845,
    "rank": 4,
    "margin_to_next": null,
    "in_equivalent_set": false,
-   "group": "krub",
-   "canonical_family": "Krub",
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
    "members": [],
    "member_font_ids": [],
    "member_licenses": []
@@ -425,14 +425,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 27.6,
-  "ocr": 106.8,
-  "metrics": 4.8,
-  "retrieval": 34.2,
-  "screen": 3241.0,
-  "refine": 1056.5,
-  "verdict_css": 18.5,
-  "total": 4510.0
+  "preprocess": 26.7,
+  "ocr": 111.7,
+  "metrics": 5.2,
+  "retrieval": 74.3,
+  "screen": 3577.2,
+  "refine": 1676.4,
+  "verdict_css": 18.9,
+  "total": 5511.9
  },
  "size_css_range": [
   14.69,
@@ -444,13 +444,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.15"
+  "1 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.15"
+   "text": "1 other design(s) within 0.1"
   }
  ],
  "text": "Unlimited projects",
