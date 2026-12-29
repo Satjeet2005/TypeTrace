@@ -157,7 +157,7 @@ variants_max = 10
 enabled = true
 len_edges = [3, 6, 15]
 alpha = [5.0, 3.0, 2.0, 100.0]   # tuned on 395 synth-tune lines outside the diagnostic sample
-refine_retrieval_top = 2  # M7.1 may raise this to 3 (tune-chosen)
+refine_retrieval_top = 3  # 2 before M7.1 (injected glyph designs sit right after hit 0)
 
 [identifiability]
 # A 0.01 em tracking step (total width change) or a 1 CSS px size step (ink height change)
@@ -179,13 +179,13 @@ reliable_max_d = 0.6
 [glyph]
 # M7.1 glyph channel: a frozen CNN scores each OCR glyph box against clean prototypes of every
 # indexed (instance, character). lam / inject_m are chosen on synth-tune only (docs/plans/M7.1.md).
-enabled = false
+enabled = true
 model = "data/models/glyph-v1.pt"
 protos = "data/index/glyph_protos.npz"
 proto_tau = 0.02
 head_weight = 0.5
-lam = 0.0
-inject_m = 0
+lam = 0.03
+inject_m = 2
 
 [research]
 # Experiments swap the objective ("scorer") or the rasteriser ("renderer") by name. Plugin modules

@@ -167,3 +167,16 @@ Approved: deskew off for screenshots (or only on a confident angle; rule text in
 
 ## 2026-12-29: M7.0 1-3 character gate waived as mis-specified; carry-forward to M7.1 (owner decision)
 1-3 char gate waived as mis-specified (target derived from research arms selected on old val; n=100 gives +-8 pt CI). Observed +4.0 pt (0.800 -> 0.840, p = 0.29). Other M7.0 gates met; merged as `m7-0-done`. **Carry-forward:** the combined v0.1 -> M7.1 change on the 1-3 character slice must be >= +5 pt with McNemar p < 0.05, measured on `synth-short2` (~400 lines of 1-3 characters, gate-only, generated before any M7.1 code is evaluated). Watch item for the M7.1 gate: 7-15 character tracking (-7/+1, p 0.07 on val2). Latency p50/p95 is re-measured on an idle machine at the M7.1 gate (M7.0 + M7.1 together).
+
+## 2026-12-29: M7.1 glyph.lam / glyph.inject_m chosen on synth-tune only
+
+Glyph model `glyph-v1` (28 min GPU, indexed families only). One synth-tune run with `inject_m = 3`,
+`lam = 0.02`, `refine_retrieval_top = 3` logged per-candidate D, similarity, glyph penalty and
+injection rank; `lam` and `inject_m` were then swept post hoc on those candidates (candidates with
+injection rank > m dropped). Rule fixed before choosing: the smallest `lam` and `inject_m` whose
+overall family top-1 is within 0.1 pt of the best, ties broken by the <= 6-character slice.
+Sweep (top-1 all / <= 6 chars): lam 0 -> 0.885 / 0.844 (m=0); lam 0.03, m=2 -> 0.905 / 0.882;
+m=3 identical to m=2; lam 0.05 adds 0.1-0.2 pt. Chosen: `lam = 0.03`, `inject_m = 2`,
+`refine_retrieval_top = 3`, glyph enabled. The verdict is then refitted tune-only (plan §2).
+Limitation: the post-hoc subset approximates the refined set of the real inject_m = 2 run; the final
+tune runs below use the committed config.
