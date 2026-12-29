@@ -6,7 +6,6 @@ import json
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -29,7 +28,7 @@ for r in lab.itertuples():
     )
     try:
         bg, fg = estimate_colors(crop)
-    except Exception:  # noqa: BLE001
+    except Exception:
         continue
     t = lum(hexc(r.fg))
     e = extend_fg(crop, bg, fg, Q, 1.5)
