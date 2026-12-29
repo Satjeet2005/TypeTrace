@@ -82,6 +82,14 @@ def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: boo
     if not Path(typetrace.__file__).resolve().is_relative_to(engine_root.resolve()):
         raise RuntimeError(f"typetrace imported from {typetrace.__file__}, not {engine_root}")
     engine = Engine()
+    from bench.capture.label import Corpus, normalise
+
+    corpus = Corpus.load()
+    by_name = {k: v.group for k, v in corpus.indexed.items()}
+
+    def group_of(c: Any) -> str:
+        """Design id of a candidate: its ``group`` (v0.2+) or the group of its family name."""
+        return str(getattr(c, "group", "") or by_name.get(normalise(c.family), c.font_id))
 
     def analyze(row: pd.Series, root: Path) -> dict[str, Any]:
         path = root / str(row["image"])
@@ -103,17 +111,19 @@ def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: boo
             "verdict": str(res.verdict),
             "rendering_profile": res.rendering_profile,
         }
-        out["warnings"] = ",".join(sorted(str(getattr(x, "code", x)) for x in res.warnings))
+        out["warnings"] = ",".join(
+            sorted(str(getattr(x, "code", x)) for x in getattr(res, "warnings", []))
+        )
         if res.best is not None:
             b = res.best
             dpr = float(row["dpr"])
             groups: list[str] = []
             for c in res.candidates:
-                g = c.group or c.font_id
+                g = group_of(c)
                 if g not in groups:
                     groups.append(g)
             out.update(
-                pred_family=b.canonical_family or b.family, pred_group=b.group or b.font_id,
+                pred_family=getattr(b, "canonical_family", "") or b.family, pred_group=group_of(b),
                 top_groups="|".join(groups[:10]),
                 pred_size_css=b.params.size_px / dpr, pred_weight=b.params.weight,
                 pred_tracking_em=b.params.tracking_px / b.params.size_px,
