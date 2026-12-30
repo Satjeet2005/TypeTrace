@@ -12,8 +12,20 @@ test("every verdict renders the design's plate, with copy and counts from the en
     const header = page.locator(`[data-verdict="${verdict}"]`).first();
     await expect(header).toBeVisible();
     await expect(page.getByTestId("metric-plate").locator("div").first()).toContainText("Verdict");
-    if (verdict === "approximate") await expect(page.getByTestId("verdict-explain")).toContainText("Best guess:");
+    if (verdict === "approximate") {
+      // "Likely match" when no other design is within equivalent_delta, else "Best guess" listing every such rival
+      const r = JSON.parse((await import("node:fs")).readFileSync(fx("state-approximate/region-00/result.json"), "utf8"));
+      const delta = JSON.parse((await import("node:fs")).readFileSync(fx("../src/generated/verdict.json"), "utf8")).equivalent_delta;
+      const set = new Set<string>([r.best.group]);
+      const riv = r.candidates.filter((c: { group: string; d_score: number }) => !set.has(c.group) && c.d_score - r.best.d_score < delta && set.add(c.group));
+      if (riv.length === 0) await expect(page.getByTestId("verdict-explain")).toContainText("Likely match:");
+      else {
+        await expect(page.getByTestId("verdict-explain")).toContainText("Best guess: one of these");
+        await expect(page.getByTestId("best-guess-set").locator("li")).toHaveCount(riv.length + 1);
+      }
+    }
     if (verdict !== "approximate") await expect(header).not.toContainText("Best guess");
+    if (verdict !== "approximate") await expect(header).not.toContainText("Likely match");
     if (verdict === "unknown") {
       // the family count is the engine's index_families, never a literal in the UI
       const r = JSON.parse((await import("node:fs")).readFileSync(fx("state-unknown/region-00/result.json"), "utf8"));

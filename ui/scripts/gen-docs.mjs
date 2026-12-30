@@ -108,3 +108,19 @@ for (const e of endpoints) {
 mkdirSync(resolve(ui, "src/generated"), { recursive: true });
 writeFileSync(resolve(ui, "src/generated/developers.json"), JSON.stringify({ version, host, port, endpoints, fields, tools, example }, null, 2) + "\n");
 console.log(`developers.json: ${endpoints.length} endpoints, ${fields.length} fields, ${tools.length} tools, v${version}, ${host}:${port}`);
+
+// verdict copy inputs (M7.3): thresholds from configs/default.toml, tier precision from the generated gate report
+// (docs/reports/verdict-tiers.json, written by scripts/gate_report_m73.py; absent until a gate read exists)
+const cfgToml = readFileSync(resolve(root, "configs/default.toml"), "utf8");
+const num = (k) => Number(new RegExp(`^${k}\\s*=\\s*([0-9.]+)`, "m").exec(cfgToml.split("[verdict]")[1] ?? "")?.[1]);
+let tiers = null;
+try {
+  tiers = JSON.parse(readFileSync(resolve(root, "docs/reports/verdict-tiers.json"), "utf8"));
+} catch {
+  tiers = null;
+}
+writeFileSync(
+  resolve(ui, "src/generated/verdict.json"),
+  JSON.stringify({ equivalent_delta: num("equivalent_delta"), match_max_d: num("match_max_d"), tiers }, null, 2) + "\n",
+);
+console.log(`verdict.json: delta ${num("equivalent_delta")}, cap ${num("match_max_d")}, tiers ${tiers ? "yes" : "none yet"}`);

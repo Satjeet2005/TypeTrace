@@ -23,3 +23,4 @@ tuning and research scripts must not read them (`tests/test_split_guard.py`).
 | 2026-12-30 | M7.3 arm R fit (real-calib + synth-tune) | 13e39db | scripts/calibrate_verdict_real.py on data/results/m73/real-calib-main.parquet; fit result docs/reports/M7.3-armR-fit.md |
 | 2026-12-30 | M7.3 arm R2 diagnosis, pre-registered R2 fit (no feasible point), eps=0.1 diagnostic | d441438 | same script and input; docs/reports/M7.3-armR2-fit.md; no gate set, no real-eval |
 | 2026-12-30 | M7.3 arm R2 real-eval report read | c73c295 | B's runner on the full real set with the R2 engine (throwaway worktree); only the real-eval half is reported; no fitting on it |
+| 2026-12-30 13:01:36 | M7.3-gate | 8e4e44e | bench m4 --suite synth-val2 --n 1000 --name v04-val2  | (R2b engine, throwaway worktree)

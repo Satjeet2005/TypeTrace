@@ -1,5 +1,6 @@
 import type { Candidate, RegionResult } from "../../api/types";
 import { displayName, num, signed, weightName } from "../../lib/format";
+import { isLikelyMatch, rivals, tierText } from "../../lib/tiers";
 import { DisambiguationStrip } from "./DisambiguationStrip";
 import { FontName } from "./FontName";
 import { LicenseTag } from "./LicenseTag";
@@ -50,7 +51,9 @@ function MatchHeader({ result: r }: Props) {
 function EquivalentHeader({ result: r, onOpenCompare }: Props) {
   const b = r.best;
   if (!b) return null;
-  const members = b.members.length ? b.members : [displayName(b)];
+  // identical-outline families of the best design, plus near-duplicate designs the engine put in the set
+  const near = r.candidates.filter((c) => c.in_equivalent_set && c.group !== b.group).map(displayName);
+  const members = [...new Set([...(b.members.length ? b.members : [displayName(b)]), ...near])];
   return (
     <div data-verdict="equivalent_set">
       <Stamp left="EQUIVALENT SET" right={<span className="font-semibold text-[#0062E6]">{members.length} FAMILIES</span>} />
@@ -79,19 +82,22 @@ function EquivalentHeader({ result: r, onOpenCompare }: Props) {
         { label: "Residual", value: residual(b) },
         { label: "Families", value: members.length },
       ]} />
-      <Explain>{members.length} families draw these letters with identical outlines, so the screenshot cannot tell them apart. Any of them reproduces it.</Explain>
+      <Explain>{members.length} families draw these letters with identical or near-identical outlines, so the screenshot cannot tell them apart. Any of them reproduces it.</Explain>
       <DisambiguationStrip chars={r.disambiguating_chars} onOpen={onOpenCompare} />
     </div>
   );
 }
 
-/** A3 Approximate. */
+/** A3 Approximate: "Likely match" (no rival design within equivalent_delta) or "Best guess: one of these". */
 function ApproximateHeader({ result: r, onOpenCompare }: Props) {
   const b = r.best;
   if (!b) return null;
+  const likely = isLikelyMatch(r);
+  const set = rivals(r);
+  const measured = tierText(likely ? "likely_match" : "best_guess");
   return (
-    <div data-verdict="approximate">
-      <Stamp tone="text-[#B45309]" left="CLOSEST REPRODUCIBLE" right={<LicenseTag license={b.license} />} />
+    <div data-verdict="approximate" data-tier={likely ? "likely_match" : "best_guess"}>
+      <Stamp tone="text-[#B45309]" left={likely ? "LIKELY MATCH" : "BEST GUESS"} right={<LicenseTag license={b.license} />} />
       <div className="mt-1 flex items-baseline justify-between gap-2">
         <FontName fontId={b.font_id} name={displayName(b)} className="text-[28px] font-semibold leading-none tracking-[-0.03em] text-ink" />
         {b.params.weight != null && (
@@ -99,11 +105,25 @@ function ApproximateHeader({ result: r, onOpenCompare }: Props) {
         )}
       </div>
       <MetricPlate metrics={[
-        { label: "Verdict", value: "Approximate", mark: "\u2248", tone: "amber" },
+        { label: "Verdict", value: likely ? "Likely match" : "Best guess", mark: "\u2248", tone: "amber" },
         { label: "Residual", value: residual(b) },
         { label: "Margin", value: b.margin_to_next == null ? "\u2014" : signed(b.margin_to_next) },
       ]} />
-      <Explain>Best guess: {displayName(b)}. The fit is less certain, so treat the family as likely rather than confirmed. This is the closest font that reproduces the screenshot.</Explain>
+      {likely ? (
+        <Explain>Likely match: {displayName(b)}. No other font in the index fits as well, but the fit is less certain, so treat the family as likely rather than confirmed.{measured ? <> Measured precision of this tier on held-out lines: <span data-testid="tier-precision">{measured}</span>.</> : null}</Explain>
+      ) : (
+        <>
+          <Explain>Best guess: one of these. {set.length + 1} designs fit the screenshot about equally well, so the data cannot choose between them.{measured ? <> Measured precision of the first choice in this tier: <span data-testid="tier-precision">{measured}</span>.</> : null}</Explain>
+          <ul data-testid="best-guess-set" className="mt-2 divide-y divide-subtle border-t border-hairline">
+            {[b, ...set].map((c) => (
+              <li key={c.group} className="flex items-baseline justify-between gap-2 py-1.5 text-[13px] text-ink">
+                <span className="truncate font-medium">{displayName(c)}</span>
+                <span className="font-mono-tab text-[11px] text-ink-2">{residual(c)}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <DisambiguationStrip chars={r.disambiguating_chars} onOpen={onOpenCompare} />
     </div>
   );
