@@ -1,6 +1,6 @@
 """Recompute the three weight metrics from stored per-line results (no engine run, no new read).
 
-  uv run --no-sync python scripts/recompute_weight_metric.py data/results/m71/v03-val2.parquet
+  uv run --no-sync python scripts/recompute_weight_metric.py <per-line parquet from `bench m4`>
 Reads per-line parquets written by `typetrace bench m4`; the definitions live in
 `bench.m4_eval.add_weight_exact`. Static answers without a stored weight use the OS/2 class.
 Also prints the McNemar-ready paired counts when two files are given with --pair.
