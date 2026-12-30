@@ -142,3 +142,22 @@ def _glyph_distance(
         y0 = up - round(base)
         dst[y0 : y0 + src.shape[0], : src.shape[1]] = src[: dst.shape[0] - y0]
     return float(np.abs(ca - cb).sum() / max(ca.sum() + cb.sum(), 1e-6))
+
+
+SCRIPT_WORDS = frozenset(
+    ["Arabic", "Hebrew", "Thai", "Devanagari", "Bengali", "Gujarati", "Gurmukhi", "Kannada", "Khmer", "Lao", "Malayalam", "Myanmar", "Oriya", "Sinhala", "Tamil", "Telugu", "Tibetan", "Armenian", "Georgian", "Ethiopic", "Duployan", "Buhid", "Kayah", "Li", "Music", "Ahom", "Khojki", "Rashi", "Canadian", "Aboriginal", "Nokora", "Javanese", "Balinese", "Mongolian", "Syriac", "Thaana"]
+)
+
+
+def display_choice(options: list[tuple[str, float, str]]) -> int:
+    """Index of the design to show first inside a near-duplicate set (M7.3 tie-break).
+
+    ``options`` are ``(family name, D, slug)`` of the best design and its near-duplicates. Rule:
+    the family whose name has no script word (``IBM Plex Sans`` over ``IBM Plex Sans Arabic``),
+    else the lowest D, else the slug.
+    """
+    scored = [
+        (any(w in SCRIPT_WORDS for w in name.split()), d, slug, i)
+        for i, (name, d, slug) in enumerate(options)
+    ]
+    return min(scored)[3]
