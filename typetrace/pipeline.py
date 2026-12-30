@@ -938,8 +938,14 @@ class Engine:
                     text="very thin strokes at this size: weight is hard to measure",
                 )
             )
-        ranks = [p.d for p in ordered[:5]]
-        groups = [by_path[p.path].group for p in ordered[:5]]
+        # the five best, plus every member of a near-duplicate equivalent set
+        shown = [
+            p
+            for i, p in enumerate(ordered)
+            if i < 5 or (dec.label == "equivalent_set" and by_path[p.path].group in eq_groups)
+        ]
+        ranks = [p.d for p in shown]
+        groups = [by_path[p.path].group for p in shown]
 
         def margin(i: int) -> float | None:
             nxt = next((j for j in range(i + 1, len(ranks)) if groups[j] != groups[i]), None)
@@ -954,7 +960,7 @@ class Engine:
                     and (groups[i] == ranked[0].group or groups[i] in eq_groups),
                 }
             )
-            for i, p in enumerate(ordered[:5])
+            for i, p in enumerate(shown)
         ]
         if dec.label == "equivalent_set" and cands[0].members:
             css = [
