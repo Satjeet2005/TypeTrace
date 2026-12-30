@@ -316,3 +316,17 @@ def test_weight_exact_uses_file_class_for_static_answers() -> None:
     s = ev.score(pd.DataFrame(base), twins={})
     assert s.weight_exact.tolist() == [True, True]  # static answer: usWeightClass 700; 430 -> 400
     assert s.weight_exact_given_family.tolist() == [True, True] and s.w_fam.all()
+
+
+def test_split_assign_is_stratified_and_deterministic() -> None:
+    from bench.capture import split
+
+    rows = [
+        {"url": f"https://h{i}.example.com/", "label_class": c}
+        for i, c in enumerate(["in_index", "system"] * 10 + ["out_of_index"] * 10)
+    ]
+    a = split.assign(rows)
+    assert a == split.assign(list(reversed(rows)))
+    for stratum_cls in ("in_index", "system", "out_of_index"):
+        hosts = [f"h{i}.example.com" for i, r in enumerate(rows) if r["label_class"] == stratum_cls]
+        assert abs(sum(a[h] == split.CALIB for h in hosts) - len(hosts) / 2) <= 0.5

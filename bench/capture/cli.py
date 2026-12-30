@@ -72,9 +72,15 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("-n", type=int, default=20)
     v.add_argument("--seed", type=int, default=7)
 
+    sp = sub.add_parser("split", help="freeze (or verify) the real-calib / real-eval page split")
+    sp.add_argument("manifest", type=Path)
+    sp.add_argument("--verify", action="store_true")
+
     r = sub.add_parser("compare", help="compare result files (label=path ...)")
     r.add_argument("results", nargs="+")
     r.add_argument("--out", type=Path)
+    r.add_argument("--part", choices=["real-calib", "real-eval"], help="restrict to one split part")
+    r.add_argument("--manifest", type=Path, default=MANIFESTS / "web500.json")
 
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s")
@@ -136,6 +142,14 @@ def main(argv: list[str] | None = None) -> None:
         tw.TWIN_FILE.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
         for v in m.values():
             print(f"{v['family']:<24} -> {v['slug'] or '(no twin)'}")
+    elif a.cmd == "split":
+        from bench.capture import split as sp_
+
+        if a.verify:
+            print("ok" if sp_.verify(a.manifest) else "MISMATCH")
+        else:
+            m = sp_.write(a.manifest)
+            print(m["split_sha256"])
     elif a.cmd == "review":
         from bench.capture.review import review
 
@@ -147,7 +161,14 @@ def main(argv: list[str] | None = None) -> None:
         for item in a.results:
             k, _, v = item.partition("=")
             res[k] = pd.read_parquet(v)
-        md = ev.compare(res)
+        head = ""
+        if a.part:
+            from bench.capture.split import part_of
+
+            sp = json.loads(a.manifest.read_text())["split"]
+            res = {k: d[[part_of(str(u), sp) == a.part for u in d["url"]]] for k, d in res.items()}
+            head = f"Engine versions on the real-capture set: {a.part}"
+        md = ev.compare(res, heading=head)
         if a.out:
             a.out.write_text(md)
         print(md)

@@ -49,6 +49,15 @@ TEST_READERS = {
 }
 
 
+REAL_EVAL = re.compile(r"real[-_]eval")
+REAL_CALIB = re.compile(r"real[-_]calib")
+# real-eval is report-only: only the capture tooling and tests may name it.
+# real-calib may be used for calibration only by Agent A's pre-registered plans: add the script here
+# (with the plan named in the comment) when such a plan exists.
+REAL_READERS = {"bench/capture/split.py", "bench/capture/cli.py", "tests/test_split_guard.py"}
+REAL_CALIB_PLANS: set[str] = set()
+
+
 def _files() -> list[Path]:
     out: list[Path] = []
     for d in ("scripts", "bench", "typetrace", "tests"):
@@ -94,3 +103,26 @@ def test_gate_suites_refuse_plain_reads() -> None:
     for s in ("synth-val2", "synth-unknown2"):
         with pytest.raises(SuiteLockedError):
             load_labels(s)
+
+
+@pytest.mark.parametrize("path", _files(), ids=_rel)
+def test_real_split_names_stay_in_capture_tooling(path: Path) -> None:
+    rel = _rel(path)
+    src = path.read_text()
+    if rel in REAL_READERS or path.parent.name == "tests":
+        return
+    assert not REAL_EVAL.search(src), f"{rel} names real-eval (report-only split)"
+    if rel not in REAL_CALIB_PLANS:
+        assert not REAL_CALIB.search(src), f"{rel} names real-calib (pre-registered plans only)"
+
+
+def test_real_split_is_frozen_and_balanced() -> None:
+    import json
+
+    from bench.capture import split
+
+    man = ROOT / "bench/capture/manifests/web500.json"
+    assert split.verify(man)
+    sp = json.loads(man.read_text())["split"]
+    n = {p: sum(1 for v in sp.values() if v == p) for p in split.PARTS}
+    assert abs(n[split.CALIB] - n[split.EVAL]) <= 4
