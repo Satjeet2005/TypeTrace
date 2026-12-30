@@ -60,6 +60,10 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--max-pages", type=int, default=pages.MAX_PAGES, help="owner-approved page cap")
     p.add_argument("--resume", action="store_true", help="continue an interrupted run of --name")
 
+    fz = sub.add_parser("freeze", help="freeze a captured set as gate-only (real-eval2)")
+    fz.add_argument("--manifest", type=Path, default=MANIFESTS / "real-eval2.json")
+    fz.add_argument("--verify", action="store_true")
+
     i = sub.add_parser("import", help="import real screenshots + labels.csv")
     i.add_argument("folder", type=Path)
     i.add_argument("--name", required=True)
@@ -137,6 +141,13 @@ def main(argv: list[str] | None = None) -> None:
             {"name": a.name, "url_list_sha256": pages.file_sha256(a.urls), "pages": len(approved)},
         )
         print(df.label_class.value_counts().to_string())
+    elif a.cmd == "freeze":
+        from bench.capture import freeze as fr
+
+        if a.verify:
+            print("ok" if fr.verify(a.manifest) else "MISMATCH")
+        else:
+            print(json.dumps(fr.freeze(a.manifest), indent=1))
     elif a.cmd == "import":
         from bench.capture.import_real import import_folder
 

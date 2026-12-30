@@ -167,9 +167,7 @@ def main() -> None:
     pg = lab.groupby("label_class")["url"].nunique() if "url" in lab else None
     for k, v in lab.label_class.value_counts().items():
         lines.append(f"| {k} | {v} | {pg[k] if pg is not None else 'n/a'} |")
-    lines.append(
-        f"| **total** | {len(lab)} | {lab['url'].nunique() if 'url' in lab else 'n/a'} |"
-    )
+    lines.append(f"| **total** | {len(lab)} | {lab['url'].nunique() if 'url' in lab else 'n/a'} |")
     a.out.write_text("\n".join(lines) + "\n")
     print(a.out)
 
