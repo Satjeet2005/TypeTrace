@@ -10,5 +10,6 @@ rm -rf "$OUT" && mkdir -p "$OUT"
 ( cd ui && npm ci --no-audit --no-fund >/dev/null && npm run build:static >/dev/null )
 cp -r ui/dist/. "$OUT/"
 cp deploy/hf_gallery/README.md "$OUT/README.md"
+cp docs/media/demo.gif "$OUT/demo.gif"  # shown at the top of the Space card
 if find "$OUT" -iname '*switzer*' | grep -q .; then echo "Switzer file in the build" >&2; exit 1; fi
 echo "gallery: $(du -sh "$OUT" | cut -f1), $(find "$OUT" -type f | wc -l) files"

@@ -43,7 +43,12 @@ The README results block is generated, never typed.
 ## Demo GIF
 
 `scripts/record_demo.py` drives the UI with Playwright and writes `docs/media/demo.gif`
-(needs `ffmpeg`). Start the API and the Vite dev server first (see the script header).
+and `docs/media/demo.mp4` (needs `ffmpeg`): 1200 px wide, 12 fps, looping, about 16 s, under 8 MB. Start the API
+(`typetrace serve --port 8766`) and the Vite dev server (`TT_API=http://127.0.0.1:8766 TT_UI_PORT=5174 npm run dev`
+in `ui/`) first, then `uv run --no-sync python scripts/record_demo.py --ui http://127.0.0.1:5174`. It records a
+real analysis of `ui/fixtures/saas-hero/screenshot.png` (a re-encoded copy, so the API's identical-request reuse
+does not skip the trace); the engine's waiting time is sped up, everything else is real time. `--colors` and
+`--dither` trade GIF size for quality; `--from-raw` re-encodes a kept recording.
 
 ## Demo image and static build
 
