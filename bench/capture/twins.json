@@ -6,6 +6,13 @@
   "same_outlines_as": [],
   "slug": ""
  },
+ "dejavuserif": {
+  "family": "DejaVu Serif",
+  "file": "",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
  "inter": {
   "family": "Inter",
   "file": "Inter-VariableFont_slnt,wght.ttf",
@@ -75,5 +82,19 @@
    "notosanssunuwar"
   ],
   "slug": "notosansbuhid"
+ },
+ "notosansdisplay": {
+  "family": "Noto Sans Display",
+  "file": "NotoSansDisplay-Regular.ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "ubuntu": {
+  "family": "Ubuntu",
+  "file": "Ubuntu[wdth,wght].ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
  }
 }
