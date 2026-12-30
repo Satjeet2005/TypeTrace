@@ -215,3 +215,9 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
 - 2026-12-30: arm R approved as written; real-calib reads logged in docs/reports/gate-reads.md; M7.2b real check on all real rows now, re-reported on real-eval once B's split lands (labelled).
 - 2026-12-30: CLAUDE.md invariant 3 amended per B-3 proposal (typetrace/context/fetch.py = only engine module with network access, opt-in, listed guards; layout line added). Real-reporting rule: versions fitted on real-calib report real numbers on real-eval only; full-set real numbers valid only for v0.1-M7.1/main. REAL_CALIB_PLANS gets arm R's fitting script in the same commit as its plan reference (script not written yet; M7.3).
 - 2026-12-30: M7.2 closed as negative (owner decision). Merged once with all weight knobs off by default; W2 real check on the frozen real-eval half reported in docs/reports/M7.2b.md (weight exact 0.556->0.608, family top-1 +3.0 pt, report only). Backlog M7.2c (decoupled colour for weight, calibrated on real-calib under its own plan). CLAUDE.md M7.2 row set to closed, negative. Branch brought up to date by merging main (rebase conflicted on duplicated cherry-picks of parallel-agents rules and README).
+- 2026-12-30: **real-eval has seen W2** (M7.2b real check). Any W2 / M7.2c adoption decision is made on real-calib and
+  confirmed on a fresh real set (real-eval2), not real-eval. M7.2c moves from backlog to next-after-M7.3
+  (`docs/plans/M7.2c.md`, pre-registered, nothing run). M7.3 near-duplicate sets keep the connected-components rule
+  as written; the M7.3 report gives the Open Sans / Noto chain its own row (containment, wrong `equivalent_set`
+  verdicts it causes), so a tighter rule can be a later, separate decision. Arm R is not blocked: the split and
+  `REAL_CALIB_PLANS` guard are on main (dbe50c1); `split --verify` ok.
