@@ -5,7 +5,7 @@
   "x1": 251,
   "y1": 54
  },
- "verdict": "approximate",
+ "verdict": "unknown",
  "assumed_dpr": null,
  "best": {
   "font_id": "Inter[opsz,wght].ttf",
@@ -145,7 +145,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 16.866894334832196,
-    "weight": null,
+    "weight": 400.0,
     "tracking_px": -0.41409895093420346,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -529,22 +529,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 4.1,
-  "ocr": 107.1,
-  "metrics": 4.3,
-  "retrieval": 59.6,
-  "screen": 2645.0,
-  "refine": 1264.2,
-  "full_line": 34.1,
-  "verdict_css": 14.5,
-  "total": 4145.0
+  "preprocess": 3.9,
+  "ocr": 104.9,
+  "metrics": 4.2,
+  "retrieval": 57.7,
+  "screen": 2556.3,
+  "refine": 1231.6,
+  "full_line": 33.9,
+  "verdict_css": 15.2,
+  "total": 4020.7
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "8 other design(s) within 0.1"
+  "best D 0.824, retrieval similarity 0.64: score 3.67 above 3.290"
  ],
  "warning_items": [
   {
@@ -555,7 +555,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "8 other design(s) within 0.1"
+   "text": "best D 0.824, retrieval similarity 0.64: score 3.67 above 3.290"
   }
  ],
  "text": "Account settings and billing",

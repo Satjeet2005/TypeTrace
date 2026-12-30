@@ -67,7 +67,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 21.082351023626117,
-    "weight": null,
+    "weight": 400.0,
     "tracking_px": -1.6865880818900894,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -119,7 +119,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 20.57089770951767,
-    "weight": null,
+    "weight": 700.0,
     "tracking_px": -1.439962839666237,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -251,14 +251,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 2.4,
-  "ocr": 133.7,
-  "metrics": 2.6,
-  "retrieval": 65.4,
-  "screen": 2126.1,
-  "refine": 1770.8,
+  "preprocess": 1.6,
+  "ocr": 87.9,
+  "metrics": 1.9,
+  "retrieval": 37.7,
+  "screen": 1303.0,
+  "refine": 885.1,
   "verdict_css": 23.5,
-  "total": 4139.1
+  "total": 2355.8
  },
  "size_css_range": null,
  "tracking_em_range": null,
@@ -266,7 +266,7 @@
  "warnings": [
   "font size cannot be resolved at this size (ink height too small)",
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "best D 1.690, retrieval similarity 0.44: score 8.46 above 5.181"
+  "best D 1.690, retrieval similarity 0.44: score 6.21 above 3.290"
  ],
  "warning_items": [
   {
@@ -282,7 +282,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 1.690, retrieval similarity 0.44: score 8.46 above 5.181"
+   "text": "best D 1.690, retrieval similarity 0.44: score 6.21 above 3.290"
   }
  ],
  "text": "Edit",

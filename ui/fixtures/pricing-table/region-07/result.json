@@ -5,7 +5,7 @@
   "x1": 743,
   "y1": 402
  },
- "verdict": "approximate",
+ "verdict": "equivalent_set",
  "assumed_dpr": null,
  "best": {
   "font_id": "IBMPlexSans[wdth,wght].ttf",
@@ -26,7 +26,7 @@
   "d_score": 0.07922,
   "rank": 0,
   "margin_to_next": 0.09037,
-  "in_equivalent_set": false,
+  "in_equivalent_set": true,
   "group": "ibmplexsans",
   "canonical_family": "IBM Plex Sans",
   "members": [],
@@ -53,7 +53,7 @@
    "d_score": 0.07922,
    "rank": 0,
    "margin_to_next": 0.09037,
-   "in_equivalent_set": false,
+   "in_equivalent_set": true,
    "group": "ibmplexsans",
    "canonical_family": "IBM Plex Sans",
    "members": [],
@@ -67,7 +67,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 30.584026808613544,
-    "weight": null,
+    "weight": 400.0,
     "tracking_px": -0.2603487269842309,
     "offset_x_px": -0.479766845703125,
     "offset_y_px": 0.17791175842285156,
@@ -79,7 +79,7 @@
    "d_score": 0.16959,
    "rank": 1,
    "margin_to_next": 0.21674,
-   "in_equivalent_set": false,
+   "in_equivalent_set": true,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
    "members": [],
@@ -145,7 +145,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 29.65523109930316,
-    "weight": null,
+    "weight": 500.0,
     "tracking_px": -0.18890509560303848,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -157,7 +157,33 @@
    "d_score": 0.32302,
    "rank": 4,
    "margin_to_next": null,
-   "in_equivalent_set": false,
+   "in_equivalent_set": true,
+   "group": "ibmplexsansarabic",
+   "canonical_family": "IBM Plex Sans Arabic",
+   "members": [],
+   "member_font_ids": [],
+   "member_licenses": []
+  },
+  {
+   "font_id": "IBMPlexSansArabic-SemiBold.ttf",
+   "family": "IBM Plex Sans Arabic",
+   "style": "SemiBold",
+   "license": "OFL-1.1",
+   "params": {
+    "size_px": 29.630167396464046,
+    "weight": 600.0,
+    "tracking_px": -0.40901611879441546,
+    "offset_x_px": 0.0,
+    "offset_y_px": 0.0,
+    "hinting": "none",
+    "dpr": 2.0,
+    "advance_mode": "linear",
+    "axes": {}
+   },
+   "d_score": 0.68476,
+   "rank": 5,
+   "margin_to_next": null,
+   "in_equivalent_set": true,
    "group": "ibmplexsansarabic",
    "canonical_family": "IBM Plex Sans Arabic",
    "members": [],
@@ -425,14 +451,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 26.7,
-  "ocr": 111.7,
-  "metrics": 5.2,
-  "retrieval": 74.3,
-  "screen": 3577.2,
-  "refine": 1676.4,
-  "verdict_css": 18.9,
-  "total": 5511.9
+  "preprocess": 26.0,
+  "ocr": 99.5,
+  "metrics": 4.9,
+  "retrieval": 62.2,
+  "screen": 3287.4,
+  "refine": 1614.2,
+  "verdict_css": 17.8,
+  "total": 5140.2
  },
  "size_css_range": [
   14.69,
@@ -444,13 +470,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "1 other design(s) within 0.1"
+  "1 near-duplicate design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "1 other design(s) within 0.1"
+   "text": "1 near-duplicate design(s) within 0.1"
   }
  ],
  "text": "Unlimited projects",

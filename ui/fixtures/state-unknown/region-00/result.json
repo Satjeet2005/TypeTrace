@@ -131,7 +131,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 81.28005573513663,
-    "weight": null,
+    "weight": 400.0,
     "tracking_px": 5.721939573748966,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -157,7 +157,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 86.50220476571579,
-    "weight": null,
+    "weight": 900.0,
     "tracking_px": 2.0272715367753826,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -411,22 +411,22 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 23.5,
-  "ocr": 104.2,
+  "preprocess": 23.2,
+  "ocr": 99.7,
   "metrics": 9.3,
-  "retrieval": 48.7,
-  "screen": 6879.2,
-  "refine": 7783.5,
-  "full_line": 118.7,
-  "verdict_css": 65.6,
-  "total": 15090.9
+  "retrieval": 49.5,
+  "screen": 6540.0,
+  "refine": 5872.7,
+  "full_line": 120.8,
+  "verdict_css": 65.8,
+  "total": 12829.5
  },
  "size_css_range": null,
  "tracking_em_range": null,
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
-  "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.181"
+  "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.290"
  ],
  "warning_items": [
   {
@@ -437,7 +437,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 1.596, retrieval similarity 0.60: score 6.38 above 5.181"
+   "text": "best D 1.596, retrieval similarity 0.60: score 4.79 above 3.290"
   }
  ],
  "text": "Welcome back, Sam",

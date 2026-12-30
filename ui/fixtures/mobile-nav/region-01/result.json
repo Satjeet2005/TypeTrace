@@ -119,7 +119,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 40.651824193100744,
-    "weight": null,
+    "weight": 500.0,
     "tracking_px": 0.2823693027698858,
     "offset_x_px": -0.61285400390625,
     "offset_y_px": 0.3729686737060547,
@@ -269,15 +269,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 12.0,
-  "ocr": 98.6,
-  "metrics": 2.4,
-  "retrieval": 61.7,
-  "screen": 2292.5,
-  "variants": 1019.4,
-  "refine": 1559.2,
+  "preprocess": 13.3,
+  "ocr": 104.2,
+  "metrics": 2.7,
+  "retrieval": 54.7,
+  "screen": 2467.7,
+  "variants": 969.8,
+  "refine": 1548.0,
   "verdict_css": 26.3,
-  "total": 5092.0
+  "total": 5206.9
  },
  "size_css_range": [
   12.699,
@@ -289,13 +289,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "best D 0.052, retrieval similarity 0.55: score 5.46 above 5.181"
+  "best D 0.052, retrieval similarity 0.55: score 3.65 above 3.290"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.052, retrieval similarity 0.55: score 5.46 above 5.181"
+   "text": "best D 0.052, retrieval similarity 0.55: score 3.65 above 3.290"
   }
  ],
  "text": "Inbox",
