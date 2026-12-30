@@ -14,8 +14,10 @@ font file (HarfBuzz + FreeType), optimises size, weight and tracking, and measur
 against your screenshot. You get an overlay, a residual heatmap and per-glyph error next to the CSS, and
 the engine says `unknown` instead of guessing when the font is not in its index.
 
-> **Demo:** `docs/media/demo.gif` (placeholder: record it with `scripts/record_demo.py`, see
-> [docs/RELEASING.md](docs/RELEASING.md)). Screenshot in, overlay fit animation, CSS out.
+![TypeTrace demo: drop a screenshot, pick the headline, watch the analysis trace, read the verified result and copy the CSS](docs/media/demo.gif)
+
+*Screenshot in, region select, analysis trace, overlay aligned with the source, CSS out (a recorded run on the
+bundled `saas-hero` fixture; the engine wait is sped up). [MP4 version](docs/media/demo.mp4).*
 
 ## How it works
 
