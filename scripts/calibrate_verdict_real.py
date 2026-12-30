@@ -183,8 +183,84 @@ def build_sources(a: argparse.Namespace) -> dict[str, Lines]:
     }
 
 
+MD_GRID_R2 = np.round(np.arange(0.02, 0.4001, 0.02), 2)
+EPS_GRID_R2 = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
+ARM_R = {
+    "w": 8.0,
+    "tau": 3.2875161305664062,
+    "md": 0.05,
+    "eps": 0.01,
+}  # fitted by arm R (not refitted)
+
+
+def feasible_r2(r: dict[str, float], base_unknown: float, base_share: float) -> bool:
+    return (
+        r["tune_open.false_match_nd"] <= MAX_FALSE_MATCH
+        and r["real_out.false_match_nd"] <= MAX_FALSE_MATCH
+        and r["tune_in.match_prec_nd"] >= MIN_MATCH_PRECISION
+        and r["tune_in.likely_prec"] >= MIN_LIKELY_PRECISION
+        and r["tune_in.unknown"] <= base_unknown + MAX_UNKNOWN_RISE
+        and r["real_in.match_share"] >= 0.9 * base_share
+    )
+
+
+def fit_r2(src: dict[str, Lines], eps_override: float | None = None) -> dict[str, object]:
+    base = evaluate(src, M71["w"], M71["tau"], M71["md"], M71["eps"])
+    base_unknown, base_share = base["tune_in.unknown"], base["real_in.match_share"]
+    ti = src["tune_in"]
+    cont = {e: float((ti.truth_gap < e).mean()) for e in EPS_GRID_R2}
+    eps = next((e for e in EPS_GRID_R2 if cont[e] >= 0.95), EPS_GRID_R2[-1])
+    if eps_override is not None:  # diagnostic only, NOT the pre-registered rule
+        eps = eps_override
+    pool = np.concatenate([ti.d, src["real_in"].d])
+    pool_sim = np.concatenate([ti.sim, src["real_in"].sim])
+    best = None
+    n_points = 0
+    for wt in GRID_W:
+        scores = pool + wt * (1 - pool_sim)
+        for tau in np.unique(np.quantile(scores, TAU_LEVELS)):
+            feas = []
+            for md in MD_GRID_R2:
+                r = evaluate(src, wt, float(tau), float(md), eps)
+                if feasible_r2(r, base_unknown, base_share):
+                    feas.append((float(md), r))
+            if not feas:
+                continue
+            n_points += 1
+            j = objective(feas[0][1])  # J does not depend on md or eps
+            if best is None or (j, wt) < (best[0], best[1]):
+                best = (j, wt, float(tau), feas)
+    res: dict[str, object] = {
+        "containment": cont,
+        "equivalent_delta": eps,
+        "n_wtau_feasible": n_points,
+        "m71_metrics": base,
+        "m71_objective": objective(base),
+        "armR_metrics": evaluate(src, ARM_R["w"], ARM_R["tau"], ARM_R["md"], ARM_R["eps"]),
+    }
+    res["armR_objective"] = objective(res["armR_metrics"])  # type: ignore[arg-type]
+    if best is None:
+        res["status"] = "no feasible point: stop and report (invariant 8)"
+        return res
+    j, wt, tau, feas = best
+    md, r = max(feas, key=lambda x: x[0])
+    edge = md in (float(MD_GRID_R2[0]), float(MD_GRID_R2[-1])) or eps in (
+        EPS_GRID_R2[0],
+        EPS_GRID_R2[-1],
+    )
+    res.update(
+        status="optimum on a grid edge: report and stop" if edge else "ok",
+        objective=j, w=wt, tau=tau, match_max_d=md, feasible_md=[x[0] for x in feas], metrics=r,
+    )  # fmt: skip
+    return res
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--arm", default="r", choices=["r", "r2"])
+    ap.add_argument(
+        "--eps-override", type=float, default=None, help="diagnostic, not pre-registered"
+    )
     ap.add_argument("--tune-in", type=Path, required=True)
     ap.add_argument("--tune-open", type=Path, required=True)
     ap.add_argument("--real-calib", type=Path, required=True)
@@ -192,6 +268,11 @@ def main() -> None:
     a = ap.parse_args()
     src = build_sources(a)
     print({k: len(v.d) for k, v in src.items()})
+    if a.arm == "r2":
+        res2 = fit_r2(src, a.eps_override)
+        a.out.write_text(json.dumps(res2, indent=1, sort_keys=True))
+        print(json.dumps({k: v for k, v in res2.items() if "metrics" not in k}, indent=1))
+        return
     base = evaluate(src, M71["w"], M71["tau"], M71["md"], M71["eps"])
     base_unknown = base["tune_in.unknown"]
     pool = np.concatenate([src["tune_in"].d, src["real_in"].d])

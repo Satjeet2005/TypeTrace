@@ -68,6 +68,9 @@ def main() -> None:
                     meta_json=json.dumps(f.meta_info),
                 )  # fmt: skip
                 rec["pred_group"] = engine.index.group_of.get(rec["pred_slug"], rec["pred_slug"])
+            else:  # a legitimate engine answer without a candidate (verdict unknown): say why
+                codes = sorted(str(getattr(x, "code", x)) for x in getattr(res, "warnings", []))
+                rec["error"] = f"no_candidate: verdict={res.verdict} warnings={','.join(codes)}"
         except Exception as exc:
             rec["error"] = f"{type(exc).__name__}: {str(exc)[:160]}"
         rec["latency_s"] = time.perf_counter() - t0
