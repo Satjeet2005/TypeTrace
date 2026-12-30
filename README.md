@@ -1,5 +1,11 @@
 # TypeTrace
 
+[![GitHub](https://img.shields.io/badge/GitHub-Satjeet2005%2FTypeTrace-181717?logo=github)](https://github.com/Satjeet2005/TypeTrace) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Live demo:** [huggingface.co/spaces/satjeetsingh/TypeTrace](https://huggingface.co/spaces/satjeetsingh/TypeTrace) (ZeroGPU Space; it sleeps when idle, and the first request after a sleep takes about 30-40 s; uploads up to 5 MB, rate limited; falls back to CPU when the GPU quota is used up) · **Instant demo (recorded results):** [huggingface.co/spaces/satjeetsingh/TypeTrace-gallery](https://huggingface.co/spaces/satjeetsingh/TypeTrace-gallery) (static, no engine).
+
+> The Space runs the same engine with GPU embedding steps: on the five sample fixtures verdict, family and text match a local CPU run exactly, but weight can differ by up to about 20 units and size / tracking in the last digits (GPU floating point; see `docs/DEMO_SPACE.md`).
+
 **Upload a screenshot of UI text, get back the font, weight, size, letter spacing and the CSS to
 reproduce it, with the evidence.**
 
