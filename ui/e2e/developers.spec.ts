@@ -9,7 +9,7 @@ test("developers: endpoint table, MCP tools and field table come from the real O
   await expect(page.getByTestId("install-code")).toContainText("uv sync --extra api");
   await expect(page.locator("body")).not.toContainText(/npm install|brew install|npx /);
   // live engine line: real version from /v1/health
-  await expect(page.getByTestId("engine-line")).toContainText("ENGINE V0.1.0 / 127.0.0.1:8765");
+  await expect(page.getByTestId("engine-line")).toContainText("ENGINE V0.2.0 / 127.0.0.1:8765");
   // selecting a row swaps the request/response cards
   await page.getByTestId("endpoint-row").filter({ hasText: "/v1/health" }).click();
   await expect(page.getByTestId("req-code")).toContainText("/v1/health");
