@@ -29,6 +29,7 @@ GATE_READERS = {
     "typetrace/cli.py",  # CLI option text
     "scripts/make_manifest.py",  # labels-only manifest (logged as a setup check)
     "scripts/gate_report.py",  # the gate report (reads gate runs once per milestone)
+    "scripts/readme_results.py",  # formats the generated gate report (M7.1-gates.md) for the README; reads no gate set
     "scripts/gate_report_m71.py",  # the M7.1 gate report (reads gate runs once per milestone)
     "bench/generators/vocab.py",
     "bench/generators/vocab_gate.py",
@@ -54,7 +55,13 @@ REAL_CALIB = re.compile(r"real[-_]calib")
 # real-eval is report-only: only the capture tooling and tests may name it.
 # real-calib may be used for calibration only by Agent A's pre-registered plans: add the script here
 # (with the plan named in the comment) when such a plan exists.
-REAL_READERS = {"bench/capture/split.py", "bench/capture/cli.py", "tests/test_split_guard.py"}
+REAL_READERS = {
+    "bench/capture/split.py",
+    "bench/capture/cli.py",
+    "tests/test_split_guard.py",
+    # formats the generated real-web summary for the README and names the split only in a note
+    "scripts/readme_results.py",
+}
 REAL_CALIB_PLANS: set[str] = set()
 
 

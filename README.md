@@ -1,90 +1,152 @@
 # TypeTrace
 
-Reverse-engineers typography from UI screenshots: font family, weight, size, letter spacing and line height, plus the CSS to reproduce it. Every answer is verified by re-rendering the text with the real font file and measuring the pixel difference. Engine logic only for now (no UI, API or MCP); see `CLAUDE.md` for scope, invariants and milestones.
+**Upload a screenshot of UI text, get back the font, weight, size, letter spacing and the CSS to
+reproduce it, with the evidence.**
 
-## Setup
+Font finders return a name. TypeTrace returns a *verified* answer: it re-renders your text with the real
+font file (HarfBuzz + FreeType), optimises size, weight and tracking, and measures the pixel residual
+against your screenshot. You get an overlay, a residual heatmap and per-glyph error next to the CSS, and
+the engine says `unknown` instead of guessing when the font is not in its index.
 
-```bash
-uv sync
-uv run playwright install chromium     # ground-truth renders (Synth, parity)
-uv run ruff check . && uv run ruff format --check . && uv run mypy typetrace
-uv run pytest -m "not slow"            # fast suite; `uv run pytest` runs everything
+> **Demo:** `docs/media/demo.gif` (placeholder: record it with `scripts/record_demo.py`, see
+> [docs/RELEASING.md](docs/RELEASING.md)). Screenshot in, overlay fit animation, CSS out.
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Screenshot PNG/JPEG/WebP] --> B[Preprocess<br/>colour clusters, coverage map]
+  B --> C[Text detection + OCR<br/>Tesseract, user text overrides]
+  C --> D[Line metrics<br/>baseline, x-height, ink box]
+  D --> E[Retrieval<br/>DINOv2 + LoRA, FAISS HNSW]
+  D --> G[Glyph channel<br/>per-glyph CNN]
+  E --> F[Render + fit<br/>HarfBuzz/FreeType, grid then Powell]
+  G --> F
+  F --> H[Verdict<br/>match / equivalent_set / approximate / unknown]
+  H --> I[Output<br/>CSS, overlay, heatmap, per-glyph error]
+  I --> J[CLI]
+  I --> K[REST API + UI]
+  I --> L[MCP server]
 ```
 
-### Tesseract (OCR default)
+1. **Retrieve.** The text line is embedded (frozen DINOv2 ViT-S/14 plus a LoRA adapter) and the nearest
+   *designs* come back from a FAISS index of 298 open-licence families. A glyph-level CNN adds candidates
+   for short strings.
+2. **Render and fit.** For every candidate the engine renders the recognised text with the real font file
+   and fits size, weight, tracking and sub-pixel offset against the screenshot. Optical size and DPR are
+   handled the way browsers do it. No scaling, rotation or fake bold in the fit.
+3. **Verify.** The residual `D` of the best fit decides the verdict. Families with identical Latin outlines
+   form one equivalence set, reported as such.
+4. **Explain.** The result (one Pydantic model, shared by CLI, API and MCP) carries the CSS, the evidence
+   images and the characters that would best separate the top two candidates.
 
-The OCR adapter shells out to the `tesseract` binary (5.x, with the `eng` language data).
+## Results
 
-- **With root:** `sudo apt install tesseract-ocr` (Debian/Ubuntu) or your platform's package.
-- **Without sudo (what the dev machine uses):** download the Debian packages and extract them into your home directory, then put a small wrapper on `PATH`:
+All numbers below are generated from the report files by `scripts/readme_results.py`; each cell links to
+its report. "v0.2.0" is the glyph-channel engine (M7.1).
 
-  ```bash
-  mkdir -p /tmp/debs && cd /tmp/debs
-  apt-get download tesseract-ocr libtesseract5 liblept5 tesseract-ocr-eng tesseract-ocr-osd libarchive13t64
-  for d in *.deb; do dpkg -x "$d" "$HOME/.local/tesseract"; done
+<!-- results:start -->
+**Synthetic, gate-only sets** (Chromium renders; each set read once per milestone; [source](docs/reports/M7.1-gates.md#top-1-and-verdict-shares)):
 
-  cat > "$HOME/.local/bin/tesseract" <<'SH'
-  #!/bin/sh
-  P=$HOME/.local/tesseract
-  export LD_LIBRARY_PATH=$P/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
-  export TESSDATA_PREFIX=${TESSDATA_PREFIX:-$P/usr/share/tesseract-ocr/5/tessdata}
-  exec $P/usr/bin/tesseract "$@"
-  SH
-  chmod +x "$HOME/.local/bin/tesseract"
-  tesseract --version
-  ```
+| metric | v0.1 | M7.0 | v0.2.0 (M7.1) |
+|---|---|---|---|
+| [val2 family top-1 (1,000 lines)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 90.4% | 90.7% | 92.4% |
+| [short2 top-1, 1-3 characters (400 lines)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 75.7% | 81.0% | 86.0% |
+| [unknown2 false match (lower is better)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 1.0% | 0.3% | 0.0% |
+| [unknown2 correct unknown](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 63.3% | 68.3% | 68.0% |
 
-  (Ubuntu 24.04 package names; other releases may differ. `apt-get download` needs no root.)
-- **Override:** set `TESSERACT_CMD` to the full path of the binary (or wrapper). It is optional and listed in `.env.example`; when it is unset, `tesseract` is looked up on `PATH`. Tests that need the real binary are skipped when it is missing.
+**Real web pages, full capture set** (61 pages with in-index fonts, 121 with out-of-index fonts; page-clustered bootstrap 95% intervals in brackets; [source](docs/reports/real-web-full.md)). Nothing was tuned on these pages:
 
-PaddleOCR is an optional dependency group (`ocr-paddle`) behind the same adapter interface; it is installed only if Tesseract misses a gate.
+| metric | v0.1 | M7.0 | v0.2.0 (M7.1) |
+|---|---|---|---|
+| [in-index family top-1](docs/reports/real-web-full.md) (348 rows) | 69.8% [62-77] | 70.7% [62-79] | 73.6% [64-82] |
+| [in-index family top-5](docs/reports/real-web-full.md) (348 rows) | 87.4% [82-92] | 87.4% [82-92] | 88.2% [82-94] |
+| [size within 1 CSS px](docs/reports/real-web-full.md) (348 rows) | 84.2% [78-89] | 84.2% [78-89] | 83.0% [77-89] |
+| [tracking within 0.01 em](docs/reports/real-web-full.md) (348 rows) | 56.0% [48-64] | 57.2% [49-64] | 58.9% [50-67] |
+| [weight exact, given the right family](docs/reports/real-web-full.md) (247 rows) | 60.3% [50-70] | 60.8% [51-71] | 59.1% [49-69] |
+| [out-of-index font: says `unknown`](docs/reports/real-web-full.md) (695 rows) | 76.1% [72-80] | 43.7% [38-49] | 43.9% [39-49] |
+| [out-of-index font: claims `match` (false match)](docs/reports/real-web-full.md) (695 rows) | 1.7% [0-3] | 1.7% [1-3] | 1.6% [0-3] |
 
-## Common commands
+Paired against v0.1 on the same pages ([source](docs/reports/real-web-full.md)): the glyph channel (M7.1) changes in-index top-1 by +3.7 pt [+0.3, +7.6] over 348 rows, and the share of out-of-index fonts answered `unknown` by -32.1 pt [-38.0, -26.5].
+
+> From v0.3, real-web numbers are reported on the held-out `real-eval` half only, because thresholds are calibrated on `real-calib`.
+<!-- results:end -->
+
+Read the two blocks differently. The synthetic sets are Chromium renders of indexed fonts under controlled
+conditions. The real-web rows are screenshots of public pages, where the page's own font is sometimes not
+in the index (that is the `out-of-index` rows, where `unknown` is the right answer). They are the number
+to trust for "does it work on a real page".
+
+## How it is evaluated
+
+* **Pre-registered gates.** Each milestone writes its plan, with the gates and the rules for choosing
+  thresholds, before the evaluation sets are read (`docs/plans/`). A failed gate is reported with data and
+  options, never silently lowered.
+* **Gate sets are read once.** `synth-val2`, `synth-unknown2` and `synth-short2` are gate-only: reads go
+  through a logged function (`docs/reports/gate-reads.md`) and a test (`tests/test_split_guard.py`) fails
+  if calibration or tuning code names them. Thresholds and weights are tuned on `synth-tune` only; the
+  frozen `synth-test` run is the last milestone.
+* **Split audit.** Training text, tuning text and gate text come from separate vocabularies, and the 30
+  held-out font families never enter the index or any training
+  ([docs/reports/split-audit.md](docs/reports/split-audit.md)).
+* **Ground truth is not our renderer.** Synthetic labels come from Chromium renders with an explicit
+  `--font-render-hinting` flag, recorded per sample; real labels come from the page's computed styles and
+  the face the browser actually loaded.
+* **Real capture, evaluation only.** [`bench/capture`](bench/capture) (report: [docs/reports/B-1.md](docs/reports/B-1.md); the table above is
+  generated by `python -m bench.capture summary`, see [docs/RELEASING.md](docs/RELEASING.md)) captures public pages with Playwright (robots.txt
+  respected, one page per domain, a per-page sample cap, a proof that each crop shows the labelled text).
+  No font file and no page content is stored in git, only the tool and a manifest of URLs and hashes.
+  The pages are split 50/50 by a seeded hash of the domain, stratified by class: `real-calib` (calibration
+  only through pre-registered plans) and `real-eval` (report only). v0.2.0 involved no real-web tuning at all, so its table uses the full set;
+  from v0.3 the table uses `real-eval` only.
+* **Honest intervals.** Real-web rates carry page-clustered bootstrap 95% intervals: rows from one page
+  are not independent.
+
+## Quick start
 
 ```bash
-uv run typetrace dev parity [--experiments]            # renderer vs Chromium (M1)
-uv run typetrace bench gen --suite synth-tune          # Chromium-rendered Synth set -> data/datasets/
-uv run typetrace bench gen --suite synth-hinted
-uv run typetrace bench m2 --suite synth-tune           # M2 gate evaluation (x-height, OCR)
-uv run typetrace dev metrics <image> [--bbox x0,y0,x1,y1] [--text "..."]
+uv sync --extra api                        # on CPU-only machines see docs/DEVELOPING.md for torch
+uv run playwright install chromium         # ground-truth renders (benchmarks only)
+uv run python scripts/fetch_fonts.py       # open-licence fonts into data/fonts (pinned commit)
+uv run python scripts/fetch_models.py      # DINOv2-small
+uv run typetrace index build               # retrieval index (CPU, about 20 minutes)
+uv run typetrace analyze shot.png --text "Pricing" --dpr 2 --out out/
+uv run typetrace serve                     # REST API on :8765; MCP server: typetrace-mcp
 ```
 
-Generated data lives under `data/` (gitignored). Reports and decisions are in `docs/`.
+The retrieval adapter and the glyph model are trained weights and are not in git; see
+[docs/DEVELOPING.md](docs/DEVELOPING.md) (training) and [docs/DEMO_SPACE.md](docs/DEMO_SPACE.md) (a CPU
+Docker image). Tests: `uv run pytest -m "not slow"`, `ruff`, `mypy --strict typetrace`.
 
+## Limitations
 
-## Retrieval index (M3)
+* **Latin text only**, mostly single lines. No other scripts, no complex shaping beyond HarfBuzz for Latin.
+* **Closed catalogue.** 298 open-licence families (OFL, Apache, UFL). SF Pro, Segoe, Helvetica and other
+  platform or commercial fonts are not in the index; the correct output is `unknown` plus the closest open
+  alternative. On real pages a large share of text is set in fonts outside the index (the out-of-index rows above); for those the right answer is `unknown`.
+* **Weight is the weakest parameter on real pages.** Given the right family, the exact weight is right
+  about six times in ten on real pages (table above), and light and regular text is read too heavy.
+  Bold is accurate.
+* **DPR 1 and hinted Linux text are hard.** Small, hinted, 1x text is low-confidence input; Chromium
+  `medium`/`full` hinting is outside the gated scope.
+* **Verdict wording is conservative and being reworked.** Many correct answers are labelled
+  `approximate` ("Best guess"); M7.3 plans an honest "Likely match" label.
+* Not for photographs of physical text, logos or custom lettering, and no video input.
+* The real-web numbers come from one capture machine (Linux Chromium) and about 60 pages with in-index fonts;
+  read the intervals.
 
-```bash
-uv run --no-sync python scripts/fetch_fonts.py     # corpus -> data/fonts (pinned google/fonts commit)
-uv run --no-sync python scripts/fetch_models.py    # DINOv2-small -> data/models/dinov2-small
-uv run --no-sync typetrace bench gen --suite synth-tune --fonts data/fonts
-uv run --no-sync typetrace index build             # -> data/index (CPU, about 20 min)
-uv run --no-sync typetrace bench m3                # Recall@1/5/10 on synth-tune
-```
+## Roadmap
 
-The retrieval adapter (`data/models/retrieval-lora-v3.pt`, set in `configs/default.toml`) is trained
-with `scripts/train_retrieval.py` (see CLAUDE.md for the exact command; about 1.5 h on an RTX 3050).
-It is not committed (everything under `data/` is ignored).
+* **M7.2** weight search (pre-registered test first) and a fix for the real-page weight skew.
+* **SL-09** multi-line consensus (line height).
+* **Corpus expansion:** the top missing open-licence Google Fonts families, the 30 held-out stay held out.
+* **M7.3** verdict honesty: "Likely match" when no rival is within the equivalence margin.
+* **M5** benchmark suites, baselines, ablations and the single frozen `synth-test` run.
+* **M8** URL/CSS mode: optional page URL or computed-style context to read the font name and CSS from the
+  DOM, then render-verify with the engine; browser extension.
 
-### Installing torch when `uv` is slow
-If `uv` downloads the PyTorch wheel very slowly, fetch it with `curl` and install the file, then run
-commands with `uv run --no-sync` so `uv` does not try to replace it:
+## Repository
 
-```bash
-curl -L -o data/cache/wheels/torch.whl "https://download.pytorch.org/whl/cpu/torch-2.16.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl"
-uv pip install data/cache/wheels/torch.whl
-```
-
-### GPU training (LoRA adapter, glyph model)
-Training needs a CUDA build of torch, kept apart from the project environment so the engine stays on
-CPU torch. Set it up once and run training scripts through the wrapper:
-
-```bash
-scripts/setup_gpu.sh                      # installs torch 2.14.1+cu130 into data/cache/cuda-torch (~6 GB); idempotent
-scripts/run_gpu.sh scripts/train_glyph.py --steps 16000 --out data/models/glyph-v1.pt
-```
-
-`setup_gpu.sh` checks `torch.cuda.is_available()` and is a no-op when the install already works. On a
-slow link, download the wheels with `curl` into a folder and pass `TORCH_WHEEL_DIR=<folder>`. The
-alternative `uv sync --no-group cpu --group gpu` swaps the project's torch for the CUDA build instead
-(the engine runs on CPU either way). `run_gpu.sh` is `PYTHONPATH=data/cache/cuda-torch uv run --no-sync python`.
+`typetrace/` engine, `bench/` benchmark and real-capture tooling, `ui/` React app, `docs/` plans,
+reports and decisions, `CLAUDE.md` project rules. [CHANGELOG](CHANGELOG.md) ·
+[third-party notices](THIRD_PARTY.md) · [releasing](docs/RELEASING.md) · MIT licence ([LICENSE](LICENSE)).

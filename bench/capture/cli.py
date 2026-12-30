@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> None:
 
     su = sub.add_parser("summary", help="headline numbers of one split part as JSON")
     su.add_argument("results", nargs="+")
-    su.add_argument("--part", required=True, choices=["real-calib", "real-eval"])
+    su.add_argument("--part", required=True, choices=["all", "real-calib", "real-eval"])
     su.add_argument("--manifest", type=Path, default=MANIFESTS / "web500.json")
     su.add_argument("--out", type=Path, required=True)
 
