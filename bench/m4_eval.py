@@ -154,6 +154,22 @@ def add_ident(d: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
+def add_weight_exact(d: pd.DataFrame) -> pd.DataFrame:
+    """Add the M7.2b weight metrics (owner decision 2026-12-30), 100-scale CSS weights.
+
+    `weight_exact`: predicted CSS weight == true weight on all lines (usWeightClass for a static
+    answer/truth, `wght` for a variable one, both snapped to the nearest 100).
+    `weight_exact_fam`: the same, only meaningful where `fam_top1` (equivalence-group aware).
+    `weight_ok` stays the legacy file-identity metric (`weight_file_exact`).
+    """
+    pw = d.pred_weight.fillna(d.pred_wclass)
+    tw = d.weight.fillna(d.true_wclass)
+    ok = d.ok.fillna(False).astype(bool) & pw.notna() & tw.notna()
+    d["weight_exact"] = ok & ((pw / 100).round() == (tw / 100).round())
+    d["weight_exact_fam"] = d.weight_exact & d.fam_top1
+    return d
+
+
 def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFrame:
     d = labels.merge(rows, on="id", how="left")
     grp = engine.index.group_of
@@ -165,7 +181,8 @@ def score(labels: pd.DataFrame, rows: pd.DataFrame, engine: Engine) -> pd.DataFr
     )
     static = d.weight.isna()
     wexact = np.where(static, d.pred_file == d.font_file, (d.pred_weight - d.weight).abs() <= 50)
-    d["weight_ok"] = np.where(d.ok.fillna(False), wexact, False)
+    d["weight_ok"] = np.where(d.ok.fillna(False), wexact, False)  # legacy: file identity
+    d = add_weight_exact(d)
     d["size_ok"] = (d.pred_size_css - d.size_px).abs() <= 1.0
     d["track_ok"] = (d.pred_tracking_em - d.tracking_em).abs() <= 0.01
     d = add_ident(d)
@@ -191,7 +208,9 @@ def summarize(d: pd.DataFrame, name: str) -> str:
         lambda t: " ".join(str(t).split())
     )
     rows = [
-        ["weight exact (>=90%)", float(d.weight_ok.mean())],
+        ["weight exact (>=90%)", float(d.weight_exact.mean())],
+        ["weight exact | family correct", float(d.weight_exact[d.fam_top1].mean())],
+        ["weight file exact (legacy)", float(d.weight_ok.mean())],
         ["size +-1 css px, identifiable lines (>=90%)", _a(si, "size_ok")],
         ["tracking +-0.01 em, identifiable lines (>=80%)", _a(ti, "track_ok")],
         ["  size, all lines", _a(d, "size_ok")],

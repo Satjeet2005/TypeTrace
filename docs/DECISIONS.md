@@ -201,3 +201,13 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
 - 2026-12-29: M7.2 SL-01 run per plan; both arms killed at pre-registered step 0 (true file refined 44% / 52% < 75%) although step 1 would pass (37/124 fixed, no harm); not adopted, options in docs/reports/M7.2-sl01.md. CLAUDE.md M7.1 row marked done, M7.2 row updated.
 - 2026-12-30: product fix: a static answer now reports its OS/2 weight class in params.weight and CSS font-weight (was null / always 400). Found by Agent B's real-web pilot (B-1). Golden changed only in 4 static candidates' params.weight (diff checked). Eval harness: static truth compares files (unchanged); the 4/207 (tune) and 5/199 (val2) variable-truth lines with a static answer now carry a weight. Own commit; the M7.2b runs so far predate it (base and arms share the same convention, deltas unaffected).
 - 2026-12-30: pre-read amendments to docs/plans/M7.3.md (reported check of 'Likely match' share on B's out-of-index rows; extra condition proposed tune-only if > 10%) and docs/plans/M7.2b.md (W2/W1 effect on B's real set as a reported check at the decision). Real data stays eval-only.
+- 2026-12-30: **Weight metrics redefined (owner-approved; before the M7.2b gate read).** (1) `weight_exact`
+  (primary): predicted CSS weight == true weight on all lines, 100-scale (usWeightClass for static,
+  `wght` for variable, each snapped to the nearest 100). (2) `weight_exact_given_family`: same, restricted to
+  lines whose family is correct (equivalence-group aware). (3) `weight_file_exact` (legacy, column
+  `weight_ok`): the old file-identity metric, kept for continuity. Code: `bench/m4_eval.py::add_weight_exact`;
+  recompute from stored results with `scripts/recompute_weight_metric.py` (no new read). M7.1 baselines
+  (ok lines): tune 0.844 / 0.866 / 0.779; val2 (stored M7.1 run) 0.831 / 0.857 / 0.773. The M7.2b gate applies
+  to the primary: val2 weight_exact >= 0.831 + 0.05 with McNemar p < 0.05. M4's 90% target text is unchanged
+  (restated only by owner). Pre-registered M7.2b arm pass rules (file identity on T92/C150) are unchanged.
+  Why: the old metric counted group-member name differences and same-class other files as weight errors (32/124 tune targets).
