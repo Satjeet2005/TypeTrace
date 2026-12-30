@@ -44,6 +44,13 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--tranco", type=int, default=400)
     c.add_argument("--out", type=Path, default=DATA_B / "url-candidates.csv")
 
+    c2 = sub.add_parser(
+        "candidates2", help="draft data-b/url-candidates-2.csv (hosts disjoint from batch 1)"
+    )
+    c2.add_argument("--tranco", type=int, default=8000)
+    c2.add_argument("--top-sites", type=int, default=700)
+    c2.add_argument("--out", type=Path, default=DATA_B / "url-candidates-2.csv")
+
     p = sub.add_parser("capture", help="capture approved URLs")
     p.add_argument("--urls", type=Path, default=DATA_B / "url-candidates.csv")
     p.add_argument("--name", required=True)
@@ -92,6 +99,18 @@ def main(argv: list[str] | None = None) -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if a.cmd == "candidates":
         rows = cand_mod.build(a.tranco, DATA_B / "cache" / "tranco.zip")
+        pages.write_candidates(a.out, rows)
+        print(f"{len(rows)} candidates, {sum(r.robots_ok for r in rows)} robots-ok -> {a.out}")
+    elif a.cmd == "candidates2":
+        from bench.capture import candidates2
+
+        rows = candidates2.build2(
+            DATA_B / "url-candidates.csv",
+            MANIFESTS / "web500.json",
+            DATA_B / "cache" / "tranco.zip",
+            a.tranco,
+            a.top_sites,
+        )
         pages.write_candidates(a.out, rows)
         print(f"{len(rows)} candidates, {sum(r.robots_ok for r in rows)} robots-ok -> {a.out}")
     elif a.cmd == "capture":
