@@ -23,7 +23,21 @@ Open items, newest first. Each names the test that would settle it.
 * Match share fell to 0.560 at M7.1 (cap 0.20): M7.3 revised rule.
 * Optional result-model fields (`retrieval_source`, glyph evidence block): not added at M7.1.
 
+## M7.4 diagnosis: DPR 1 real top-1 is 25%
+B's web500: DPR 1 in-index top-1 is 25.0% (52 rows, 11 pages) vs 81% at DPR 2. Item: per-stage failure
+attribution on those rows (OCR text wrong / retrieval top-10 misses the design / fit picks the wrong design
+among retrieved / verdict hides a right answer), with page clustering, plus hinting and size distribution of
+those rows. Diagnosis first, no tuning on the rows; eval-only data stays eval-only.
+
 ## UI: parity screenshot determinism
 Parity screenshots (candidates, result) drift on re-run, including prototype renders (found in the v0.2.0
 review: 10 candidates-parity and 17 result-parity images changed, the other parity folders were byte-identical).
 Investigate determinism (font load timing, animations, data/time, antialiasing) before relying on them as baselines.
+
+## M7.2c: decoupled colour for weight (not started)
+Use the W2 foreground estimate only in the weight fit, not in the coverage map used for family identification;
+calibrate the weight correction on `real-calib` under its own pre-registered plan (`REAL_CALIB_PLANS`).
+Evidence (M7.2b real check, real-eval only, W2 as a whole-pipeline change): weight exact 0.556 -> 0.608, median
+error +18 -> +10, mean error +49 -> +42, family top-1 +3.0 pt [0.0, +6.6], so W2 helped weight a little on real
+pages and did not hurt family there, while on synth-tune it cost 4 family lines (0 gained) and fixed 14/92
+targets. Light text (<=300) is untestable (4 rows, 1 page).

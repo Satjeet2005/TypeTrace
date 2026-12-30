@@ -128,6 +128,45 @@ def main() -> None:
                 f"| {lo:g} - {hi if hi < 99 else 'inf'} | {len(sub)} | {int(fam(sub).sum())} | {fam(sub).mean():.3f} |"
             )
     L.append(f"| all approximate | {len(ap_)} | {int(fam(ap_).sum())} | {fam(ap_).mean():.3f} |")
+    # split by reason (mirrors verdict v2): rival within equivalent_delta vs no rival
+    import json as _json
+
+    eps = 0.10  # configs/default.toml verdict.equivalent_delta at M7.1
+
+    def has_rival(cj: str) -> bool:
+        c = sorted(_json.loads(cj), key=lambda x: x["d"])
+        return any(x["group"] != c[0]["group"] and x["d"] - c[0]["d"] < eps for x in c[1:])
+
+    riv = ap_.cand_json.map(has_rival)
+    L += ["\n## `approximate` split by reason (M7.1, val2): proposed UI groups\n",
+          "| group | lines | top-1 correct | precision |", "|---|---|---|---|"]  # fmt: skip
+    for lab, sub in (("Likely match (no rival within equivalent_delta)", ap_[~riv]),
+                     ("Best guess: one of these (a rival within equivalent_delta)", ap_[riv])):  # fmt: skip
+        L.append(f"| {lab} | {len(sub)} | {int(fam(sub).sum())} | {fam(sub).mean():.3f} |")
+
+    def lo_hi(sub: pd.DataFrame) -> str:
+        k, n = int(fam(sub).sum()), len(sub)
+        z = 1.96
+        c = (k / n + z * z / (2 * n)) / (1 + z * z / n)
+        h = z * ((k / n * (1 - k / n) + z * z / (4 * n)) / n) ** 0.5 / (1 + z * z / n)
+        return f"[{c - h:.3f}, {c + h:.3f}]"
+
+    def in_set(r: pd.Series) -> bool:  # type: ignore[type-arg]
+        c = sorted(_json.loads(r.cand_json), key=lambda x: x["d"])
+        shown = {
+            r.pred_group,
+            c[0]["group"],
+            *(x["group"] for x in c[1:] if x["d"] - c[0]["d"] < eps),
+        }
+        return bool(r.true_group in shown)
+
+    best = ap_[riv]
+    cont = best.apply(in_set, axis=1)
+    L.append(f"\nWilson 95% intervals: Likely match {lo_hi(ap_[~riv])}; Best guess top-1 {lo_hi(best)}. "
+             f"Best guess, truth among the shown set (top-1 plus every rival within equivalent_delta): "
+             f"{int(cont.sum())}/{len(best)} = {cont.mean():.3f}.")  # fmt: skip
+    mt = v["v03"][v["v03"].verdict == "match"]
+    L.append(f"| `match` (reference) | {len(mt)} | {int(fam(mt).sum())} | {fam(mt).mean():.3f} |")
     # approximate lines whose rival is a near-identical design are split off by the diagnosis script
     a.out.write_text("\n".join(L) + "\n")
     print("\n".join(L[:30]))

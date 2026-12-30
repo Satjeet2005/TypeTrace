@@ -213,6 +213,7 @@ def bench_m4(
     gate_milestone: Annotated[
         str, typer.Option(help="Milestone label; required (and logged) for synth-val2/unknown2.")
     ] = "",
+    ids_file: Annotated[Path | None, typer.Option(help="JSON list of line ids to run.")] = None,
 ) -> None:
     """M4 gate metrics: run the full pipeline on a Synth suite."""
     from bench.m4_eval import main as run_m4
@@ -226,6 +227,7 @@ def bench_m4(
         name=name,
         leave_group_out=leave_group_out,
         gate_milestone=gate_milestone,
+        ids_file=ids_file,
     )
 
 

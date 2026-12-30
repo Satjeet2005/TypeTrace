@@ -98,6 +98,34 @@ def estimate_colors(
     return (float(bg[0]), float(bg[1]), float(bg[2])), (float(fg[0]), float(fg[1]), float(fg[2]))
 
 
+def extend_fg(
+    img: RGB,
+    bg: tuple[float, float, float],
+    fg: tuple[float, float, float],
+    q: float,
+    cap: float,
+) -> tuple[float, float, float]:
+    """W2: move the foreground endpoint to the extreme ink of the crop (never towards the bg).
+
+    Pixels are projected on the bg->fg axis (t = 0 at bg, 1 at ``fg``). The endpoint becomes
+    ``bg + (fg - bg) * min(t_q, cap)`` where ``t_q`` is the ``1 - q`` quantile of t among pixels
+    with t > 0.5; unchanged when ``t_q <= 1``. The k-means centre of the ink cluster is pulled
+    towards the background by anti-aliased edge pixels, which inflates coverage (and weight).
+    """
+    b = np.asarray(bg, np.float32)
+    axis = np.asarray(fg, np.float32) - b
+    t = ((img.reshape(-1, 3).astype(np.float32) - b) @ axis) / float(axis @ axis)
+    ink = t[t > 0.5]
+    if ink.size == 0:
+        return fg
+    tq = float(np.quantile(ink, 1.0 - q))
+    if tq <= 1.0:
+        return fg
+    k = min(tq, cap)
+    e = b + axis * k
+    return (float(e[0]), float(e[1]), float(e[2]))
+
+
 def coverage_map(img: RGB, bg: tuple[float, float, float], fg: tuple[float, float, float]) -> Cov:
     """``(pixel - bg) / (fg - bg)`` projected on the fg-bg axis, clipped to [0, 1] (float32)."""
     b = np.asarray(bg, np.float32)
@@ -166,6 +194,8 @@ def preprocess(
     cfg = ingest or default_config().ingest
     crop, box = crop_bbox(img, bbox)
     bg, fg = estimate_colors(crop)
+    if cfg.fg_mode == "extreme":
+        fg = extend_fg(crop, bg, fg, cfg.fg_extreme_q, cfg.fg_extreme_max)
     cov = coverage_map(crop, bg, fg)
     if cfg.deskew_mode == "off":
         return Preprocessed(cov, bg, fg, 0.0, False, box)
