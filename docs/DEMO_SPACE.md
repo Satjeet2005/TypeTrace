@@ -16,7 +16,7 @@ and `index build-glyph`). It serves the unchanged REST API plus the built UI on 
 * The trained adapters, which are not in git: `retrieval-lora-v4.pt`, `glyph-v1.pt`, `glyph-v1.json`
   (about 27 MB). `scripts/make_space_bundle.sh` copies them from `data/models/` into `weights/` of a bundle
   folder together with the tracked source, so the image build never needs a GPU.
-* About 10 GB of free disk for the build (font clone, layers, torch).
+* On a local build, about 10 GB of free disk (font clone, layers, torch); a Space builds in the cloud.
 
 ### Build and run locally
 
@@ -33,36 +33,27 @@ curl localhost:7860/v1/health                          # {"status":"ok","version
 2. Push the bundle folder as the Space repository. `*.pt` goes through Git LFS (`.gitattributes` is in the bundle).
 3. Free CPU hardware (2 vCPU, 16 GB) is enough; the engine is CPU-bound and serialises jobs on one worker.
 
-### Size and cold start (not measured end to end, see below)
+### Size and cold start (to be recorded from the Hugging Face build)
 
-Disk was too tight to build the image here (4.6 GB free of 195 GB, below the roughly 10 GB the build needs),
-so I did **not** run `docker build`. The numbers are therefore an estimate from the measured pieces plus a
-local cold-start measurement:
+The image is **built on Hugging Face**, not locally (owner decision; this machine has too little free disk). The
+real numbers are recorded there later: fill in the table below from the Space's build log and first start.
 
-| item | size |
+| item | value |
 |---|---|
-| Python packages (this environment's site-packages, incl. dev tools; the image installs fewer) | up to 2.1 GB (torch 0.83 GB, playwright driver 0.17 GB) |
-| indexed fonts (298 families) | 0.19 GB |
-| index (HNSW, embeddings, metadata, glyph prototypes) | 0.13 GB |
-| DINOv2-small + adapters | 0.11 GB |
-| base image, Tesseract, UI build | about 0.25 GB |
-| **estimated image, uncompressed** | **about 2.6-2.8 GB (about 1.1 GB compressed in a registry)** |
+| image size (registry, compressed) | _to be recorded_ |
+| build time | _to be recorded_ |
+| container start to `/v1/health` | _to be recorded_ |
+| first analysis after start | _to be recorded_ |
 
-Cold start measured on this machine (load average about 6 from other work, warm disk cache), same
-code and index the image contains:
+Reference points measured locally before this decision (not the image): the API process reaches
+`/v1/health` 11 s after start with the index on a warm disk cache (machine load average about 6), and one
+in-process `typetrace analyze` in a fresh process took 40 s wall with 1.0 GB peak RSS, mostly importing torch
+and loading models. Warm latency on an idle machine is p50 2.4 s, p95 12.6 s per line (`docs/reports/M7.1.md`).
+A pre-build estimate of the uncompressed image is 2.6-2.8 GB (site-packages up to 2.1 GB, fonts 0.19 GB,
+index 0.13 GB, models 0.11 GB). `docker build --check` on the bundle is clean.
 
-* API process start to `/v1/health` returning (engine and index loaded): **11 s**.
-* One `typetrace analyze` of a 64 px line in a fresh process, in-process (`--workers 0`): **40 s wall,
-  1.0 GB peak RSS**, twice in a row. This is a poor proxy: it includes importing torch and loading the model
-  in a loaded machine. M7.1 gate latency on an idle machine is p50 2.4 s, p95 12.6 s per line once warm
-  (`docs/reports/M7.1.md`).
-
-Expect on a free Space: container start about 10-20 s once the image is cached, a first analysis in tens of
-seconds (model load), then seconds per line. A build on a free Space will take longer than locally
-because of the CPU index build.
-
-`docker build` still has to be run once to confirm the exact size and that the build steps pass end to
-end; I want about 10 GB free for that (see the report).
+The UI in the image loads Switzer from the Fontshare CSS API at runtime (it is not bundled; see
+`THIRD_PARTY.md`), with an Inter / system fallback.
 
 ## 2. Static fixture-mode UI (fallback, no engine)
 
@@ -76,6 +67,6 @@ cd ui && npm ci && npm run build:static    # VITE_FIXTURE_MODE=1; output in ui/d
 npx vite preview --outDir dist             # or any static host, any sub-path (relative base, hash routes)
 ```
 
-Verified locally: gallery and a result page load from a static file server, no JS errors. Known limitation:
+The static build also loads Switzer from Fontshare and falls back to Inter. Verified locally: gallery and a result page load from a static file server, no JS errors. Known limitation:
 the "matched font" specimen requests `/v1/fonts/...` and falls back to the system font when the server is
 absent (those requests 404 in the console).
