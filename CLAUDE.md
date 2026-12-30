@@ -241,6 +241,7 @@ A second agent (Agent B) works in the worktree `~/Desktop/typetrace-b` on branch
 - **Agent A alone** reads gate sets, changes calibration, `configs/*.toml`, `CLAUDE.md` and `docs/DECISIONS.md`, and merges to `main`. Agent B proposes such changes in its reports and never edits them.
 - **GPU:** wrap every GPU job in `flock ~/.typetrace-gpu.lock <cmd>` (for example `flock ~/.typetrace-gpu.lock scripts/run_gpu.sh scripts/train_glyph.py ...`), so jobs from both agents never overlap.
 - **Ports:** 8765 (API) and 5173 (Vite) belong to Agent A. Agent B uses other ports and never stops a process it did not start.
+- **No branch switches under a running job:** never switch branches or merge in a working tree that has a running job; do merges in a temporary worktree (as for cherry-picks) or wait for the job to finish.
 - **Review before merge:** when B reports done, A reviews its branch, rebased on `main`, like a PR (diff, tests, ruff, mypy, invariants, data discipline) before merging.
 - **Corpus expansion** is integrated by A as its own milestone after M7.3, using B's vetted list. The 30 held-out families stay held out.
 

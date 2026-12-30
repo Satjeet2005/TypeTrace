@@ -19,3 +19,4 @@ tuning and research scripts must not read them (`tests/test_split_guard.py`).
 | 2026-12-30 | M7.2b real check (report only) | 60d1a17 | W2 vs main on the frozen real-eval half (716 rows), scripts/experiments/m72b_real_check.py; not used for any decision |
 | 2026-12-30 | M7.3 arm R (smoke, 3 rows, no fit) | 1a82424 | scripts/run_real_calib.py --limit 3, real-calib part only, output discarded |
 | 2026-12-30 | M7.3 arm R input run | e95d2e2 | scripts/run_real_calib.py, real-calib part only, current main engine, output data/results/m73/real-calib-main.parquet |
+| 2026-12-30 17:01 | M7.3 arm R input run: completed | 7304f90 | run_real_calib.py finished 16:56 (726 rows, 713 ok, 0 errors), before the 17:00 branch switch; output used as is |

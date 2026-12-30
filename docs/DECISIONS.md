@@ -221,3 +221,4 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
   as written; the M7.3 report gives the Open Sans / Noto chain its own row (containment, wrong `equivalent_set`
   verdicts it causes), so a tighter rule can be a later, separate decision. Arm R is not blocked: the split and
   `REAL_CALIB_PLANS` guard are on main (dbe50c1); `split --verify` ok.
+- 2026-12-30: CLAUDE.md rule: never switch branches or merge in a working tree with a running job (temporary worktree or wait). The arm R real-calib run was suspected aborted by such a switch; the log and file times show it completed at 16:56, before the 17:00 merge, so its output is used (no rerun).
