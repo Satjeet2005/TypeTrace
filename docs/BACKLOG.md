@@ -22,3 +22,8 @@ Open items, newest first. Each names the test that would settle it.
   a glyph-based similarity term in the gate; tested tune-only on simulated-open data.
 * Match share fell to 0.560 at M7.1 (cap 0.20): M7.3 revised rule.
 * Optional result-model fields (`retrieval_source`, glyph evidence block): not added at M7.1.
+
+## UI: parity screenshot determinism
+Parity screenshots (candidates, result) drift on re-run, including prototype renders (found in the v0.2.0
+review: 10 candidates-parity and 17 result-parity images changed, the other parity folders were byte-identical).
+Investigate determinism (font load timing, animations, data/time, antialiasing) before relying on them as baselines.
