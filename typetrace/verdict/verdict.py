@@ -145,7 +145,44 @@ def _glyph_distance(
 
 
 SCRIPT_WORDS = frozenset(
-    ["Arabic", "Hebrew", "Thai", "Devanagari", "Bengali", "Gujarati", "Gurmukhi", "Kannada", "Khmer", "Lao", "Malayalam", "Myanmar", "Oriya", "Sinhala", "Tamil", "Telugu", "Tibetan", "Armenian", "Georgian", "Ethiopic", "Duployan", "Buhid", "Kayah", "Li", "Music", "Ahom", "Khojki", "Rashi", "Canadian", "Aboriginal", "Nokora", "Javanese", "Balinese", "Mongolian", "Syriac", "Thaana"]
+    {
+        "Arabic",
+        "Hebrew",
+        "Thai",
+        "Devanagari",
+        "Bengali",
+        "Gujarati",
+        "Gurmukhi",
+        "Kannada",
+        "Khmer",
+        "Lao",
+        "Malayalam",
+        "Myanmar",
+        "Oriya",
+        "Sinhala",
+        "Tamil",
+        "Telugu",
+        "Tibetan",
+        "Armenian",
+        "Georgian",
+        "Ethiopic",
+        "Duployan",
+        "Buhid",
+        "Kayah",
+        "Li",
+        "Music",
+        "Ahom",
+        "Khojki",
+        "Rashi",
+        "Canadian",
+        "Aboriginal",
+        "Nokora",
+        "Javanese",
+        "Balinese",
+        "Mongolian",
+        "Syriac",
+        "Thaana",
+    }
 )
 
 
