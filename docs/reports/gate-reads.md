@@ -20,3 +20,5 @@ tuning and research scripts must not read them (`tests/test_split_guard.py`).
 | 2026-12-30 | M7.3 arm R (smoke, 3 rows, no fit) | 1a82424 | scripts/run_real_calib.py --limit 3, real-calib part only, output discarded |
 | 2026-12-30 | M7.3 arm R input run | e95d2e2 | scripts/run_real_calib.py, real-calib part only, current main engine, output data/results/m73/real-calib-main.parquet |
 | 2026-12-30 17:01 | M7.3 arm R input run: completed | 7304f90 | run_real_calib.py finished 16:56 (726 rows, 713 ok, 0 errors), before the 17:00 branch switch; output used as is |
+| 2026-12-30 | M7.3 arm R fit (real-calib + synth-tune) | 13e39db | scripts/calibrate_verdict_real.py on data/results/m73/real-calib-main.parquet; fit result docs/reports/M7.3-armR-fit.md |
+| 2026-12-30 | M7.3 arm R2 diagnosis, pre-registered R2 fit (no feasible point), eps=0.1 diagnostic | d441438 | same script and input; docs/reports/M7.3-armR2-fit.md; no gate set, no real-eval |
