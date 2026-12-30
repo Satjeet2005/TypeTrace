@@ -1,8 +1,68 @@
-# Demo: Hugging Face Space (Docker, CPU) and static fixture build
+# Demo: Hugging Face Space (Gradio SDK, CPU) and static fixture build
 
-Prepared, **not deployed**. Nothing here uploads anything.
+## 0. Live Space (ZeroGPU hardware) and static gallery
 
-## 1. Docker image (the live demo)
+* **Live:** https://huggingface.co/spaces/satjeetsingh/TypeTrace (direct: `https://satjeetsingh-typetrace.hf.space`).
+  Source `deploy/hf_space/`, assembled by `scripts/make_hf_space.sh` (about 431 MB: code, the built UI, the 298
+  indexed fonts only with their licence files, the prebuilt FAISS index and SQLite with relative font paths,
+  adapters, glyph model, DINOv2-small; large files through Git LFS patterns).
+* **Instant demo (recorded results):** https://huggingface.co/spaces/satjeetsingh/TypeTrace-gallery
+  (`sdk: static`, direct `https://satjeetsingh-typetrace-gallery.static.hf.space`), the fixture-mode UI of
+  section 2, assembled by `scripts/make_hf_gallery.sh`. No engine; free.
+
+### How the live Space runs
+
+The Space was created on **ZeroGPU** (`zero-a10g`); downgrading to `cpu-basic` needs a PRO subscription (HTTP
+402), so the app uses ZeroGPU properly instead of fighting it. `deploy/hf_space/app.py`:
+
+* imports `spaces` first (its hooks must precede torch), builds the unchanged TypeTrace FastAPI app, mounts a
+  minimal Gradio Blocks at `/gradio` (`ssr_mode=False`: Gradio's SSR Node server would take port 7860) so the
+  ZeroGPU middleware starts and registers the GPU functions, and serves the React UI at `/`;
+* runs **two real steps in `@spaces.GPU(duration=30)` functions**, the DINOv2 + LoRA line embedding and the glyph
+  CNN scoring; the models move to CUDA only inside the function (ZeroGPU runs it in a fork, so the parent
+  keeps CPU models). OCR, rendering, fitting and the verdict stay on CPU. The engine is not edited: the app
+  wraps `engine.embedder.embed` and `typetrace.index.glyph.embed_glyphs`. Uploads are validated (size,
+  dimensions, readable image) before any GPU function is entered;
+* **falls back to CPU** in-process whenever the GPU call fails (quota, allocation, worker error), logs a warning,
+  and marks the response: header `X-TypeTrace-Compute` (`gpu`, `cpu-fallback`, `cpu`), and counters at
+  `/v1/demo/compute` (`counts`, `last`, `last_error`, peak memory). Checked with a simulated failing GPU
+  function: the request succeeds (DM Sans on `mobile-nav`) and the three steps are counted `cpu-fallback`.
+
+Public-demo guards (outside the engine, checked on the Space): 5 MB body cap (413), images up to 4096 px per
+side (400), per-IP rate limit (10 heavy requests per minute, 240 light; 429 with `Retry-After`), URL /
+network-context routes blocked (404; the engine has no URL mode yet), uploads kept in a temp directory and
+deleted after 20 minutes. Free Spaces sleep when idle; the first request after sleep restarts the container
+and is slow.
+
+### ZeroGPU visitor quotas
+
+ZeroGPU hands out a GPU slot per call from a daily GPU-seconds quota that depends on the account asking
+(anonymous visitors get the least, signed-in free accounts more, PRO the most; see Hugging Face's ZeroGPU
+docs for the current numbers, which I did not verify). Our API routes run outside Gradio events, so no visitor
+token reaches ZeroGPU and calls are not attributed per visitor. In 2 measurement runs (10 analyses, 20 GPU
+steps) all steps got a GPU. If a quota is ever exhausted, the app continues on CPU automatically and says so in
+the header. GPU floating point differs slightly from CPU, so the numbers in the README (CPU) can differ in
+the last digits from what the Space returns.
+
+### Measurements (`scripts/measure_demo.py <base-url>`, run 2026-12-30)
+
+| | local pre-check (CPU only, bundle folder, loaded laptop) | live Space (ZeroGPU) |
+|---|---|---|
+| cold start: container restart to `/v1/health` 200 | 7.3 s (process start only) | **36 s** (restart at 0 s, stage RUNNING at 34.5 s) |
+| analyse, p50 of 5 fixtures (`hero`, `fresh-roboto`, `pricing-table`, `mobile-nav`, `saas-hero`) | 7.7 s (4 fixtures: `button-row` has no detectable line) | **5.9 s and 6.1 s** in two runs (range 5.0-10.4 s) |
+| detect (OCR) per image | 0.5-2.2 s | 1.2-2.8 s |
+| peak memory | main process 0.9 GB, workers about 0.28 GB each | main process **1.33 GB**, largest child process 1.58 GB (from `getrusage`) |
+
+The first analysis after a restart is slower (one run measured 11.9 s p50 including the first GPU
+allocation). The Space's CPU side (OCR and the fit run in 8 worker processes locally, fewer on the Space)
+dominates; the GPU steps are a small part of each analysis. Warm latency on an idle development machine is
+p50 2.4 s (`docs/reports/M7.1.md`), so the free Space is roughly two to three times slower per line.
+
+Requirements notes: the Gradio runtime installs `gradio[oauth,mcp]` and a ZeroGPU-compatible torch
+(`torch<=2.13.0`) over `requirements.txt`, so torch is pinned to 2.13.0 (CPU wheel) and pydantic is capped at
+2.12.5; the project was measured on torch 2.16.0 and pydantic 2.14.4.
+
+## 1. Docker image (alternative, any Docker host)
 
 CPU only, open-licence fonts only (298 indexed families; the 30 held-out families are deleted again in
 the build), the retrieval index and glyph prototypes built **at image build time** (`typetrace index build`
