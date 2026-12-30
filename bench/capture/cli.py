@@ -76,6 +76,12 @@ def main(argv: list[str] | None = None) -> None:
     sp.add_argument("manifest", type=Path)
     sp.add_argument("--verify", action="store_true")
 
+    su = sub.add_parser("summary", help="headline numbers of one split part as JSON")
+    su.add_argument("results", nargs="+")
+    su.add_argument("--part", required=True, choices=["real-calib", "real-eval"])
+    su.add_argument("--manifest", type=Path, default=MANIFESTS / "web500.json")
+    su.add_argument("--out", type=Path, required=True)
+
     r = sub.add_parser("compare", help="compare result files (label=path ...)")
     r.add_argument("results", nargs="+")
     r.add_argument("--out", type=Path)
@@ -150,6 +156,15 @@ def main(argv: list[str] | None = None) -> None:
         else:
             m = sp_.write(a.manifest)
             print(m["split_sha256"])
+    elif a.cmd == "summary":
+        from bench.capture.summary import summarise
+
+        frames = {}
+        for item in a.results:
+            k, _, v = item.partition("=")
+            frames[k] = pd.read_parquet(v)
+        tw = json.loads((Path(__file__).parent / "twins.json").read_text())
+        a.out.write_text(json.dumps(summarise(frames, a.manifest, a.part, tw), indent=1) + "\n")
     elif a.cmd == "review":
         from bench.capture.review import review
 
