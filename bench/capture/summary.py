@@ -34,9 +34,12 @@ def summarise(
         "split_sha256": man["split_sha256"],
         "engines": {},
     }
+    scored: dict[str, pd.DataFrame] = {}
     for name, d in results.items():
-        d = d[[part_of(str(u), man["split"]) == part for u in d["url"]]]
+        if part != "all":
+            d = d[[part_of(str(u), man["split"]) == part for u in d["url"]]]
         s = score(d, twins)
+        scored[name] = s.set_index("id", drop=False)
         cells: dict[str, Any] = {}
         for key, cls, metric in CELLS:
             sub = s[s.scls == cls]
@@ -50,4 +53,25 @@ def summarise(
                 "pages": r.pages,
             }
         out["engines"][name] = cells
+    out["paired"] = _paired(scored)
     return out
+
+
+def _paired(scored: dict[str, pd.DataFrame]) -> dict[str, Any]:
+    """Paired differences of every engine against the first, same page draws (page-clustered)."""
+    names = list(scored)
+    ids = scored[names[0]].index
+    for k in names[1:]:
+        ids = ids.intersection(scored[k].index)
+    fr = {k: scored[k].loc[ids] for k in names}
+    base = fr[names[0]]
+    res: dict[str, Any] = {"base": names[0]}
+    for k in names[1:]:
+        for key, mask, col in (
+            ("in_index_top1", base.scls == "in_index", "top1"),
+            ("out_of_index_unknown", base.scls == "out_of_index", "v_unknown"),
+        ):
+            den = mask & base.ok_b
+            d, lo, hi = st.paired_diff(base, fr[k], col, den)
+            res.setdefault(k, {})[key] = {"diff": d, "lo": lo, "hi": hi, "rows": int(den.sum())}
+    return res
