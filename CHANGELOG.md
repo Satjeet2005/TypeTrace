@@ -23,7 +23,8 @@ Numbers are in [docs/reports](docs/reports) (see the README results table).
   through a logged function; split guard test; verdict calibration on `synth-tune` with a simulated open
   set (leave-group-out); split audit.
 * **GPU setup** isolated from the CPU environment (`scripts/setup_gpu.sh`, `scripts/run_gpu.sh`).
-* `LICENSE` (MIT), `THIRD_PARTY.md`, release docs, Dockerfile for a CPU demo.
+* `LICENSE` (MIT), `THIRD_PARTY.md`, release docs, a Dockerfile for a CPU demo (Hugging Face Space ready)
+  and a static fixture-mode UI build (`npm run build:static`).
 
 ### Changed
 * **Verdicts recalibrated (M7.0, M7.1), tune-only**: pooled-precision rule with a simulated open set;

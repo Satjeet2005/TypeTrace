@@ -1,0 +1,16 @@
+.git
+.venv
+data
+data-b
+out
+**/node_modules
+ui/dist
+ui/storybook-static
+**/__pycache__
+.mypy_cache
+.ruff_cache
+.pytest_cache
+docs/ui/screenshots
+research
+tests/golden
+.env

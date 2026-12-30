@@ -10,6 +10,8 @@ import { BackgroundJob } from "./components/system/BackgroundJob";
 import { Benchmark } from "./routes/Benchmark";
 import { Developers } from "./routes/Developers";
 import { Upload } from "./routes/Upload";
+import { FixtureGallery } from "./routes/FixtureGallery";
+import { FIXTURE_MODE } from "./fixtureMode";
 
 export function App() {
   return (
@@ -18,8 +20,8 @@ export function App() {
       <Routes>
         {/* the landing page scrolls the window (sticky stage), so it sits outside the fixed-height shell */}
         <Route path="/" element={<div className="h-auto w-full"><Landing /></div>} />
-        <Route path="/upload" element={<div className="h-auto w-full"><Upload /></div>} />
-        {import.meta.env.DEV && <Route path="/fixture/:name" element={<FixtureResult />} />}
+        <Route path="/upload" element={<div className="h-auto w-full">{FIXTURE_MODE ? <FixtureGallery /> : <Upload />}</div>} />
+        {(import.meta.env.DEV || FIXTURE_MODE) && <Route path="/fixture/:name" element={<FixtureResult />} />}
         {import.meta.env.DEV && <Route path="/fixture-regions/:name" element={<FixtureRegions />} />}
         <Route path="/developers" element={<div className="h-auto w-full"><Developers /></div>} />
         <Route path="/benchmark" element={<div className="h-auto w-full"><Benchmark /></div>} />
