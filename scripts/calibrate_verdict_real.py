@@ -52,9 +52,20 @@ def near_dup_map() -> dict[str, frozenset[str]]:
 class Lines:
     """Vectorised per-line verdict inputs of one source."""
 
-    def __init__(self, df: pd.DataFrame, kind: str, truth: pd.Series, weight: np.ndarray) -> None:
+    def __init__(
+        self,
+        df: pd.DataFrame,
+        kind: str,
+        truth: pd.Series,
+        weight: np.ndarray,
+        tag: pd.Series | None = None,
+    ) -> None:
         nd, sizes = near_dup_map(), group_sizes()
         self.kind = kind  # "in" (truth in the index) or "out"
+        self.tag = np.array(tag if tag is not None else [""] * len(df))
+        self.in_top3 = np.zeros(
+            len(df), bool
+        )  # truth (or near-dup) among the first 3 distinct designs
         n = len(df)
         self.d = df.d.to_numpy(float).copy()
         self.sim = df.top_sim.to_numpy(float).copy()
@@ -73,6 +84,11 @@ class Lines:
                 self.d[i], self.sim[i] = 1e9, 0.0
                 continue
             g0 = c[0]["group"]
+            firsts: list[str] = []
+            for x in c:
+                if x["group"] not in firsts:
+                    firsts.append(x["group"])
+            self.in_top3[i] = any(g == tr or tr in nd.get(g, frozenset()) for g in firsts[:3])
             ndset = nd.get(g0, frozenset())
             self.multi[i] = sizes.get(g0, 1) > 1
             for x in c[1:]:
@@ -178,12 +194,13 @@ def build_sources(a: argparse.Namespace) -> dict[str, Lines]:
     return {
         "tune_in": Lines(ti, "in", ti.true_group, one(ti)),
         "tune_open": Lines(to, "out", to.true_group, one(to)),
-        "real_in": Lines(rin, "in", rin.tgroup, page_w(rin)),
+        "real_in": Lines(rin, "in", rin.tgroup, page_w(rin), rin.scls),
         "real_out": Lines(rout, "out", rout.tgroup, page_w(rout)),
     }
 
 
 MD_GRID_R2 = np.round(np.arange(0.02, 0.4001, 0.02), 2)
+EPS_R2 = 0.10
 EPS_GRID_R2 = [0.01, 0.02, 0.05, 0.1, 0.15, 0.2, 0.3, 0.5]
 ARM_R = {
     "w": 8.0,
@@ -209,8 +226,8 @@ def fit_r2(src: dict[str, Lines], eps_override: float | None = None) -> dict[str
     base_unknown, base_share = base["tune_in.unknown"], base["real_in.match_share"]
     ti = src["tune_in"]
     cont = {e: float((ti.truth_gap < e).mean()) for e in EPS_GRID_R2}
-    eps = next((e for e in EPS_GRID_R2 if cont[e] >= 0.95), EPS_GRID_R2[-1])
-    if eps_override is not None:  # diagnostic only, NOT the pre-registered rule
+    eps = EPS_R2  # fixed by the 2026-12-30 amendment (M7.0 / M7.1 value)
+    if eps_override is not None:
         eps = eps_override
     pool = np.concatenate([ti.d, src["real_in"].d])
     pool_sim = np.concatenate([ti.sim, src["real_in"].sim])
@@ -257,6 +274,7 @@ def fit_r2(src: dict[str, Lines], eps_override: float | None = None) -> dict[str
 
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--diagnose-unknown", action="store_true")
     ap.add_argument("--arm", default="r", choices=["r", "r2"])
     ap.add_argument(
         "--eps-override", type=float, default=None, help="diagnostic, not pre-registered"
@@ -268,6 +286,16 @@ def main() -> None:
     a = ap.parse_args()
     src = build_sources(a)
     print({k: len(v.d) for k, v in src.items()})
+    if a.diagnose_unknown:
+        r2 = json.loads(a.out.read_text())
+        diagnose(src, M71, "M7.1")
+        diagnose(src, ARM_R, "arm R")
+        diagnose(
+            src,
+            {"w": r2["w"], "tau": r2["tau"], "md": r2["match_max_d"], "eps": EPS_R2},
+            "R2 (amended)",
+        )
+        return
     if a.arm == "r2":
         res2 = fit_r2(src, a.eps_override)
         a.out.write_text(json.dumps(res2, indent=1, sort_keys=True))
@@ -332,6 +360,41 @@ def fit_delta_ood(src: dict[str, Lines], wt: float, tau: float, md: float, eps: 
         if a_out >= 0.60 and a_in <= 0.25:
             return {"delta_ood": delta, "out_share": a_out, "in_share": a_in}
     return {"delta_ood": None, "note": "no feasible delta: the band is dropped and reported"}
+
+
+def diagnose(src: dict[str, Lines], params: dict[str, float], title: str) -> None:
+    """Reconcile in-index `unknown` definitions and the soft-cost check (calibration data only)."""
+    print(
+        f"\n## {title}: w {params['w']} tau {params['tau']:.3f} cap {params['md']} eps {params['eps']}"
+    )
+    for name in ("tune_in", "real_in"):
+        L = src[name]
+        v = L.verdict(params["w"], params["tau"], params["md"], params["eps"])
+        subsets = {"all rows": np.ones(len(v), bool)}
+        if name == "real_in":
+            subsets = {
+                "in_index + system_twin": np.ones(len(v), bool),
+                "in_index only": L.tag == "in_index",
+                "system_twin only": L.tag == "system_twin",
+            }
+        for sname, m in subsets.items():
+            for den_name, den in (("all lines", m), ("top-1-correct lines", m & L.top1)):
+                if den.sum() == 0:
+                    continue
+                raw = float((v == 0)[den].mean())
+                pw = wmean(v == 0, L.w, den)
+                print(
+                    f"{name:8s} {sname:24s} {den_name:20s} n={int(den.sum()):4d} unknown raw {raw:.3f} page-weighted {pw:.3f}"
+                )
+        # soft cost: among unknown lines, is the true design the top / top-3 'closest alternative'?
+        u = v == 0
+        has = u & (L.d < 1e8)  # lines that carry a candidate list
+        print(
+            f"{name:8s} soft cost: {int(u.sum())} unknown lines, {int(has.sum())} with candidates; true design (group-aware, "
+            f"near-dup-aware) is the top alternative in {float(L.top1_nd[has].mean()):.3f} "
+            f"(strict group {float(L.top1[has].mean()):.3f}), in the top 3 in {float(L.in_top3[has].mean()):.3f}; "
+            f"page-weighted top-1 {wmean(L.top1_nd, L.w, has):.3f}, top-3 {wmean(L.in_top3, L.w, has):.3f}"
+        )
 
 
 if __name__ == "__main__":

@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
+from typetrace.fit.search import get_font
 from typetrace.index.glyph_render import GlyphRaster, load_glyph_instances, normalize_glyph
 from typetrace.index.store import FontIndex
 
@@ -23,13 +24,18 @@ CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 THRESH, MIN_SHARED, RENDER_PX = 0.02, 40, 96.0
 
 
+def static_weight(path: object) -> float:
+    """OS/2 usWeightClass of a static file (instances of static families carry no weight)."""
+    return float(get_font(str(path)).os2_weight_class)
+
+
 def regular_instances(index: FontIndex) -> dict[str, int]:
     """design -> row of its regular upright instance (weight nearest 400, non-italic)."""
     best: dict[str, tuple[float, int]] = {}
     for k, inst in enumerate(index.instances):
         if "italic" in (inst.style or "").lower():
             continue
-        w = inst.weight if inst.weight is not None else 400.0
+        w = inst.weight if inst.weight is not None else static_weight(inst.path)
         cur = best.get(inst.group)
         if cur is None or (abs(w - 400.0), k) < cur:
             best[inst.group] = (abs(w - 400.0), k)
