@@ -19,6 +19,6 @@ for path in sys.argv[1:]:
     new = np.where(
         d.weight.isna(),
         (d.pred_wclass - d.true_wclass).abs() <= 50,
-        (d.pred_weight - d.weight).abs() <= 50,
+        (d.pred_weight.fillna(d.pred_wclass) - d.weight).abs() <= 50,
     )
     print(f"{path}: n={len(d)} current {cur.mean():.3f} proposed {float(np.mean(new)):.3f}")
