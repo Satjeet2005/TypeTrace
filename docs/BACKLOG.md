@@ -22,3 +22,9 @@ Open items, newest first. Each names the test that would settle it.
   a glyph-based similarity term in the gate; tested tune-only on simulated-open data.
 * Match share fell to 0.560 at M7.1 (cap 0.20): M7.3 revised rule.
 * Optional result-model fields (`retrieval_source`, glyph evidence block): not added at M7.1.
+
+## M7.4 diagnosis: DPR 1 real top-1 is 25%
+B's web500: DPR 1 in-index top-1 is 25.0% (52 rows, 11 pages) vs 81% at DPR 2. Item: per-stage failure
+attribution on those rows (OCR text wrong / retrieval top-10 misses the design / fit picks the wrong design
+among retrieved / verdict hides a right answer), with page clustering, plus hinting and size distribution of
+those rows. Diagnosis first, no tuning on the rows; eval-only data stays eval-only.

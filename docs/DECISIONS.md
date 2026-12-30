@@ -211,3 +211,4 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
   to the primary: val2 weight_exact >= 0.831 + 0.05 with McNemar p < 0.05. M4's 90% target text is unchanged
   (restated only by owner). Pre-registered M7.2b arm pass rules (file identity on T92/C150) are unchanged.
   Why: the old metric counted group-member name differences and same-class other files as weight errors (32/124 tune targets).
+- 2026-12-30: owner approved real-data calibration of verdict thresholds (M7.3 arm R: objective, constraints and adoption rule pre-written in docs/plans/M7.3.md; product copy 'Probably not in our library - closest:'). CLAUDE.md invariant 6 amended for verdict thresholds only; real-eval never fitted. Also: M7.2b W2 real check on real-eval by weight bucket; BACKLOG M7.4 DPR-1 per-stage failure attribution. B's context-module network invariant: applied to CLAUDE.md when B's branch arrives (B-3 plan seen, not yet delivered).
