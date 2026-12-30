@@ -187,8 +187,8 @@ def main() -> None:
                         continue
                     n_feasible += 1
                     j = objective(r)
-                    key = (j, -wt, -md)
-                    if best is None or key > (best[0], -best[2][0], -best[2][2]):
+                    key = (j, wt, md)  # J is an error: minimise; ties: smaller w, smaller cap
+                    if best is None or key < (best[0], best[2][0], best[2][2]):
                         best = (j, r, (wt, float(tau), float(md), eps))
     res: dict[str, object] = {
         "n_feasible": n_feasible,
