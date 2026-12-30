@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)  # the engine resolves data/... and configs/... relative to the repository root
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("OMP_NUM_THREADS", "2")
+os.environ.setdefault("GRADIO_SSR_MODE", "False")  # the SSR Node server would take port 7860
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
@@ -92,6 +93,15 @@ class ComputeStats:
 
 
 STATS = ComputeStats()
+
+
+def peak_memory_mb() -> dict[str, float]:
+    """Peak resident memory of this process and of its (finished) children, in MB."""
+    import resource
+
+    own = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    kids = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024
+    return {"peak_rss_mb": round(own), "children_peak_rss_mb": round(kids)}
 
 
 def _device() -> str:
@@ -250,6 +260,7 @@ class Guard:
                     "counts": dict(STATS.counts),
                     "last": STATS.last,
                     "last_error": STATS.last_error,
+                    **peak_memory_mb(),
                 }
             await JSONResponse(body)(scope, receive, send)
             return
@@ -347,7 +358,7 @@ def build() -> Guard:
             )
             out = gr.JSON(label="result")
             gr.Button("GPU self-test").click(gpu_selftest, None, out, api_name="gpu_selftest")
-        api = gr.mount_gradio_app(api, blocks, path="/gradio")
+        api = gr.mount_gradio_app(api, blocks, path="/gradio", ssr_mode=False)
     if UI_DIR.is_dir():
         api.mount("/", SpaFiles(directory=UI_DIR, html=True), name="ui")
     return Guard(api)

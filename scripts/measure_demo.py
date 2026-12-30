@@ -17,7 +17,7 @@ from pathlib import Path
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-FIXTURES = ["hero", "button-row", "pricing-table", "mobile-nav", "saas-hero"]
+FIXTURES = ["hero", "fresh-roboto", "pricing-table", "mobile-nav", "saas-hero"]
 
 
 def send(c: httpx.Client, path: str, **kw: object) -> tuple[httpx.Response, float]:
