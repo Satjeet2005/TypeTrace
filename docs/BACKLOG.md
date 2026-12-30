@@ -46,3 +46,8 @@ targets. Light text (<=300) is untestable (4 rows, 1 page).
 Round the reported weight to an integer; snap the CSS `font-weight` to the nearest named instance (e.g. 700) when
 it lies inside the weight's identifiability range; keep the raw fitted value in the evidence block.
 Motivation: the Space returned 719.9 vs 700.0 locally on `mobile-nav` (GPU float differences in the fit).
+
+## Near-duplicate work: containment definition "truth in the candidate list"
+Alternative `equivalent_delta` rule: containment counted only over lines whose truth design (or a near-duplicate) is in
+the candidate list at all (excludes retrieval/fit misses that no delta can contain). Proposed 2026-12-30 during arm
+R2; not used in M7.3.
