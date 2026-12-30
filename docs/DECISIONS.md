@@ -226,3 +226,12 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
   on real-eval2 plus the single gate read (docs/plans/M7.3.md). **Rule for future plans (not applied now):** count-based
   "no increase" rules on small sets (e.g. false match 9 -> 11 rows) should be stated on the interval (for example the upper
   bound of the increase <= 1 pt), not on the point count, so two rows of noise neither pass nor fail an arm.
+- 2026-12-30: **POST-READ amendment (after the M7.3 gate read of arm R2b, docs/reports/M7.3-gates.md).** The pre-registered
+  "top-1 unchanged / no significant per-slice drop" rule was stated on strict group top-1 and conflicted with the equally
+  pre-registered Latin-primary display tie-break (a plan flaw: 32 of 32 val2 losses were the tie-break choosing a near-duplicate
+  sibling of the truth inside an `equivalent_set`). Owner decision: top-1 is scored **near-duplicate-aware** (truth in the same
+  exact equivalence group or the same M7.3 near-duplicate set as the displayed answer), consistent with the existing group-aware
+  metric; **strict top-1 is reported alongside it everywhere, never instead.** With it R2b's top-1 is 0.962 vs 0.962 (unchanged).
+  The match share 0.558 (< 0.608) is accepted with the stated reason: `equivalent_set` absorbs about 6 points (1.3% -> 7.5%);
+  match + equivalent_set = 0.633 vs 0.573. Backlog: tighter near-duplicate rule (no chaining beyond the cut) or copy saying
+  "Latin glyphs identical to ..." for cross-script near-duplicates.

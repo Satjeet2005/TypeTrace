@@ -51,3 +51,8 @@ Motivation: the Space returned 719.9 vs 700.0 locally on `mobile-nav` (GPU float
 Alternative `equivalent_delta` rule: containment counted only over lines whose truth design (or a near-duplicate) is in
 the candidate list at all (excludes retrieval/fit misses that no delta can contain). Proposed 2026-12-30 during arm
 R2; not used in M7.3.
+
+## Near-duplicate chain (M7.3 report, chain row)
+13 of 17 unknown2 lines answered inside the Open Sans / Noto chain are labelled `equivalent_set` (the removed design is not
+indexed, so any set claim is wrong). Options: a tighter near-duplicate rule (no chaining beyond the 0.02 cut: complete linkage),
+or copy "Latin glyphs identical to ..." for cross-script near-duplicates so the claim is about the Latin outlines only.
