@@ -115,3 +115,18 @@ def classify(used: list[dict[str, object]], corpus: Corpus) -> Label:
     if key in corpus.holdout:
         return Label("holdout", name, corpus.holdout[key].slug, "", True)
     return Label("out_of_index", name, custom_font=True)
+
+
+def static_groups(index_meta: Path | None = None) -> set[str]:
+    """Equivalence groups whose every indexed file is static (no ``wght`` axis)."""
+    meta = index_meta or ROOT / "data" / "index" / "meta.sqlite"
+    if not meta.exists():
+        return set()
+    con = sqlite3.connect(f"file:{meta}?mode=ro", uri=True)
+    try:
+        rows = con.execute(
+            "SELECT latin_group, SUM(weight IS NOT NULL) FROM instances GROUP BY latin_group"
+        ).fetchall()
+    finally:
+        con.close()
+    return {g for g, variable in rows if not variable}

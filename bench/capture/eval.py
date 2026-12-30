@@ -7,8 +7,9 @@ hinting flag and OS, with Wilson 95% intervals.
 
 Metrics (never gated):
 
-* ``in_index``: design (equivalence group) top-1 / top-5; weight within +-50 of the CSS value
-  (synthesised bold and static families, which report no weight, are excluded); CSS size within +-1 px; letter-spacing within +-0.01 em. Parameter
+* ``in_index``: design (equivalence group) top-1 / top-5; ``weight_exact`` / ``weight_exact_given_family`` as in Agent A's M7.2b metrics (CSS weights
+  snapped to the nearest 100; a static answer counts with the file's usWeightClass; synthesised bold
+  excluded), also shown for variable families only; CSS size within +-1 px; letter-spacing within +-0.01 em. Parameter
   metrics are shown for all rows and for rows whose top-1 design is right.
 * ``out_of_index`` and ``holdout``: share of verdict ``unknown`` (correct) and of ``match``
   (false match).
@@ -30,11 +31,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from bench.capture.label import UNSCORED
+from bench.capture.label import UNSCORED, static_groups
 
 log = logging.getLogger(__name__)
 MARGIN_PX = 6
-SIZE_TOL_PX, TRACK_TOL_EM, WEIGHT_TOL = 1.0, 0.01, 50.0
+SIZE_TOL_PX, TRACK_TOL_EM = 1.0, 0.01
 
 Analyzer = Callable[[pd.Series, Path], dict[str, Any]]
 
@@ -92,6 +93,15 @@ def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: boo
     if not Path(typetrace.__file__).resolve().is_relative_to(engine_root.resolve()):
         raise RuntimeError(f"typetrace imported from {typetrace.__file__}, not {engine_root}")
     engine = Engine()
+    from typetrace.fit.search import get_font
+
+    fpaths = {p.name: p for p in sorted((engine_root / "data" / "fonts").rglob("*.ttf"))}
+
+    def wclass_of(font_id: str) -> float | None:
+        """OS/2 usWeightClass of the predicted file (what main now reports for a static answer)."""
+        p = fpaths.get(font_id)
+        return float(get_font(str(p)).os2_weight_class) if p is not None else None
+
     from bench.capture.label import Corpus, normalise
 
     corpus = Corpus.load()
@@ -138,6 +148,7 @@ def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: boo
                 pred_size_css=b.params.size_px / dpr, pred_weight=b.params.weight,
                 pred_tracking_em=b.params.tracking_px / b.params.size_px,
                 pred_hinting=b.params.hinting,
+                pred_font_id=b.font_id, pred_wclass=wclass_of(b.font_id),
                 d_best=float(b.d_score), margin_to_next=getattr(b, "margin_to_next", None),
                 in_equivalent_set=bool(getattr(b, "in_equivalent_set", False)),
                 n_candidates=len(res.candidates),
@@ -203,17 +214,20 @@ def score(df: pd.DataFrame, twins: dict[str, dict[str, Any]] | None = None) -> p
         [g in t.split("|")[:5] for g, t in zip(d.tgroup, top, strict=True)], index=d.index
     )
     d["top5"] = inx & ok & in5
+    # weight, Agent A's definitions (100-scale CSS weights): a static answer counts with the file's
+    # usWeightClass (``pred_wclass``) when the engine itself returned none (versions before main)
     pw = d.get("pred_weight", pd.Series(np.nan, index=d.index))
-    # static families return no weight: not a miss, the metric does not apply
-    w_applies = (
-        (d.scls == "in_index")
-        & ok
-        & ~d.synthesized.astype(bool)
-        & d.truth_weight.notna()
-        & pw.notna()
-    )
+    pw = pw.fillna(d.get("pred_wclass", pd.Series(np.nan, index=d.index)))
+    fw = d.face_weight.astype(str)
+    single = fw.str.fullmatch(r"\d+") & (d.css_face.astype(str) != "")
+    d["truth_weight_eff"] = np.where(single, pd.to_numeric(fw, errors="coerce"), d.truth_weight)
+    tw = d["truth_weight_eff"]
+    w_applies = (d.scls == "in_index") & ok & ~d.synthesized.astype(bool) & pw.notna() & tw.notna()
     d["w_applies"] = w_applies
-    d["weight_ok"] = w_applies & ((pw - d.truth_weight).abs() <= WEIGHT_TOL)
+    d["static_truth"] = d.tgroup.isin(static_groups())
+    d["weight_exact"] = w_applies & ((pw / 100).round() == (tw / 100).round())
+    d["w_fam"] = w_applies & d.top1
+    d["weight_exact_given_family"] = d.weight_exact & d.top1
     d["size_ok"] = (
         inx & ok & ((d.get("pred_size_css", np.nan) - d.truth_size_css).abs() <= SIZE_TOL_PX)
     )
@@ -271,7 +285,7 @@ def compare(
             "system_twin (Linux fallback face with an outline-identical indexed design)",
             fr,
             twin,
-            st.IN_METRICS[:3] + st.IN_METRICS[4:],
+            st.TWIN_METRICS,
         )
     )
     for cls in ("out_of_index", "holdout", "system"):

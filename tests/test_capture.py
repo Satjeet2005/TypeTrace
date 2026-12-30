@@ -220,7 +220,7 @@ def test_runner_with_stub_engine(tmp_path: Path) -> None:
             "id": i, "image": "x.png", "text": "t", "label_class": cls, "group": group,
             "family_slug": slug, "dpr": 2.0, "bbox_x0": 0, "bbox_y0": 0, "bbox_x1": 9, "bbox_y1": 9,
             "truth_size_css": size, "truth_weight": 400.0, "truth_tracking_em": 0.0,
-            "synthesized": False, "profile_dpr": 2.0, "profile_hinting": "none",
+            "synthesized": False, "face_weight": "", "css_face": "", "profile_dpr": 2.0, "profile_hinting": "none",
             "profile_os": "linux", "kind": "text", "flat_bg": True, "url": f"page-{i}",
             "family": "Liberation Sans", "category": "docs", "profile_mobile": False,
         }  # fmt: skip
@@ -248,7 +248,7 @@ def test_runner_with_stub_engine(tmp_path: Path) -> None:
     df = ev.run(ds, stub)
     assert set(df.id) == {"a", "b", "c"}  # mixed is never scored
     s = ev.score(df).set_index("id")
-    assert s.loc["a", "top1"] and s.loc["a", "size_ok"] and s.loc["a", "weight_ok"]
+    assert s.loc["a", "top1"] and s.loc["a", "size_ok"] and s.loc["a", "weight_exact"]
     assert not s.loc["b", "top1"] and s.loc["b", "top5"] and not s.loc["b", "size_ok"]
     assert s.loc["c", "says_unknown"] and not s.loc["c", "says_match"]
     md = ev.report(df, "stub")
@@ -298,3 +298,21 @@ def test_cluster_bootstrap_and_twins() -> None:
     out = ev.with_twins(df, tw)
     assert out.scls.tolist() == ["system_twin", "system"] and out.tgroup[0] == "tinos"
     assert out.cluster.tolist() == ["u1", "b"]
+
+
+def test_weight_exact_uses_file_class_for_static_answers() -> None:
+    import pandas as pd
+
+    from bench.capture import eval as ev
+
+    base = {
+        "id": ["a", "b"], "ok": [True, True], "label_class": ["in_index"] * 2, "group": ["g", "g"],
+        "pred_group": ["g", "g"], "top_groups": ["g", "g"], "synthesized": [False, False],
+        "truth_weight": [700.0, 400.0], "face_weight": ["700", "100 900"], "css_face": ["F", "F"],
+        "pred_weight": [None, 430.0], "pred_wclass": [700.0, 400.0], "url": ["u", "u"],
+        "truth_size_css": [16.0] * 2, "truth_tracking_em": [0.0] * 2, "pred_size_css": [16.0] * 2,
+        "pred_tracking_em": [0.0] * 2,
+    }  # fmt: skip
+    s = ev.score(pd.DataFrame(base), twins={})
+    assert s.weight_exact.tolist() == [True, True]  # static answer: usWeightClass 700; 430 -> 400
+    assert s.weight_exact_given_family.tolist() == [True, True] and s.w_fam.all()

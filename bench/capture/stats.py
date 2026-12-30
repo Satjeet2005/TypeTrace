@@ -79,9 +79,21 @@ IN_METRICS: list[Metric] = [
     ("top-1", lambda d: d.top1, lambda d: d.scored),
     ("top-5", lambda d: d.top5, lambda d: d.scored),
     ("size ±1px", lambda d: d.size_ok, lambda d: d.scored),
-    ("weight ±50", lambda d: d.weight_ok, lambda d: d.w_applies),
+    ("weight_exact", lambda d: d.weight_exact, lambda d: d.w_applies),
+    (
+        "weight_exact (variable fam.)",
+        lambda d: d.weight_exact,
+        lambda d: d.w_applies & ~d.static_truth,
+    ),
+    ("weight_exact_given_family", lambda d: d.weight_exact, lambda d: d.w_fam),
+    (
+        "weight_exact_given_family (variable fam.)",
+        lambda d: d.weight_exact,
+        lambda d: d.w_fam & ~d.static_truth,
+    ),
     ("tracking ±0.01em", lambda d: d.track_ok, lambda d: d.scored),
 ]
+TWIN_METRICS = [m for m in IN_METRICS if not m[0].startswith("weight")]
 OPEN_METRICS: list[Metric] = [
     ("unknown", lambda d: d.v_unknown, lambda d: d.ok_b),
     ("equivalent_set", lambda d: d.v_equiv, lambda d: d.ok_b),
