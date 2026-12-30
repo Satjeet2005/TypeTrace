@@ -1,0 +1,100 @@
+{
+ "dejavusansmono": {
+  "family": "DejaVu Sans Mono",
+  "file": "",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "dejavuserif": {
+  "family": "DejaVu Serif",
+  "file": "",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "inter": {
+  "family": "Inter",
+  "file": "Inter-VariableFont_slnt,wght.ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "lato": {
+  "family": "Lato",
+  "file": "Lato-Regular.ttf",
+  "group": "lato",
+  "same_outlines_as": [
+   "lato"
+  ],
+  "slug": "lato"
+ },
+ "liberationmono": {
+  "family": "Liberation Mono",
+  "file": "LiberationMono-Regular.ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "liberationsans": {
+  "family": "Liberation Sans",
+  "file": "LiberationSans-Regular.ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "liberationserif": {
+  "family": "Liberation Serif",
+  "file": "LiberationSerif-Regular.ttf",
+  "group": "tinos",
+  "same_outlines_as": [
+   "tinos"
+  ],
+  "slug": "tinos"
+ },
+ "notosans": {
+  "family": "Noto Sans",
+  "file": "NotoSans-Regular.ttf",
+  "group": "notosansbuhid",
+  "same_outlines_as": [
+   "notosansbuhid",
+   "notosanschakma",
+   "notosanschorasmian",
+   "notosanscoptic",
+   "notosanscypriot",
+   "notosansegyptianhieroglyphs",
+   "notosansgrantha",
+   "notosansinscriptionalparthian",
+   "notosanskharoshthi",
+   "notosanslineara",
+   "notosansmahajani",
+   "notosansmarchen",
+   "notosansmasaramgondi",
+   "notosansmiao",
+   "notosansnabataean",
+   "notosansnandinagari",
+   "notosansoldnortharabian",
+   "notosansoldpermic",
+   "notosansoldpersian",
+   "notosansoldsogdian",
+   "notosansphagspa",
+   "notosanssiddham",
+   "notosanssunuwar"
+  ],
+  "slug": "notosansbuhid"
+ },
+ "notosansdisplay": {
+  "family": "Noto Sans Display",
+  "file": "NotoSansDisplay-Regular.ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ },
+ "ubuntu": {
+  "family": "Ubuntu",
+  "file": "Ubuntu[wdth,wght].ttf",
+  "group": "",
+  "same_outlines_as": [],
+  "slug": ""
+ }
+}

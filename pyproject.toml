@@ -1,6 +1,6 @@
 [project]
 name = "typetrace"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reverse-engineer typography from UI screenshots, verified by re-rendering."
 requires-python = ">=3.12,<3.13"
 dependencies = [
