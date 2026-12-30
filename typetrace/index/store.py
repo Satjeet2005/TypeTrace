@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
@@ -16,6 +17,7 @@ from typetrace.index.corpus import FontInstance
 
 FAISS_FILE = "hnsw.faiss"
 SQLITE_FILE = "meta.sqlite"
+NEAR_DUPS_FILE = "near_dups.json"  # optional: design sets with near-identical outlines (M7.3)
 EMB_FILE = "embeddings.npy"
 
 
@@ -33,6 +35,14 @@ class FamilyHit:
     score: float
     instances: tuple[FontInstance, ...]
     members: tuple[str, ...] = ()
+
+
+def _load_near_dups(path: Path) -> dict[str, frozenset[str]]:
+    """``design -> its near-duplicate set`` (empty when the optional file is absent)."""
+    if not path.exists():
+        return {}
+    sets = json.loads(path.read_text()).get("sets", [])
+    return {g: frozenset(s) for s in sets for g in s}
 
 
 class FontIndex:
@@ -62,6 +72,7 @@ class FontIndex:
         self.instances = [
             FontInstance(r[1], r[2], r[3], r[4], r[5], Path(r[6]), r[7], r[8]) for r in rows
         ]
+        self.near_dups: dict[str, frozenset[str]] = _load_near_dups(directory / NEAR_DUPS_FILE)
         self._vec_instance = np.array([v[0] for v in vec], np.int32)
         self._by_group: dict[str, list[int]] = {}
         self.group_of: dict[str, str] = {}

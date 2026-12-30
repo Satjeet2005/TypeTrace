@@ -817,7 +817,7 @@ class Engine:
         ]
         best = pts[0]
         integer_win = best.advance_mode == "integer"
-        dec = decide(ranked, integer_win, cfg, top_sim)
+        dec = decide(ranked, integer_win, cfg, top_sim, self.index.near_dups)
         font = get_font(best.path)
         if integer_win:
             warnings.append(
@@ -926,13 +926,14 @@ class Engine:
             nxt = next((j for j in range(i + 1, len(ranks)) if groups[j] != groups[i]), None)
             return None if nxt is None else round(ranks[nxt] - ranks[i], 5)
 
+        eq_groups = {r.group for r in dec.equivalents}
         cands = [
             cand(p).model_copy(
                 update={
                     "rank": i,
                     "margin_to_next": margin(i),
-                    "in_equivalent_set": groups[i] == ranked[0].group
-                    and dec.label == "equivalent_set",
+                    "in_equivalent_set": dec.label == "equivalent_set"
+                    and (groups[i] == ranked[0].group or groups[i] in eq_groups),
                 }
             )
             for i, p in enumerate(ordered[:5])

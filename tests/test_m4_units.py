@@ -236,3 +236,16 @@ def test_engine_map_stops_between_candidates_when_cancelled() -> None:
     with pytest.raises(CancelledError):
         eng._map(lambda j: seen.append(j[0]), [(i,) for i in range(10)])  # type: ignore[arg-type]
     assert seen == [0, 1]
+
+
+def test_decide_near_duplicate_rivals_make_an_equivalent_set() -> None:
+    """M7.3: a rival that is a near-duplicate of the best design is not a rival design."""
+    best = Ranked("a.ttf", "a", "a", 0.05)
+    twin = Ranked("b.ttf", "b", "b", 0.06)
+    other = Ranked("c.ttf", "c", "c", 0.07)
+    nd = {"a": frozenset({"a", "b"}), "b": frozenset({"a", "b"})}
+    d = decide([best, twin], False, CFG, None, nd)
+    assert d.label == "equivalent_set" and [r.group for r in d.equivalents] == ["b"]
+    assert decide([best, twin], False, CFG, None).label == "approximate"  # no near-duplicate sets
+    d2 = decide([best, twin, other], False, CFG, None, nd)
+    assert d2.label == "approximate" and [r.group for r in d2.rivals] == ["c"]

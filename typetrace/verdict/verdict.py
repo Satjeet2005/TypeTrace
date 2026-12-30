@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -34,6 +35,7 @@ class Decision:
     label: VerdictLabel
     rivals: list[Ranked] = field(default_factory=list)
     reason: str = ""
+    equivalents: list[Ranked] = field(default_factory=list)  # near-duplicate designs within delta
 
 
 def decide(
@@ -41,6 +43,7 @@ def decide(
     integer_win: bool,
     config: Config | None = None,
     top_sim: float | None = None,
+    near_dups: Mapping[str, frozenset[str]] | None = None,
 ) -> Decision:
     """Label the best of ``ranked`` (sorted by D, best first).
 
@@ -52,7 +55,9 @@ def decide(
       ``equivalent_delta`` of the best D (the data cannot choose between designs), or the best D
       is above ``match_max_d``.
     * ``equivalent_set``: the best design is an identical-outline group of several families
-      (``Ranked.members > 1``): the fit cannot tell them apart, and they are one design.
+      (``Ranked.members > 1``) or has a near-duplicate design (``near_dups``, outline distance
+      <= 0.02) within ``equivalent_delta``: the fit cannot tell them apart. Near-duplicate rivals
+      are not counted as rival designs.
     * ``match``: a single-family design, best D at most ``match_max_d``, no rival design.
     * ``integer_win`` (hinted integer advances) caps the label at ``approximate``.
     """
@@ -69,7 +74,10 @@ def decide(
             f"best D {best.d:.3f}, retrieval similarity {sim:.2f}: "
             f"score {score:.2f} above {vc.unknown_max_score:.3f}",
         )
-    rivals = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
+    twins = (near_dups or {}).get(best.group, frozenset())
+    close = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
+    rivals = [r for r in close if r.group not in twins]
+    equivalents = [r for r in close if r.group in twins]
     label: VerdictLabel
     if rivals:
         label, reason = "approximate", f"{len(rivals)} other design(s) within {vc.equivalent_delta}"
@@ -77,11 +85,16 @@ def decide(
         label, reason = "approximate", f"best D {best.d:.3f} above match threshold {vc.match_max_d}"
     elif best.members > 1:
         label, reason = "equivalent_set", f"{best.members} families share these outlines"
+    elif equivalents:
+        label, reason = (
+            "equivalent_set",
+            f"{len(equivalents)} near-duplicate design(s) within {vc.equivalent_delta}",
+        )
     else:
         label, reason = "match", ""
     if integer_win and label in ("match", "equivalent_set"):
         label, reason = "approximate", "capped: hinted integer advances won"
-    return Decision(label, rivals, reason)
+    return Decision(label, rivals, reason, equivalents if label == "equivalent_set" else [])
 
 
 def disambiguating_chars(
