@@ -55,7 +55,13 @@ REAL_CALIB = re.compile(r"real[-_]calib")
 # real-eval is report-only: only the capture tooling and tests may name it.
 # real-calib may be used for calibration only by Agent A's pre-registered plans: add the script here
 # (with the plan named in the comment) when such a plan exists.
-REAL_READERS = {"bench/capture/split.py", "bench/capture/cli.py", "tests/test_split_guard.py"}
+REAL_READERS = {
+    "bench/capture/split.py",
+    "bench/capture/cli.py",
+    "tests/test_split_guard.py",
+    # formats the generated real-web summary for the README and names the split only in a note
+    "scripts/readme_results.py",
+}
 REAL_CALIB_PLANS: set[str] = set()
 
 

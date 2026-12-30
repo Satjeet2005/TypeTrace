@@ -22,7 +22,8 @@ The README results block is generated, never typed.
   gate sets just to refresh the README; for a new engine, run that milestone's gate report once and
   point `scripts/readme_results.py` at the new file.
 * **Real web** (v0.2.0: the FULL capture set; from v0.3 only the held-out `real-eval` half, because thresholds
-  are calibrated on `real-calib`). Tooling lives in `bench/capture` (merged from `track-b/real-data`); the
+  are calibrated on `real-calib`). Tooling is committed in `bench/capture` (`python -m bench.capture --help`; plan and report in
+  `docs/plans/B-1.md`, `docs/reports/B-1.md`); the
   capture itself, `data-b/real/web500`, is local and not in git:
 
   ```bash
