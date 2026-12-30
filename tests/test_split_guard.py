@@ -62,7 +62,11 @@ REAL_READERS = {
     # formats the generated real-web summary for the README and names the split only in a note
     "scripts/readme_results.py",
 }
-REAL_CALIB_PLANS: set[str] = set()
+REAL_CALIB_PLANS: set[str] = {
+    # M7.3 arm R (docs/plans/M7.3.md, owner-approved 2026-12-30): fit the unknown gate and match rule
+    "scripts/run_real_calib.py",
+    "scripts/calibrate_verdict_real.py",
+}
 
 
 def _files() -> list[Path]:

@@ -16,3 +16,5 @@ tuning and research scripts must not read them (`tests/test_split_guard.py`).
 | 2026-12-29 11:21:21 | M7.1-gate | bea9027 | bench m4 --suite synth-val2 --n 1000 --name v03-val2  |
 | 2026-12-29 12:17:42 | M7.1-gate | bea9027 | bench m4 --suite synth-unknown2 --n 300 --name v03-unknown2  |
 | 2026-12-29 12:35:00 | M7.1-gate | bea9027 | bench m4 --suite synth-short2 --n 400 --name v03-short2  |
+| 2026-12-30 | M7.2b real check (report only) | 60d1a17 | W2 vs main on the frozen real-eval half (716 rows), scripts/experiments/m72b_real_check.py; not used for any decision |
+| 2026-12-30 | M7.3 arm R (smoke, 3 rows, no fit) | 1a82424 | scripts/run_real_calib.py --limit 3, real-calib part only, output discarded |
