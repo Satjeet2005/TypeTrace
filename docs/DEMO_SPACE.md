@@ -44,6 +44,17 @@ steps) all steps got a GPU. If a quota is ever exhausted, the app continues on C
 the header. GPU floating point differs slightly from CPU, so the numbers in the README (CPU) can differ in
 the last digits from what the Space returns.
 
+### Parity with a local run (checked 2026-12-30 before merge)
+
+The five Space fixtures (`hero`, `fresh-roboto`, `pricing-table`, `mobile-nav`, `saas-hero`; first, widest
+detected line, OCR text, same request on both) were run on `main` locally (CPU) and on the live Space
+(response header `X-TypeTrace-Compute: gpu`). **Verdict, top-1 family and OCR text are identical for all five.**
+Numbers differ in the last digits on three of them (GPU floating point in the embedding and glyph steps changes
+a candidate order inside the fit's refinement slightly): weight within 0.6 (fresh-roboto), 3.0 (hero) and
+**20 (mobile-nav: 719.9 local, 700.0 Space)** units, size within 0.08 px, tracking within 0.03 px, D within
+0.005; `pricing-table` and `saas-hero` agree to 1e-6. Treat weights from the Space as accurate to about
++-20 and compare against local runs, not digit by digit.
+
 ### Measurements (`scripts/measure_demo.py <base-url>`, run 2026-12-30)
 
 | | local pre-check (CPU only, bundle folder, loaded laptop) | live Space (ZeroGPU) |
