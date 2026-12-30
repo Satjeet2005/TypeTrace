@@ -16,6 +16,9 @@ git --version                        # 2.30 or newer
 ```
 
 Create the empty remote repository first (no README, no licence, no `.gitignore`) and note its URL.
+This project's public repository is **https://github.com/Satjeet2005/TypeTrace** (v0.2.0 was published with these
+steps from a mirror at `~/Desktop/typetrace-public`); the demo is
+**https://huggingface.co/spaces/satjeetsingh/TypeTrace** (`scripts/make_hf_space.sh`, `docs/DEMO_SPACE.md`).
 
 ## Steps
 
@@ -48,7 +51,7 @@ git clone --no-local . /tmp/tt-check && (cd /tmp/tt-check && git checkout v0.2.0
   && python -m pytest tests/test_release.py -q)                          # needs the dev environment
 
 # 5. Push main and the tags only. Never --mirror, never --all.
-git remote add origin <URL-OF-THE-NEW-REMOTE>
+git remote add origin https://github.com/Satjeet2005/TypeTrace.git
 git push origin refs/heads/main
 git push origin --tags
 ```
@@ -63,3 +66,10 @@ git push origin --tags
 * To drop other history you would rather not publish (for example the planning prompts that were removed from
   the tree in this release), add `--path KICKOFF_PROMPTS.md` to the `--invert-paths` command in step 3.
 * The Switzer font is loaded from the Fontshare CSS API at runtime (`ui/index.html`); see `THIRD_PARTY.md`.
+
+## Publishing later releases
+
+The mirror `~/Desktop/typetrace-public` is a rewritten copy whose commit ids differ from the working
+repository. For the next release, redo the steps above from a fresh mirror clone (the rewrite is deterministic,
+so unchanged history keeps the ids already on GitHub and `git push origin main` fast-forwards; if it does
+not, stop and check before any force push). Push `main` and tags only, after Agent A confirms the merge.

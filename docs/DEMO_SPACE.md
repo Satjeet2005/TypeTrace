@@ -1,8 +1,39 @@
-# Demo: Hugging Face Space (Docker, CPU) and static fixture build
+# Demo: Hugging Face Space (Gradio SDK, CPU) and static fixture build
 
-Prepared, **not deployed**. Nothing here uploads anything.
+## 0. Live Space (free tier)
 
-## 1. Docker image (the live demo)
+`https://huggingface.co/spaces/satjeetsingh/TypeTrace`, source in `deploy/hf_space/`, assembled by
+`scripts/make_hf_space.sh` (about 431 MB: code, the built UI, the 298 indexed fonts only with their licence
+files, the prebuilt FAISS index and SQLite with relative font paths, adapters, glyph model, DINOv2-small;
+large files through Git LFS patterns). Docker Spaces are paid, so the Space uses the Gradio SDK as a
+runtime only: `app.py` builds the unchanged FastAPI app, mounts the static UI at `/` and serves on port 7860;
+there is no Gradio interface.
+
+Public-demo guards (all in `deploy/hf_space/app.py`, outside the engine; checked locally with
+`scripts/measure_demo.py --guards`): 5 MB body cap (413), images up to 4096 px per side (400), per-IP rate
+limit (10 heavy requests per minute, 240 light; 429 with `Retry-After`), URL / network-context routes
+blocked (404; the engine has no URL mode yet), uploads kept in a temp directory and deleted after 20 minutes.
+Free Spaces sleep when idle; the first request after sleep restarts the container and is slow.
+
+Measurements (`scripts/measure_demo.py <base-url>`):
+
+| | local pre-check (bundle folder, this machine, load average about 6) | on the Space |
+|---|---|---|
+| start to `/v1/health` | 7.3 s | _pending, see status_ |
+| analyse, p50 of 4 fixtures (button-row has no detectable line) | 6.4 s (min 3.3, max 11.3) | _pending_ |
+| peak memory | main process 0.9 GB; each of 8 worker processes about 0.28 GB (shared pages, sum overstates) | _pending_ |
+
+Status of the Space build, 2026-12-30: the files are uploaded and the app starts and serves, but the Space
+was created with **ZeroGPU hardware** (`zero-a10g`) and fails its startup check with "No @spaces.GPU
+function detected". Changing it to `cpu-basic` through the API is refused (HTTP 402). See the report for the
+options; once the Space runs, fill the third column.
+
+Requirements notes: the Gradio runtime installs `gradio[oauth,mcp]` and a ZeroGPU-compatible torch
+(`torch<=2.13.0`) over `requirements.txt`, so torch is pinned to 2.13.0 (CPU wheel; the project was measured
+on 2.16.0) and pydantic is capped at 2.12.5 (the project was measured on 2.14.4). Neither touches the
+engine's maths, but the numbers in the README come from the pinned development environment.
+
+## 1. Docker image (alternative, any Docker host)
 
 CPU only, open-licence fonts only (298 indexed families; the 30 held-out families are deleted again in
 the build), the retrieval index and glyph prototypes built **at image build time** (`typetrace index build`

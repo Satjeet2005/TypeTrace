@@ -40,6 +40,17 @@ from typetrace.api.app import create_app  # noqa: E402
 from typetrace.output.store import RunStore, StoreError  # noqa: E402
 from typetrace.pipeline import Engine  # noqa: E402
 
+try:  # ZeroGPU hardware refuses to start an app that has no GPU function
+    import spaces
+
+    @spaces.GPU  # type: ignore[misc]
+    def _zerogpu_marker() -> int:
+        """Never called: the engine runs on CPU. Only satisfies ZeroGPU's startup check."""
+        return 0
+
+except ImportError:  # plain CPU hardware or a local run
+    pass
+
 MAX_BODY = 5 * 1024 * 1024
 MAX_SIDE = 4096
 MAX_PIXELS = 16_000_000

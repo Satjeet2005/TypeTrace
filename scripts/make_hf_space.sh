@@ -50,7 +50,7 @@ print(f"{len(slugs)} families, {len(rows)} instances, 0 held-out")
 PY
 
 # models
-cp -r data/models/dinov2-small "$OUT/data/models/"
+cp -r data/models/dinov2-small "$OUT/data/models/" && rm -rf "$OUT/data/models/dinov2-small/.cache"
 for f in retrieval-lora-v4.pt retrieval-lora-v4.json glyph-v1.pt glyph-v1.json; do cp "data/models/$f" "$OUT/data/models/"; done
 
 # Git LFS for large binaries (Hub requirement above 10 MB)
