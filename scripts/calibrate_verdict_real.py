@@ -56,16 +56,22 @@ class Lines:
         nd, sizes = near_dup_map(), group_sizes()
         self.kind = kind  # "in" (truth in the index) or "out"
         n = len(df)
-        self.d = df.d.to_numpy(float)
-        self.sim = df.top_sim.to_numpy(float)
+        self.d = df.d.to_numpy(float).copy()
+        self.sim = df.top_sim.to_numpy(float).copy()
         self.w = weight / weight.sum() * n  # mean-preserving per-line weights
         self.rivgap = np.full(n, np.inf)  # nearest rival that is a different design (not near-dup)
         self.ndgap = np.full(n, np.inf)  # nearest rival that is a near-duplicate of the best
         self.multi = np.zeros(n, bool)
         self.top1 = np.zeros(n, bool)  # plain top-1 design correct
         self.top1_nd = np.zeros(n, bool)  # correct up to near-duplicates
+        self.truth_gap = np.full(
+            n, np.inf
+        )  # D gap of the truth design (or a near-duplicate) to the best
         for i, (cj, tr, pg) in enumerate(zip(df.cand_json, truth, df.pred_group, strict=True)):
             c = sorted(json.loads(cj), key=lambda x: x["d"])
+            if not c:  # engine returned no candidate: always `unknown`
+                self.d[i], self.sim[i] = 1e9, 0.0
+                continue
             g0 = c[0]["group"]
             ndset = nd.get(g0, frozenset())
             self.multi[i] = sizes.get(g0, 1) > 1
@@ -79,6 +85,9 @@ class Lines:
                     self.rivgap[i] = min(self.rivgap[i], gap)
             self.top1[i] = pg == tr
             self.top1_nd[i] = pg == tr or tr in nd.get(pg, frozenset())
+            for x in c:  # gap of the truth (or a near-duplicate of it) to the best candidate
+                if x["group"] == tr or tr in nd.get(x["group"], frozenset()):
+                    self.truth_gap[i] = min(self.truth_gap[i], x["d"] - c[0]["d"])
 
     def verdict(self, wt: float, tau: float, md: float, eps: float) -> np.ndarray:
         """0 unknown, 1 match, 2 equivalent_set, 3 approximate (arm D rule: near-dup rivals pooled)."""
@@ -106,6 +115,7 @@ def evaluate(
             ok = L.top1
             out[f"{name}.E_in"] = wmean(v == 0, L.w, ok)
             out[f"{name}.unknown"] = wmean(v == 0, L.w, np.ones_like(ok))
+            out[f"{name}.match_share"] = wmean(v == 1, L.w, np.ones_like(ok))
             m = v == 1
             out[f"{name}.match_n"] = float(m.sum())
             out[f"{name}.match_prec_nd"] = wmean(L.top1_nd, L.w, m) if m.any() else 1.0
@@ -115,6 +125,9 @@ def evaluate(
         else:
             out[f"{name}.E_out"] = wmean(v != 0, L.w, np.ones(len(v), bool))
             out[f"{name}.false_match"] = wmean(v == 1, L.w, np.ones(len(v), bool))
+            out[f"{name}.false_match_nd"] = wmean((v == 1) & ~L.top1_nd, L.w, np.ones(len(v), bool))
+            out[f"{name}.false_match_n"] = float((v == 1).sum())
+            out[f"{name}.false_match_nd_n"] = float(((v == 1) & ~L.top1_nd).sum())
     return out
 
 
@@ -144,8 +157,16 @@ def load_tune(p: Path) -> pd.DataFrame:
 def build_sources(a: argparse.Namespace) -> dict[str, Lines]:
     ti, to = load_tune(a.tune_in), load_tune(a.tune_open)
     rc = pd.read_parquet(a.real_calib)
-    rc = rc[rc.ok.fillna(False).astype(bool)].reset_index(drop=True)
-    rc["top_sim"] = [json.loads(m)["top_sim"] for m in rc.meta_json]
+    ok = rc.ok.fillna(False).astype(bool)
+    keep = ok | (rc.verdict.fillna("") == "unknown")  # no candidate at all is an `unknown` answer
+    rc = rc[keep].reset_index(drop=True)
+    noc = ~rc.ok.fillna(False).astype(bool)
+    rc["top_sim"] = [
+        0.0 if bad else json.loads(m)["top_sim"] for m, bad in zip(rc.meta_json, noc, strict=True)
+    ]
+    rc["cand_json"] = ["[]" if bad else c for c, bad in zip(rc.cand_json, noc, strict=True)]
+    rc["d"] = rc.d.fillna(1e9)
+    rc["pred_group"] = rc.pred_group.fillna("")
     rin = rc[rc.scls.isin(["in_index", "system_twin"])].reset_index(drop=True)
     rout = rc[rc.scls == "out_of_index"].reset_index(drop=True)
 
