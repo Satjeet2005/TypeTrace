@@ -9,7 +9,7 @@ python_version: "3.12"
 app_file: app.py
 pinned: false
 license: mit
-short_description: Font, weight, size and CSS from a UI screenshot, verified by re-rendering
+short_description: Font, weight, size and CSS from a UI screenshot
 ---
 
 # TypeTrace
