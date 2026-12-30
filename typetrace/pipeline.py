@@ -35,6 +35,7 @@ from typetrace.fit.seed import ObsFacts, observed_facts
 from typetrace.fit.shortlist import ShortlistEntry, adaptive_k, build_shortlist
 from typetrace.fit.variants import text_variants
 from typetrace.fit.window import choose_window, choose_windows
+from typetrace.fonts import FontInfo
 from typetrace.index.embed import DinoEmbedder
 from typetrace.index.samples import normalise_line
 from typetrace.index.store import FontIndex
@@ -743,14 +744,25 @@ class Engine:
                 style=f.style,
                 license=f.license,
                 params=p.params().model_copy(
-                    update={"offset_x_px": p.offset_x_px, "offset_y_px": p.offset_y_px}
+                    update={
+                        "offset_x_px": p.offset_x_px,
+                        "offset_y_px": p.offset_y_px,
+                        "weight": _file_weight(p.weight, f),
+                    }
                 ),
                 d_score=round(p.d, 5),
             )
 
         dprs = [req.dpr] if req.dpr else [1.0, 2.0]
         css: list[CssResult] = [
-            css_for(font.family, best.size_px, best.tracking_px, best.weight, font.is_variable, d)
+            css_for(
+                font.family,
+                best.size_px,
+                best.tracking_px,
+                _file_weight(best.weight, font),
+                font.is_variable,
+                d,
+            )
             for d in dprs
         ]
         size_range, track_range = _resolution(
@@ -812,7 +824,7 @@ class Engine:
                     font.family,
                     best.size_px,
                     best.tracking_px,
-                    best.weight,
+                    _file_weight(best.weight, font),
                     font.is_variable,
                     d,
                     stack=cands[0].members,
@@ -904,6 +916,14 @@ def _resolution(
             )
         )
     return size_rng, track_rng
+
+
+def _file_weight(weight: float | None, font: FontInfo) -> float | None:
+    """Weight to report: the fitted ``wght`` for variable fonts, the file's OS/2 ``usWeightClass``
+    for a static file (the fit carries no weight for those)."""
+    if font.is_variable or weight is not None:
+        return weight
+    return float(font.os2_weight_class)
 
 
 def _noop(_: int) -> int:

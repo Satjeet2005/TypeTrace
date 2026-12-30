@@ -1457,7 +1457,7 @@
      "offset_y_px": 0.1956939697265625,
      "size_px": 35.24524390142219,
      "tracking_px": 0.20427945297107433,
-     "weight": null
+     "weight": 600.0
     },
     "rank": 1,
     "style": "SemiBold"
@@ -1509,7 +1509,7 @@
      "offset_y_px": 0.0,
      "size_px": 35.70831731285693,
      "tracking_px": 0.22362939469213905,
-     "weight": null
+     "weight": 500.0
     },
     "rank": 3,
     "style": "Medium"
@@ -1535,7 +1535,7 @@
      "offset_y_px": 0.0,
      "size_px": 35.69456030285322,
      "tracking_px": 0.2947667292691726,
-     "weight": null
+     "weight": 700.0
     },
     "rank": 4,
     "style": "Bold"
@@ -2869,7 +2869,7 @@
      "offset_y_px": -0.36496734619140625,
      "size_px": 27.064936879398832,
      "tracking_px": 2.243534089461273,
-     "weight": null
+     "weight": 500.0
     },
     "rank": 2,
     "style": "Medium"
