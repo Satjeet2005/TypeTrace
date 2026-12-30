@@ -29,8 +29,6 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from scipy.stats import binomtest
-from tabulate import tabulate
 
 from bench.capture.label import UNSCORED
 
@@ -68,6 +66,16 @@ def git_sha(root: Path) -> str:
         return out.stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
+
+
+def rival_gap(best: Any, cands: list[Any], group_of: Callable[[Any], str]) -> float | None:
+    """Smallest ``D(other design) - D(best)`` over the candidates of other designs (``None``:
+    no rival). A rival within ``equivalent_delta`` is what turns ``approximate`` into
+    "one of these" instead of "Likely match" (M7.3 plan section 4). Computed here from the ranked
+    candidates, so it is defined the same way for every engine version."""
+    g = group_of(best)
+    gaps = [float(c.d_score) - float(best.d_score) for c in cands if group_of(c) != g]
+    return min(gaps) if gaps else None
 
 
 def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: bool) -> Analyzer:
@@ -130,6 +138,10 @@ def make_engine_analyzer(engine_root: Path, use_label_text: bool, dpr_known: boo
                 pred_size_css=b.params.size_px / dpr, pred_weight=b.params.weight,
                 pred_tracking_em=b.params.tracking_px / b.params.size_px,
                 pred_hinting=b.params.hinting,
+                d_best=float(b.d_score), margin_to_next=getattr(b, "margin_to_next", None),
+                in_equivalent_set=bool(getattr(b, "in_equivalent_set", False)),
+                n_candidates=len(res.candidates),
+                rival_gap=rival_gap(b, res.candidates, group_of),
             )  # fmt: skip
         return out
 
@@ -156,187 +168,159 @@ def run(dataset: Path, analyzer: Analyzer, limit: int | None = None) -> pd.DataF
     return labels.merge(pd.DataFrame(rows), on="id", how="left")
 
 
-def score(df: pd.DataFrame) -> pd.DataFrame:
-    """Add boolean score columns (``NaN``-free: ``<NA>`` where a metric does not apply)."""
+def with_twins(df: pd.DataFrame, twins: dict[str, dict[str, Any]] | None = None) -> pd.DataFrame:
+    """Add ``scls`` (scored class) and ``tgroup`` (truth design) columns.
+
+    ``scls`` is the label class, except that ``system`` rows whose loaded face has a verified
+    outline-identical twin in the index become ``system_twin`` (scored like ``in_index`` against
+    the twin's design; weight is not scored because the fallback face's real weight is not known).
+    """
+    from bench.capture.twins import load_twins, twin_for
+
+    tw = load_twins() if twins is None else twins
     d = df.copy()
+    d["scls"] = d.label_class
+    d["tgroup"] = d.group
+    d["twin_slug"] = ""
+    for i, r in d[d.label_class == "system"].iterrows():
+        slug, group = twin_for(str(r["family"]), tw)
+        if slug:
+            d.loc[i, ["scls", "tgroup", "twin_slug"]] = ["system_twin", group, slug]
+    d["cluster"] = np.where(d["url"].astype(str) != "", d["url"].astype(str), d["id"].astype(str))
+    return d
+
+
+def score(df: pd.DataFrame, twins: dict[str, dict[str, Any]] | None = None) -> pd.DataFrame:
+    """Add boolean score columns (``scored``: rows scored against a design truth)."""
+    d = with_twins(df, twins) if "scls" not in df else df.copy()
     ok = d["ok"].fillna(False).astype(bool)
-    inx = d.label_class == "in_index"
+    d["ok_b"] = ok
+    inx = d.scls.isin(["in_index", "system_twin"])
+    d["scored"] = inx & ok
     top = d.get("top_groups", pd.Series("", index=d.index)).fillna("").astype(str)
-    d["top1"] = inx & ok & (d.get("pred_group", "") == d.group)
+    d["top1"] = inx & ok & (d.get("pred_group", "") == d.tgroup)
     in5 = pd.Series(
-        [g in t.split("|")[:5] for g, t in zip(d.group, top, strict=True)], index=d.index
+        [g in t.split("|")[:5] for g, t in zip(d.tgroup, top, strict=True)], index=d.index
     )
     d["top5"] = inx & ok & in5
     pw = d.get("pred_weight", pd.Series(np.nan, index=d.index))
     # static families return no weight: not a miss, the metric does not apply
-    w_applies = inx & ok & ~d.synthesized.astype(bool) & d.truth_weight.notna() & pw.notna()
-    d["weight_ok"] = w_applies & (
-        (d.get("pred_weight", np.nan) - d.truth_weight).abs() <= WEIGHT_TOL
+    w_applies = (
+        (d.scls == "in_index")
+        & ok
+        & ~d.synthesized.astype(bool)
+        & d.truth_weight.notna()
+        & pw.notna()
     )
     d["w_applies"] = w_applies
+    d["weight_ok"] = w_applies & ((pw - d.truth_weight).abs() <= WEIGHT_TOL)
     d["size_ok"] = (
         inx & ok & ((d.get("pred_size_css", np.nan) - d.truth_size_css).abs() <= SIZE_TOL_PX)
     )
-    d["track_ok"] = inx & ok & (
-        (d.get("pred_tracking_em", np.nan) - d.truth_tracking_em).abs() <= TRACK_TOL_EM
-    )  # fmt: skip
-    d["says_unknown"] = d.get("verdict", "") == "unknown"
-    d["says_match"] = d.get("verdict", "") == "match"
+    d["track_ok"] = (
+        inx & ok & ((d.get("pred_tracking_em", np.nan) - d.truth_tracking_em).abs() <= TRACK_TOL_EM)
+    )
+    v = d.get("verdict", pd.Series("", index=d.index)).fillna("")
+    d["v_unknown"], d["v_match"] = v == "unknown", v == "match"
+    d["v_equiv"], d["v_approx"] = v == "equivalent_set", v == "approximate"
+    d["says_unknown"], d["says_match"] = d.v_unknown, d.v_match
     return d
 
 
-def _table(d: pd.DataFrame, by: str) -> str:
-    out = []
-    for key, g in d.groupby(by, dropna=False, sort=True):
-        inx = g[g.label_class == "in_index"]
-        unk = g[g.label_class.isin(["out_of_index", "holdout"])]
-        out.append(
-            [
-                key, len(g), pct(int(inx.top1.sum()), len(inx)), pct(int(inx.top5.sum()), len(inx)),
-                pct(int(inx.size_ok.sum()), len(inx)),
-                pct(int(unk.says_unknown.sum()), len(unk)), pct(int(unk.says_match.sum()), len(unk)),
-            ]
-        )  # fmt: skip
-    return tabulate(
-        out,
-        headers=[
-            by,
-            "rows",
-            "in-index top-1",
-            "top-5",
-            "size ±1px",
-            "unknown: says unknown",
-            "says match",
-        ],
-        tablefmt="github",
-    )
+def _is_class(cls: str) -> Callable[[pd.DataFrame], pd.Series]:
+    return lambda d: d.scls == cls
 
 
-def report(d: pd.DataFrame, title: str) -> str:
-    """Markdown report of one scored result frame."""
-    d = score(d)
-    parts = [
-        f"# {title}",
-        "",
-        f"rows scored: {len(d)}; engine failures: {int((~d.ok.fillna(False).astype(bool)).sum())}",
-        "",
-    ]
-    parts += ["## By label class", "", tabulate(
-        [[c, int((d.label_class == c).sum()), *(
-            [pct(int(g.top1.sum()), len(g)), pct(int(g.top5.sum()), len(g)),
-             pct(int(g.weight_ok.sum()), int(g.w_applies.sum())),
-             pct(int(g.size_ok.sum()), len(g)), pct(int(g.track_ok.sum()), len(g))]
-            if c == "in_index" else
-            [pct(int(g.says_unknown.sum()), len(g)), "", "", pct(int(g.says_match.sum()), len(g)), ""]
-        )] for c in ("in_index", "holdout", "out_of_index", "system")
-         for g in [d[d.label_class == c]]],
-        headers=["class", "rows", "top-1 | unknown", "top-5", "weight ±50", "size ±1px | false match", "tracking ±0.01em"],
-        tablefmt="github"), ""]  # fmt: skip
-    for by in ("profile_dpr", "profile_hinting", "profile_os", "kind", "flat_bg"):
-        if by in d:
-            parts += [f"## By {by}", "", _table(d, by), ""]
-    return "\n".join(parts)
+def report(d: pd.DataFrame, title: str, twins: dict[str, dict[str, Any]] | None = None) -> str:
+    """Markdown report of one engine on one dataset (page-clustered 95% intervals)."""
+    return compare({title: d}, twins=twins, heading=title)
 
 
-def compare(results: dict[str, pd.DataFrame]) -> str:
-    """Side-by-side report of several engine versions on the same dataset (paired McNemar)."""
-    sc = {k: score(v).set_index("id") for k, v in results.items()}
+def compare(
+    results: dict[str, pd.DataFrame],
+    twins: dict[str, dict[str, Any]] | None = None,
+    heading: str = "",
+) -> str:
+    """Side-by-side report of engine versions on the same dataset (page-clustered bootstrap)."""
+    from bench.capture import stats as st
+
+    sc = {k: score(v, twins).set_index("id", drop=False) for k, v in results.items()}
     names = list(sc)
-    base = sc[names[0]]
-    lines = [f"# Engine versions on the real-capture set ({', '.join(names)})", ""]
-    ids = base.index
+    ids = sc[names[0]].index
     for k in names:
         ids = ids.intersection(sc[k].index)
-    lines += [f"shared rows: {len(ids)}", ""]
-
-    def block(title: str, cond: Callable[[pd.DataFrame], pd.Series], metric: str) -> None:
-        rows = []
-        for k in names:
-            s = sc[k].loc[ids]
-            sel = cond(s)
-            n = int(sel.sum())
-            rows.append([k, pct(int(s.loc[sel, metric].sum()), n)])
-        lines.extend(
-            [f"### {title}", "", tabulate(rows, headers=["version", metric], tablefmt="github"), ""]
+    fr = {k: sc[k].loc[ids].copy() for k in names}
+    first = fr[names[0]]
+    n_pages = first.cluster.nunique()
+    lines = [
+        f"# {heading or 'Engine versions on the real-capture set'}",
+        "",
+        f"versions: {', '.join(names)}; shared rows: {len(ids)} from {n_pages} pages. Intervals are "
+        f"page-clustered bootstrap 95% ({st.B_DRAWS} draws); cells read `rate [lo-hi] rows/pages`.",
+        "",
+        "Row counts per class: "
+        + ", ".join(f"{k} {v}" for k, v in first.scls.value_counts().items()),
+        "",
+    ]
+    inx = lambda d: d.scls == "in_index"  # noqa: E731
+    twin = lambda d: d.scls == "system_twin"  # noqa: E731
+    lines += ["## Headline", ""]
+    lines.append(st.block("in_index (web fonts of the page, indexed)", fr, inx, st.IN_METRICS))
+    lines.append(
+        st.block(
+            "system_twin (Linux fallback face with an outline-identical indexed design)",
+            fr,
+            twin,
+            st.IN_METRICS[:3] + st.IN_METRICS[4:],
         )
-
-    for cls in ("in_index",):
-        for by in ("all", "profile_dpr"):
-            groups = [("all", base.loc[ids])] if by == "all" else list(base.loc[ids].groupby(by))
-            for gk, g in groups:
-                gid = g.index
-                rows = []
-                for k in names:
-                    s = sc[k].loc[gid]
-                    s = s[s.label_class == cls]
-                    rows.append([k, pct(int(s.top1.sum()), len(s)), pct(int(s.top5.sum()), len(s)),
-                                 pct(int(s.size_ok.sum()), len(s)), pct(int(s.weight_ok.sum()), int(s.w_applies.sum())),
-                                 pct(int(s.track_ok.sum()), len(s))])  # fmt: skip
-                lines += [
-                    f"### {cls}, {by}={gk}",
-                    "",
-                    tabulate(
-                        rows,
-                        headers=[
-                            "version",
-                            "top-1",
-                            "top-5",
-                            "size ±1px",
-                            "weight ±50",
-                            "tracking ±0.01em",
-                        ],
-                        tablefmt="github",
-                    ),
-                    "",
-                ]
+    )
     for cls in ("out_of_index", "holdout", "system"):
-        rows = []
-        for k in names:
-            s = sc[k].loc[ids]
-            s = s[s.label_class == cls]
-            rows.append(
-                [
-                    k,
-                    len(s),
-                    pct(int(s.says_unknown.sum()), len(s)),
-                    pct(int(s.says_match.sum()), len(s)),
-                ]
+        sub = _is_class(cls)
+        if int(sub(first).sum()):
+            lines.append(
+                st.block(
+                    f"{cls}: verdict mix"
+                    + (
+                        " (no verified twin: Liberation Sans/Mono, DejaVu, ...)"
+                        if cls == "system"
+                        else ""
+                    ),
+                    fr,
+                    sub,
+                    st.OPEN_METRICS,
+                )
             )
-        lines += [
-            f"### {cls}",
-            "",
-            tabulate(rows, headers=["version", "rows", "unknown", "match"], tablefmt="github"),
-            "",
-        ]
-    for cls in ("out_of_index", "holdout", "system"):
-        for by in ("profile_dpr",):
-            for gk, g in base.loc[ids][base.loc[ids].label_class == cls].groupby(by):
-                rows = []
-                for k in names:
-                    s = sc[k].loc[g.index]
-                    rows.append(
-                        [
-                            k,
-                            len(s),
-                            pct(int(s.says_unknown.sum()), len(s)),
-                            pct(int(s.says_match.sum()), len(s)),
-                        ]
-                    )
-                lines += [
-                    f"### {cls}, {by}={gk}",
-                    "",
-                    tabulate(
-                        rows, headers=["version", "rows", "unknown", "match"], tablefmt="github"
-                    ),
-                    "",
-                ]
-    # paired in-index top-1 tests against the first version
-    inx = ids[base.loc[ids].label_class == "in_index"]
+    # paired differences against the first version, page-clustered
+    lines += ["## Paired differences vs " + names[0], ""]
     for k in names[1:]:
-        a, b = base.loc[inx].top1, sc[k].loc[inx].top1
-        n01, n10 = int((~a & b).sum()), int((a & ~b).sum())
-        p = binomtest(n01, n01 + n10, 0.5).pvalue if n01 + n10 else 1.0
-        lines.append(
-            f"- in-index top-1, {names[0]} -> {k}: {n10} lost, {n01} gained (McNemar exact p = {p:.3f}, n = {len(inx)})"
-        )
+        for label, mask, col in (
+            ("in_index top-1", inx(first), "top1"),
+            ("in_index top-5", inx(first), "top5"),
+            ("out_of_index says unknown", first.scls == "out_of_index", "v_unknown"),
+        ):
+            den = mask & first.ok_b
+            dlt, lo, hi = st.paired_diff(fr[names[0]], fr[k], col, den)
+            lines.append(
+                f"- {label}, {names[0]} to {k}: {100 * dlt:+.1f} pt [{100 * lo:+.1f}, {100 * hi:+.1f}] over {int(den.sum())} rows"
+            )
+    lines.append("")
+    lines += ["## Splits", ""]
+    cols = [
+        "profile_dpr",
+        "profile_hinting",
+        "profile_os",
+        "profile_mobile",
+        "category",
+        "kind",
+        "flat_bg",
+    ]
+    for title, base, met in (
+        ("in_index", inx, st.IN_METRICS),
+        (
+            "out_of_index",
+            lambda d: d.scls == "out_of_index",
+            st.OPEN_METRICS[:1] + st.OPEN_METRICS[3:],
+        ),
+    ):
+        lines += st.splits(fr, base, met, title, cols)
     return "\n".join(lines) + "\n"

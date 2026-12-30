@@ -64,6 +64,9 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--dpr-unknown", action="store_true")
     e.add_argument("--limit", type=int, default=0)
 
+    t = sub.add_parser("twins", help="(re)build twins.json: verified index twins of system faces")
+    t.add_argument("datasets", nargs="+", type=Path)
+
     v = sub.add_parser("review", help="contact sheet of N random crops with labels")
     v.add_argument("dataset", type=Path)
     v.add_argument("-n", type=int, default=20)
@@ -122,6 +125,17 @@ def main(argv: list[str] | None = None) -> None:
             ev.report(df, f"{a.dataset.name}: engine {label}")
         )
         print(f"wrote {path}")
+    elif a.cmd == "twins":
+        from bench.capture import twins as tw
+
+        fams: list[str] = []
+        for ds in a.datasets:
+            lab = pd.read_parquet(ds / "labels.parquet")
+            fams += lab.loc[lab.label_class == "system", "family"].astype(str).tolist()
+        m = tw.build_twin_map(fams)
+        tw.TWIN_FILE.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
+        for v in m.values():
+            print(f"{v['family']:<24} -> {v['slug'] or '(no twin)'}")
     elif a.cmd == "review":
         from bench.capture.review import review
 

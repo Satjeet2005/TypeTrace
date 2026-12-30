@@ -221,7 +221,8 @@ def test_runner_with_stub_engine(tmp_path: Path) -> None:
             "family_slug": slug, "dpr": 2.0, "bbox_x0": 0, "bbox_y0": 0, "bbox_x1": 9, "bbox_y1": 9,
             "truth_size_css": size, "truth_weight": 400.0, "truth_tracking_em": 0.0,
             "synthesized": False, "profile_dpr": 2.0, "profile_hinting": "none",
-            "profile_os": "linux", "kind": "text", "flat_bg": True,
+            "profile_os": "linux", "kind": "text", "flat_bg": True, "url": f"page-{i}",
+            "family": "Liberation Sans", "category": "docs", "profile_mobile": False,
         }  # fmt: skip
 
     ds = tmp_path / "d"
@@ -251,11 +252,12 @@ def test_runner_with_stub_engine(tmp_path: Path) -> None:
     assert not s.loc["b", "top1"] and s.loc["b", "top5"] and not s.loc["b", "size_ok"]
     assert s.loc["c", "says_unknown"] and not s.loc["c", "says_match"]
     md = ev.report(df, "stub")
-    assert "in_index" in md and "By profile_dpr" in md
+    assert "in_index" in md and "profile_dpr = 2.0" in md
     other = df.copy()
     other.loc[other.id == "b", "pred_group"] = "lora"
     other.loc[other.id == "b", "top_groups"] = "lora"
-    assert "McNemar" in ev.compare({"v1": df, "v2": other})
+    md2 = ev.compare({"v1": df, "v2": other}, twins={})
+    assert "Paired differences vs v1" in md2 and "in_index top-1" in md2 and "page-clustered" in md2
     lo, hi = ev.wilson(5, 10)
     assert 0.2 < lo < 0.5 < hi < 0.8
 
@@ -268,3 +270,31 @@ def test_spread_one_per_domain_across_categories() -> None:
     assert len(got) == 4
     assert len({pages.host_of(c.url).split(".")[-2] for c in got}) == 4
     assert {c.category for c in got} == {"saas", "news", "docs"}
+
+
+def test_cluster_bootstrap_and_twins() -> None:
+    import numpy as np
+    import pandas as pd
+
+    from bench.capture import eval as ev
+    from bench.capture import stats as st
+    from bench.capture.twins import base_family, twin_for
+
+    # 10 pages x 4 rows; page 0 is all wrong, the rest all right: the interval must be wide
+    d = pd.DataFrame({"cluster": np.repeat(np.arange(10), 4), "ok": [i >= 4 for i in range(40)]})
+    r = st.ratio(d, d.ok, pd.Series(True, index=d.index))
+    assert (r.k, r.n, r.pages) == (36, 40, 10) and r.lo < 0.9 < r.hi and r.lo > 0.6
+    assert st.ratio(d, d.ok, d.ok & ~d.ok).n == 0  # empty denominator is "n/a", not a crash
+    assert base_family("Noto Sans SemiBold") == "Noto Sans" and base_family("Roboto") == "Roboto"
+    tw = {"liberationserif": {"slug": "tinos", "group": "tinos"}, "liberationsans": {"slug": ""}}
+    assert twin_for("Liberation Serif", tw) == ("tinos", "tinos")
+    assert twin_for("Liberation Sans", tw) == ("", "")
+    df = pd.DataFrame(
+        {
+            "id": ["a", "b"], "url": ["u1", ""], "label_class": ["system", "system"],
+            "family": ["Liberation Serif", "Liberation Sans"], "group": ["", ""],
+        }
+    )  # fmt: skip
+    out = ev.with_twins(df, tw)
+    assert out.scls.tolist() == ["system_twin", "system"] and out.tgroup[0] == "tinos"
+    assert out.cluster.tolist() == ["u1", "b"]
