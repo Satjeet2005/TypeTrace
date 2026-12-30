@@ -31,6 +31,7 @@ GATE_READERS = {
     "scripts/gate_report.py",  # the gate report (reads gate runs once per milestone)
     "scripts/readme_results.py",  # formats the generated gate report (M7.1-gates.md) for the README; reads no gate set
     "scripts/gate_report_m71.py",  # the M7.1 gate report (reads gate runs once per milestone)
+    "scripts/gate_report_m73.py",  # the M7.3 gate report (reads gate runs once per milestone)
     "bench/generators/vocab.py",
     "bench/generators/vocab_gate.py",
     "tests/test_split_guard.py",
