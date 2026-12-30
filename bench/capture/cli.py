@@ -57,6 +57,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--limit", type=int, default=0, help="first N approved pages (pilot)")
     p.add_argument("--per-page", type=int, default=pages_cap())
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--max-pages", type=int, default=pages.MAX_PAGES, help="owner-approved page cap")
     p.add_argument("--resume", action="store_true", help="continue an interrupted run of --name")
 
     i = sub.add_parser("import", help="import real screenshots + labels.csv")
@@ -116,7 +117,7 @@ def main(argv: list[str] | None = None) -> None:
     elif a.cmd == "capture":
         from bench.capture.capture import CaptureOptions, run_capture
 
-        approved = pages.read_approved(a.urls)
+        approved = pages.read_approved(a.urls, a.max_pages)
         if a.limit:
             approved = pages.spread(approved, a.limit, a.seed)
         out = DATA_B / "real" / a.name
