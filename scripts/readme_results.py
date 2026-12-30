@@ -2,8 +2,9 @@
 
 Sources
   * docs/reports/M7.1-gates.md        synthetic gate sets (synth-val2, synth-short2, synth-unknown2)
-  * docs/reports/real-web-eval.json   real-capture `real-eval` half, page-clustered 95% intervals
-                                      (made by ``python -m bench.capture summary``, see docs/RELEASING.md)
+  * docs/reports/real-web-full.json   real-capture, FULL set, page-clustered 95% intervals and paired
+                                      differences (``python -m bench.capture summary --part all``, see
+                                      docs/RELEASING.md)
 
 Usage: ``python scripts/readme_results.py`` rewrites the block between the markers,
 ``--check`` exits 1 when README.md is stale.
@@ -20,11 +21,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
 GATES = ROOT / "docs/reports/M7.1-gates.md"
-REAL = ROOT / "docs/reports/real-web-eval.json"
+REAL = ROOT / "docs/reports/real-web-full.json"
 START, END = "<!-- results:start -->", "<!-- results:end -->"
 
 GATES_LINK = "docs/reports/M7.1-gates.md#top-1-and-verdict-shares"
-REAL_LINK = "docs/reports/real-web-eval.md"
+REAL_LINK = "docs/reports/real-web-full.md"
 ENGINES = [("v0.1", "v0.1"), ("M7.0", "M7.0"), ("M7.1", "v0.2.0 (M7.1)")]
 
 
@@ -67,10 +68,11 @@ def render() -> str:
     for title, key, _ in synth:
         out.append(f"| [{title}]({GATES_LINK}) | " + " | ".join(pct(v) for v in g[key]) + " |")
     first = next(iter(real["engines"].values()))["in_index_top1"]
+    oo = next(iter(real["engines"].values()))["out_of_index_unknown"]
     out += [
         "",
-        f"**Real web pages, `real-eval` half** ({first['pages']} pages for in-index rows; "
-        "page-clustered bootstrap 95% intervals in brackets; "
+        f"**Real web pages, full capture set** ({first['pages']} pages with in-index fonts, {oo['pages']} with "
+        "out-of-index fonts; page-clustered bootstrap 95% intervals in brackets; "
         f"[source]({REAL_LINK})). Nothing was tuned on these pages:",
         "",
         "| metric | " + " | ".join(n for _, n in ENGINES) + " |",
@@ -92,6 +94,20 @@ def render() -> str:
             + " | ".join(cell(real["engines"][e][key]) for e, _ in ENGINES)
             + " |"
         )
+    last = ENGINES[-1][0]
+    pd_ = real["paired"][last]
+    t, u = pd_["in_index_top1"], pd_["out_of_index_unknown"]
+    out += [
+        "",
+        f"Paired against v0.1 on the same pages ([source]({REAL_LINK})): the glyph channel "
+        f"(M7.1) changes in-index top-1 by {100 * t['diff']:+.1f} pt "
+        f"[{100 * t['lo']:+.1f}, {100 * t['hi']:+.1f}] over {t['rows']} rows, and the share of out-of-index "
+        f"fonts answered `unknown` by {100 * u['diff']:+.1f} pt "
+        f"[{100 * u['lo']:+.1f}, {100 * u['hi']:+.1f}].",
+        "",
+        "> From v0.3, real-web numbers are reported on the held-out `real-eval` half only, because "
+        "thresholds are calibrated on `real-calib`.",
+    ]
     return "\n".join(out)
 
 

@@ -21,19 +21,21 @@ The README results block is generated, never typed.
   sets once per milestone through `gate_read` (logged in `docs/reports/gate-reads.md`). Do not re-read the
   gate sets just to refresh the README; for a new engine, run that milestone's gate report once and
   point `scripts/readme_results.py` at the new file.
-* **Real web** (`real-eval` half, report only), from `track-b/real-data` tooling and the local capture
-  `data-b/real/web500` (not in git):
+* **Real web** (v0.2.0: the FULL capture set; from v0.3 only the held-out `real-eval` half, because thresholds
+  are calibrated on `real-calib`). Tooling lives in `bench/capture` (merged from `track-b/real-data`); the
+  capture itself, `data-b/real/web500`, is local and not in git:
 
   ```bash
   R=data-b/real/web500
   uv run --no-sync python -m bench.capture eval $R --engine-root <engine checkout> --label <tag>
   uv run --no-sync python -m bench.capture summary "v0.1=$R/results-m4-baseline.parquet" \
       "M7.0=$R/results-m7-0-done.parquet" "M7.1=$R/results-main.parquet" \
-      --part real-eval --out docs/reports/real-web-eval.json
-  uv run --no-sync python -m bench.capture compare ... --part real-eval --out docs/reports/real-web-eval.md
+      --part all --out docs/reports/real-web-full.json        # v0.3+: --part real-eval
+  uv run --no-sync python -m bench.capture compare "v0.1=..." "M7.0=..." "M7.1=..." \
+      --out docs/reports/real-web-full.md                     # v0.3+: add --part real-eval
   ```
 
-  `docs/reports/real-web-eval.json` records the split hash; it must equal `split_sha256` in
+  The JSON records the split hash for `real-*` parts; it must equal `split_sha256` in
   `bench/capture/manifests/web500.json`.
 * Then `uv run --no-sync python scripts/readme_results.py`.
 

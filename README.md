@@ -55,17 +55,21 @@ its report. "v0.2.0" is the glyph-channel engine (M7.1).
 | [unknown2 false match (lower is better)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 1.0% | 0.3% | 0.0% |
 | [unknown2 correct unknown](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 63.3% | 68.3% | 68.0% |
 
-**Real web pages, `real-eval` half** (30 pages for in-index rows; page-clustered bootstrap 95% intervals in brackets; [source](docs/reports/real-web-eval.md)). Nothing was tuned on these pages:
+**Real web pages, full capture set** (61 pages with in-index fonts, 121 with out-of-index fonts; page-clustered bootstrap 95% intervals in brackets; [source](docs/reports/real-web-full.md)). Nothing was tuned on these pages:
 
 | metric | v0.1 | M7.0 | v0.2.0 (M7.1) |
 |---|---|---|---|
-| [in-index family top-1](docs/reports/real-web-eval.md) (165 rows) | 74.5% [65-83] | 75.2% [65-84] | 81.8% [71-91] |
-| [in-index family top-5](docs/reports/real-web-eval.md) (165 rows) | 92.7% [87-97] | 92.1% [86-96] | 94.5% [89-98] |
-| [size within 1 CSS px](docs/reports/real-web-eval.md) (165 rows) | 87.9% [83-93] | 87.9% [82-93] | 86.1% [78-93] |
-| [tracking within 0.01 em](docs/reports/real-web-eval.md) (165 rows) | 55.2% [43-66] | 56.4% [44-67] | 57.0% [44-69] |
-| [weight exact, given the right family](docs/reports/real-web-eval.md) (126 rows) | 62.3% [47-76] | 62.6% [48-76] | 59.5% [46-73] |
-| [out-of-index font: says `unknown`](docs/reports/real-web-eval.md) (352 rows) | 74.9% [68-81] | 44.9% [38-52] | 46.0% [39-53] |
-| [out-of-index font: claims `match` (false match)](docs/reports/real-web-eval.md) (352 rows) | 3.1% [1-6] | 2.6% [0-6] | 2.6% [0-6] |
+| [in-index family top-1](docs/reports/real-web-full.md) (348 rows) | 69.8% [62-77] | 70.7% [62-79] | 73.6% [64-82] |
+| [in-index family top-5](docs/reports/real-web-full.md) (348 rows) | 87.4% [82-92] | 87.4% [82-92] | 88.2% [82-94] |
+| [size within 1 CSS px](docs/reports/real-web-full.md) (348 rows) | 84.2% [78-89] | 84.2% [78-89] | 83.0% [77-89] |
+| [tracking within 0.01 em](docs/reports/real-web-full.md) (348 rows) | 56.0% [48-64] | 57.2% [49-64] | 58.9% [50-67] |
+| [weight exact, given the right family](docs/reports/real-web-full.md) (247 rows) | 60.3% [50-70] | 60.8% [51-71] | 59.1% [49-69] |
+| [out-of-index font: says `unknown`](docs/reports/real-web-full.md) (695 rows) | 76.1% [72-80] | 43.7% [38-49] | 43.9% [39-49] |
+| [out-of-index font: claims `match` (false match)](docs/reports/real-web-full.md) (695 rows) | 1.7% [0-3] | 1.7% [1-3] | 1.6% [0-3] |
+
+Paired against v0.1 on the same pages ([source](docs/reports/real-web-full.md)): the glyph channel (M7.1) changes in-index top-1 by +3.7 pt [+0.3, +7.6] over 348 rows, and the share of out-of-index fonts answered `unknown` by -32.1 pt [-38.0, -26.5].
+
+> From v0.3, real-web numbers are reported on the held-out `real-eval` half only, because thresholds are calibrated on `real-calib`.
 <!-- results:end -->
 
 Read the two blocks differently. The synthetic sets are Chromium renders of indexed fonts under controlled
@@ -92,7 +96,8 @@ to trust for "does it work on a real page".
   respected, one page per domain, a per-page sample cap, a proof that each crop shows the labelled text).
   No font file and no page content is stored in git, only the tool and a manifest of URLs and hashes.
   The pages are split 50/50 by a seeded hash of the domain, stratified by class: `real-calib` (calibration
-  only through pre-registered plans) and `real-eval` (report only).
+  only through pre-registered plans) and `real-eval` (report only). v0.2.0 involved no real-web tuning at all, so its table uses the full set;
+  from v0.3 the table uses `real-eval` only.
 * **Honest intervals.** Real-web rates carry page-clustered bootstrap 95% intervals: rows from one page
   are not independent.
 
@@ -126,8 +131,8 @@ Docker image). Tests: `uv run pytest -m "not slow"`, `ruff`, `mypy --strict type
 * **Verdict wording is conservative and being reworked.** Many correct answers are labelled
   `approximate` ("Best guess"); M7.3 plans an honest "Likely match" label.
 * Not for photographs of physical text, logos or custom lettering, and no video input.
-* The real-web numbers come from one capture machine (Linux Chromium) and about 100 pages per half; read
-  the intervals.
+* The real-web numbers come from one capture machine (Linux Chromium) and about 60 pages with in-index fonts;
+  read the intervals.
 
 ## Roadmap
 
