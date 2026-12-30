@@ -15,9 +15,15 @@ files for the exact versions.
   `LICENSE.txt`); when you build an image or a distribution that contains font files, ship those notices.
 * **Test fixtures:** `tests/fonts/` bundles five small OFL fonts (Inter, JetBrains Mono, Lora, Manrope,
   Roboto) with their licence files.
-* **UI fonts:** `ui/public/fonts/` holds Switzer (Fontshare / ITF Free Font License; free for personal and
-  commercial use, web embedding allowed; re-check at fontshare.com before shipping) and Inter (OFL-1.1).
-  The npm packages `@fontsource/*` (Commit Mono, IBM Plex Mono, Instrument Serif, Inter) are OFL-1.1.
+* **UI fonts:** the only font files in the UI tree are Inter (OFL-1.1, `ui/public/fonts/`) and the npm
+  packages `@fontsource/*` (Commit Mono, IBM Plex Mono, Instrument Serif, Inter; OFL-1.1).
+  **Switzer** (Indian Type Foundry, ITF Free Font License) may not be redistributed, so its files are
+  *not* in this repository, its history, or any image or bundle. The UI loads it at runtime from the
+  Fontshare CSS API (`ui/index.html`) under Fontshare's terms, with a fallback stack of Inter and the
+  system UI font; this applies equally to the static fixture build and the demo Space. Without network
+  access the UI simply renders in the fallback.
+* **Check:** `tests/test_release.py::test_tracked_font_files_are_open_licence` fails if any tracked font
+  file is not on its allow-list of OFL / Apache / UFL fonts.
 * **Held-out families:** 30 families are excluded from the index for evaluation only; they are not
   redistributed either.
 

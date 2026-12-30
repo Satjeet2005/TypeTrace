@@ -34,3 +34,28 @@ def test_version_strings_agree() -> None:
 def test_licence_files_exist() -> None:
     assert "MIT License" in (ROOT / "LICENSE").read_text()
     assert "DINOv2" in (ROOT / "THIRD_PARTY.md").read_text()
+
+
+FONT_EXT = (".ttf", ".otf", ".woff", ".woff2", ".ttc", ".eot")
+# every tracked font file, with its licence; only these licences may be redistributed
+ALLOWED_LICENCES = {"OFL-1.1", "Apache-2.0", "UFL-1.0"}
+TRACKED_FONTS = {
+    "tests/fonts/Inter-Variable.ttf": "OFL-1.1",
+    "tests/fonts/JetBrainsMono-Variable.ttf": "OFL-1.1",
+    "tests/fonts/Lora-Variable.ttf": "OFL-1.1",
+    "tests/fonts/Manrope-Variable.ttf": "OFL-1.1",
+    "tests/fonts/Roboto-Variable.ttf": "OFL-1.1",
+    "ui/public/fonts/inter-latin-wght.woff2": "OFL-1.1",
+}
+
+
+def test_tracked_font_files_are_open_licence() -> None:
+    files = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.splitlines()
+    fonts = {f for f in files if f.lower().endswith(FONT_EXT)}
+    unlisted = fonts - set(TRACKED_FONTS)
+    assert not unlisted, (
+        f"font files without a recorded open licence (e.g. Switzer): {sorted(unlisted)}"
+    )
+    assert set(TRACKED_FONTS.values()) <= ALLOWED_LICENCES
