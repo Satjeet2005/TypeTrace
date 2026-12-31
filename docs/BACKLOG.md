@@ -41,3 +41,18 @@ Evidence (M7.2b real check, real-eval only, W2 as a whole-pipeline change): weig
 error +18 -> +10, mean error +49 -> +42, family top-1 +3.0 pt [0.0, +6.6], so W2 helped weight a little on real
 pages and did not hurt family there, while on synth-tune it cost 4 family lines (0 gained) and fixed 14/92
 targets. Light text (<=300) is untestable (4 rows, 1 page).
+
+## Output weight formatting (after M7.3, small)
+Round the reported weight to an integer; snap the CSS `font-weight` to the nearest named instance (e.g. 700) when
+it lies inside the weight's identifiability range; keep the raw fitted value in the evidence block.
+Motivation: the Space returned 719.9 vs 700.0 locally on `mobile-nav` (GPU float differences in the fit).
+
+## Near-duplicate work: containment definition "truth in the candidate list"
+Alternative `equivalent_delta` rule: containment counted only over lines whose truth design (or a near-duplicate) is in
+the candidate list at all (excludes retrieval/fit misses that no delta can contain). Proposed 2026-12-30 during arm
+R2; not used in M7.3.
+
+## Near-duplicate chain (M7.3 report, chain row)
+13 of 17 unknown2 lines answered inside the Open Sans / Noto chain are labelled `equivalent_set` (the removed design is not
+indexed, so any set claim is wrong). Options: a tighter near-duplicate rule (no chaining beyond the 0.02 cut: complete linkage),
+or copy "Latin glyphs identical to ..." for cross-script near-duplicates so the claim is about the Latin outlines only.

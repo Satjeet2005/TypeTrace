@@ -70,7 +70,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 14.439984588505585,
-    "weight": null,
+    "weight": 400.0,
     "tracking_px": -1.082998844137919,
     "offset_x_px": -0.5748291015625,
     "offset_y_px": 0.2133026123046875,
@@ -96,7 +96,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 10.54333421345158,
-    "weight": null,
+    "weight": 700.0,
     "tracking_px": -0.07415143352861077,
     "offset_x_px": -0.24201202392578125,
     "offset_y_px": 0.022882461547851562,
@@ -148,7 +148,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 10.714874791590027,
-    "weight": null,
+    "weight": 600.0,
     "tracking_px": -0.4272518096599379,
     "offset_x_px": 0.5870285034179688,
     "offset_y_px": 0.04144001007080078,
@@ -489,14 +489,14 @@
  },
  "timing_ms": {
   "preprocess": 3.2,
-  "ocr": 105.4,
-  "metrics": 8.4,
-  "retrieval": 69.5,
-  "screen": 2432.9,
-  "refine": 881.3,
-  "full_line": 35.4,
-  "verdict_css": 12.3,
-  "total": 3559.1
+  "ocr": 103.3,
+  "metrics": 8.2,
+  "retrieval": 51.7,
+  "screen": 2274.2,
+  "refine": 866.0,
+  "full_line": 33.1,
+  "verdict_css": 12.8,
+  "total": 3363.3
  },
  "size_css_range": null,
  "tracking_em_range": null,
@@ -504,7 +504,7 @@
  "warnings": [
   "the fit is poor: size and letter spacing cannot be reported reliably",
   "device pixel ratio not given: CSS values are for 1x and 2x",
-  "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.181"
+  "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.290"
  ],
  "warning_items": [
   {
@@ -520,7 +520,7 @@
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "best D 0.796, retrieval similarity 0.44: score 7.49 above 5.181"
+   "text": "best D 0.796, retrieval similarity 0.44: score 5.26 above 3.290"
   }
  ],
  "text": "Last synced 4 minutes ago",

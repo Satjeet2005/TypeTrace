@@ -215,3 +215,28 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
 - 2026-12-30: arm R approved as written; real-calib reads logged in docs/reports/gate-reads.md; M7.2b real check on all real rows now, re-reported on real-eval once B's split lands (labelled).
 - 2026-12-30: CLAUDE.md invariant 3 amended per B-3 proposal (typetrace/context/fetch.py = only engine module with network access, opt-in, listed guards; layout line added). Real-reporting rule: versions fitted on real-calib report real numbers on real-eval only; full-set real numbers valid only for v0.1-M7.1/main. REAL_CALIB_PLANS gets arm R's fitting script in the same commit as its plan reference (script not written yet; M7.3).
 - 2026-12-30: M7.2 closed as negative (owner decision). Merged once with all weight knobs off by default; W2 real check on the frozen real-eval half reported in docs/reports/M7.2b.md (weight exact 0.556->0.608, family top-1 +3.0 pt, report only). Backlog M7.2c (decoupled colour for weight, calibrated on real-calib under its own plan). CLAUDE.md M7.2 row set to closed, negative. Branch brought up to date by merging main (rebase conflicted on duplicated cherry-picks of parallel-agents rules and README).
+- 2026-12-30: **real-eval has seen W2** (M7.2b real check). Any W2 / M7.2c adoption decision is made on real-calib and
+  confirmed on a fresh real set (real-eval2), not real-eval. M7.2c moves from backlog to next-after-M7.3
+  (`docs/plans/M7.2c.md`, pre-registered, nothing run). M7.3 near-duplicate sets keep the connected-components rule
+  as written; the M7.3 report gives the Open Sans / Noto chain its own row (containment, wrong `equivalent_set`
+  verdicts it causes), so a tighter rule can be a later, separate decision. Arm R is not blocked: the split and
+  `REAL_CALIB_PLANS` guard are on main (dbe50c1); `split --verify` ok.
+- 2026-12-30: CLAUDE.md rule: never switch branches or merge in a working tree with a running job (temporary worktree or wait). The arm R real-calib run was suspected aborted by such a switch; the log and file times show it completed at 16:56, before the 17:00 merge, so its output is used (no rerun).
+- 2026-12-30: M7.3 arm R2b (match_max_d fixed at 0.20, rest = R2) pre-registered after the R2 real-eval read; confirmation
+  on real-eval2 plus the single gate read (docs/plans/M7.3.md). **Rule for future plans (not applied now):** count-based
+  "no increase" rules on small sets (e.g. false match 9 -> 11 rows) should be stated on the interval (for example the upper
+  bound of the increase <= 1 pt), not on the point count, so two rows of noise neither pass nor fail an arm.
+- 2026-12-30: **POST-READ amendment (after the M7.3 gate read of arm R2b, docs/reports/M7.3-gates.md).** The pre-registered
+  "top-1 unchanged / no significant per-slice drop" rule was stated on strict group top-1 and conflicted with the equally
+  pre-registered Latin-primary display tie-break (a plan flaw: 32 of 32 val2 losses were the tie-break choosing a near-duplicate
+  sibling of the truth inside an `equivalent_set`). Owner decision: top-1 is scored **near-duplicate-aware** (truth in the same
+  exact equivalence group or the same M7.3 near-duplicate set as the displayed answer), consistent with the existing group-aware
+  metric; **strict top-1 is reported alongside it everywhere, never instead.** With it R2b's top-1 is 0.962 vs 0.962 (unchanged).
+  The match share 0.558 (< 0.608) is accepted with the stated reason: `equivalent_set` absorbs about 6 points (1.3% -> 7.5%);
+  match + equivalent_set = 0.633 vs 0.573. Backlog: tighter near-duplicate rule (no chaining beyond the cut) or copy saying
+  "Latin glyphs identical to ..." for cross-script near-duplicates.
+- 2026-12-31: **M7.3 adopted (arm R2b).** The single real-eval2 confirmation passed all pre-registered rules
+  (near-duplicate-aware top-1 unchanged 76.7%; out-of-index correct `unknown` +15.3 pt [+12.5, +18.1]; false `match`
+  paired increase 0.00 [0.00, 0.00]); docs/reports/M7.3-real-eval2-confirm.md. Reported caveats: in-index `unknown`
+  +6.8 pt on real pages (soft cost shown), Open Sans / Noto chain claims, 6.5% false match unchanged, 71% capture
+  yield. The Space bundle now ships `data/index/near_dups.json` (without it the Space would not apply the set rule).

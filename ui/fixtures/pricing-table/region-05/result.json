@@ -67,7 +67,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 28.22920606841609,
-    "weight": null,
+    "weight": 400.0,
     "tracking_px": -0.10272026007101787,
     "offset_x_px": 0.395294189453125,
     "offset_y_px": 0.048801422119140625,
@@ -119,7 +119,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 25.64894826501967,
-    "weight": null,
+    "weight": 500.0,
     "tracking_px": 0.33883002155099495,
     "offset_x_px": 0.3404388427734375,
     "offset_y_px": -0.1721935272216797,
@@ -145,7 +145,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 27.455599431856132,
-    "weight": null,
+    "weight": 500.0,
     "tracking_px": -0.025204381474148364,
     "offset_x_px": 0.0,
     "offset_y_px": 0.0,
@@ -412,15 +412,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 26.2,
-  "ocr": 108.3,
-  "metrics": 4.6,
-  "retrieval": 60.9,
-  "screen": 2217.3,
-  "refine": 1013.2,
-  "full_line": 32.6,
-  "verdict_css": 17.0,
-  "total": 3494.9
+  "preprocess": 25.5,
+  "ocr": 98.8,
+  "metrics": 4.4,
+  "retrieval": 50.4,
+  "screen": 2405.0,
+  "refine": 1150.0,
+  "full_line": 49.6,
+  "verdict_css": 24.8,
+  "total": 3838.2
  },
  "size_css_range": [
   13.644,
@@ -432,13 +432,13 @@
  ],
  "rendering_profile": "unhinted_linear_advances",
  "warnings": [
-  "7 other design(s) within 0.1"
+  "6 other design(s) within 0.1"
  ],
  "warning_items": [
   {
    "code": "verdict_note",
    "severity": "info",
-   "text": "7 other design(s) within 0.1"
+   "text": "6 other design(s) within 0.1"
   }
  ],
  "text": "per user each month",

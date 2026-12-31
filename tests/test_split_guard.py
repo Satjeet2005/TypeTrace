@@ -33,6 +33,7 @@ GATE_READERS = {
     "scripts/gate_report.py",  # the gate report (reads gate runs once per milestone)
     "scripts/readme_results.py",  # formats the generated gate report (M7.1-gates.md) for the README; reads no gate set
     "scripts/gate_report_m71.py",  # the M7.1 gate report (reads gate runs once per milestone)
+    "scripts/gate_report_m73.py",  # the M7.3 gate report (reads gate runs once per milestone)
     "bench/generators/vocab.py",
     "bench/generators/vocab_gate.py",
     "tests/test_split_guard.py",
@@ -68,7 +69,11 @@ REAL_READERS = {
     # formats the generated real-web summary for the README and names the split only in a note
     "scripts/readme_results.py",
 }
-REAL_CALIB_PLANS: set[str] = set()
+REAL_CALIB_PLANS: set[str] = {
+    # M7.3 arm R (docs/plans/M7.3.md, owner-approved 2026-12-30): fit the unknown gate and match rule
+    "scripts/run_real_calib.py",
+    "scripts/calibrate_verdict_real.py",
+}
 
 
 def _files() -> list[Path]:

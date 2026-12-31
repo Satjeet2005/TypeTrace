@@ -62,7 +62,14 @@ from typetrace.output.evidence import (
 )
 from typetrace.text import TesseractOcr, measure_line, read_line
 from typetrace.text.glyph_boxes import glyph_crops
-from typetrace.verdict import FusionInput, Ranked, decide, disambiguating_chars, fused_scores
+from typetrace.verdict import (
+    FusionInput,
+    Ranked,
+    decide,
+    disambiguating_chars,
+    display_choice,
+    fused_scores,
+)
 
 log = logging.getLogger(__name__)
 
@@ -817,7 +824,19 @@ class Engine:
         ]
         best = pts[0]
         integer_win = best.advance_mode == "integer"
-        dec = decide(ranked, integer_win, cfg, top_sim)
+        dec = decide(ranked, integer_win, cfg, top_sim, self.index.near_dups)
+        eq_groups = {ranked[0].group, *(r.group for r in dec.equivalents)}
+        if dec.label == "equivalent_set" and dec.equivalents:
+            # near-duplicate designs are shown with the Latin-primary family first (M7.3 tie-break)
+            pool = [ranked[0], *dec.equivalents]
+            k = display_choice(
+                [(self.index.group_info(r.group)[0] or r.slug, r.d, r.slug) for r in pool]
+            )
+            if k:
+                i = next(j for j, r in enumerate(ranked) if r.path == pool[k].path)
+                ordered[0], ordered[i] = ordered[i], ordered[0]
+                ranked[0], ranked[i] = ranked[i], ranked[0]
+                best = ordered[0]
         font = get_font(best.path)
         if integer_win:
             warnings.append(
@@ -919,8 +938,14 @@ class Engine:
                     text="very thin strokes at this size: weight is hard to measure",
                 )
             )
-        ranks = [p.d for p in ordered[:5]]
-        groups = [by_path[p.path].group for p in ordered[:5]]
+        # the five best, plus every member of a near-duplicate equivalent set
+        shown = [
+            p
+            for i, p in enumerate(ordered)
+            if i < 5 or (dec.label == "equivalent_set" and by_path[p.path].group in eq_groups)
+        ]
+        ranks = [p.d for p in shown]
+        groups = [by_path[p.path].group for p in shown]
 
         def margin(i: int) -> float | None:
             nxt = next((j for j in range(i + 1, len(ranks)) if groups[j] != groups[i]), None)
@@ -931,11 +956,11 @@ class Engine:
                 update={
                     "rank": i,
                     "margin_to_next": margin(i),
-                    "in_equivalent_set": groups[i] == ranked[0].group
-                    and dec.label == "equivalent_set",
+                    "in_equivalent_set": dec.label == "equivalent_set"
+                    and (groups[i] == ranked[0].group or groups[i] in eq_groups),
                 }
             )
-            for i, p in enumerate(ordered[:5])
+            for i, p in enumerate(shown)
         ]
         if dec.label == "equivalent_set" and cands[0].members:
             css = [

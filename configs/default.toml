@@ -23,11 +23,11 @@ lambda_chamfer = 1.0         # PLACEHOLDER
 lambda_ssim = 1.0            # PLACEHOLDER
 
 [verdict]
-# Refitted for M7.1 (glyph channel; data/results/m71/calib-v03.json). Calibrated by scripts/calibrate_verdict.py on synth-tune ONLY (M7.0: simulated open set via leave-group-out; docs/reports/M7.0.md, docs/plans/M7.0.md)
-match_max_d = 0.2            # largest D with pooled (in-index + simulated-open) match precision Wilson-95% LB >= 0.95 (rule 2')
-equivalent_delta = 0.1       # smallest value whose equivalent sets contain the truth on >= 95% of synth-tune lines
-unknown_sim_weight = 12.0    # unknown when D + w * (1 - top retrieval similarity) > unknown_max_score; w maximises simulated-open unknown
-unknown_max_score = 5.181447993371584  # 97th percentile of in-index synth-tune scores (3% in-index unknown)
+# M7.3 arm R2b = R2 (w, tau, delta) with the match cap fixed at 0.20 (fitted on synth-tune simulated open + real-calib, docs/reports/M7.3-armR2-fit.md; M7.1 values were 0.2 / 0.1 / 12.0 / 5.181). Earlier: refitted for M7.1 (glyph channel; data/results/m71/calib-v03.json). Calibrated by scripts/calibrate_verdict.py on synth-tune ONLY (M7.0: simulated open set via leave-group-out; docs/reports/M7.0.md, docs/plans/M7.0.md)
+match_max_d = 0.20            # R2b: M7.1 value kept (R2 raised it to 0.32 and produced two extra real false matches); feasible in the R2 set 0.16-0.32
+equivalent_delta = 0.1       # M7.0 rule (smallest value whose equivalent sets contain the truth on >= 95% of lines), kept by R2
+unknown_sim_weight = 8.0    # unknown when D + w * (1 - top retrieval similarity) > unknown_max_score (R2 joint fit)
+unknown_max_score = 3.2897938925415033  # R2 joint fit on synth-tune simulated open + real-calib
 n_disambiguating_chars = 5
 glyph_error_ok = 0.09          # p75 of per-glyph L1 at the TRUE parameters, 300 synth-tune lines (scripts/calibrate_glyph_error.py)
 glyph_error_warn = 0.42        # p95 of the same distribution

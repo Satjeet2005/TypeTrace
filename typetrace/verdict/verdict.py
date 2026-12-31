@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -34,6 +35,7 @@ class Decision:
     label: VerdictLabel
     rivals: list[Ranked] = field(default_factory=list)
     reason: str = ""
+    equivalents: list[Ranked] = field(default_factory=list)  # near-duplicate designs within delta
 
 
 def decide(
@@ -41,6 +43,7 @@ def decide(
     integer_win: bool,
     config: Config | None = None,
     top_sim: float | None = None,
+    near_dups: Mapping[str, frozenset[str]] | None = None,
 ) -> Decision:
     """Label the best of ``ranked`` (sorted by D, best first).
 
@@ -52,7 +55,9 @@ def decide(
       ``equivalent_delta`` of the best D (the data cannot choose between designs), or the best D
       is above ``match_max_d``.
     * ``equivalent_set``: the best design is an identical-outline group of several families
-      (``Ranked.members > 1``): the fit cannot tell them apart, and they are one design.
+      (``Ranked.members > 1``) or has a near-duplicate design (``near_dups``, outline distance
+      <= 0.02) within ``equivalent_delta``: the fit cannot tell them apart. Near-duplicate rivals
+      are not counted as rival designs.
     * ``match``: a single-family design, best D at most ``match_max_d``, no rival design.
     * ``integer_win`` (hinted integer advances) caps the label at ``approximate``.
     """
@@ -69,7 +74,10 @@ def decide(
             f"best D {best.d:.3f}, retrieval similarity {sim:.2f}: "
             f"score {score:.2f} above {vc.unknown_max_score:.3f}",
         )
-    rivals = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
+    twins = (near_dups or {}).get(best.group, frozenset())
+    close = [r for r in ranked[1:] if r.group != best.group and r.d - best.d < vc.equivalent_delta]
+    rivals = [r for r in close if r.group not in twins]
+    equivalents = [r for r in close if r.group in twins]
     label: VerdictLabel
     if rivals:
         label, reason = "approximate", f"{len(rivals)} other design(s) within {vc.equivalent_delta}"
@@ -77,11 +85,16 @@ def decide(
         label, reason = "approximate", f"best D {best.d:.3f} above match threshold {vc.match_max_d}"
     elif best.members > 1:
         label, reason = "equivalent_set", f"{best.members} families share these outlines"
+    elif equivalents:
+        label, reason = (
+            "equivalent_set",
+            f"{len(equivalents)} near-duplicate design(s) within {vc.equivalent_delta}",
+        )
     else:
         label, reason = "match", ""
     if integer_win and label in ("match", "equivalent_set"):
         label, reason = "approximate", "capped: hinted integer advances won"
-    return Decision(label, rivals, reason)
+    return Decision(label, rivals, reason, equivalents if label == "equivalent_set" else [])
 
 
 def disambiguating_chars(
@@ -129,3 +142,59 @@ def _glyph_distance(
         y0 = up - round(base)
         dst[y0 : y0 + src.shape[0], : src.shape[1]] = src[: dst.shape[0] - y0]
     return float(np.abs(ca - cb).sum() / max(ca.sum() + cb.sum(), 1e-6))
+
+
+SCRIPT_WORDS = frozenset(
+    {
+        "Arabic",
+        "Hebrew",
+        "Thai",
+        "Devanagari",
+        "Bengali",
+        "Gujarati",
+        "Gurmukhi",
+        "Kannada",
+        "Khmer",
+        "Lao",
+        "Malayalam",
+        "Myanmar",
+        "Oriya",
+        "Sinhala",
+        "Tamil",
+        "Telugu",
+        "Tibetan",
+        "Armenian",
+        "Georgian",
+        "Ethiopic",
+        "Duployan",
+        "Buhid",
+        "Kayah",
+        "Li",
+        "Music",
+        "Ahom",
+        "Khojki",
+        "Rashi",
+        "Canadian",
+        "Aboriginal",
+        "Nokora",
+        "Javanese",
+        "Balinese",
+        "Mongolian",
+        "Syriac",
+        "Thaana",
+    }
+)
+
+
+def display_choice(options: list[tuple[str, float, str]]) -> int:
+    """Index of the design to show first inside a near-duplicate set (M7.3 tie-break).
+
+    ``options`` are ``(family name, D, slug)`` of the best design and its near-duplicates. Rule:
+    the family whose name has no script word (``IBM Plex Sans`` over ``IBM Plex Sans Arabic``),
+    else the lowest D, else the slug.
+    """
+    scored = [
+        (any(w in SCRIPT_WORDS for w in name.split()), d, slug, i)
+        for i, (name, d, slug) in enumerate(options)
+    ]
+    return min(scored)[3]

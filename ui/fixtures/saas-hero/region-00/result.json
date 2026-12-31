@@ -145,7 +145,7 @@
    "license": "OFL-1.1",
    "params": {
     "size_px": 29.55923236152892,
-    "weight": null,
+    "weight": 600.0,
     "tracking_px": 0.11342986117007164,
     "offset_x_px": 0.717437744140625,
     "offset_y_px": 0.3934459686279297,
@@ -477,15 +477,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 69.6,
-  "ocr": 235.4,
-  "metrics": 12.3,
-  "retrieval": 132.7,
-  "screen": 3687.1,
-  "refine": 1583.4,
-  "full_line": 57.9,
-  "verdict_css": 18.2,
-  "total": 5824.2
+  "preprocess": 32.1,
+  "ocr": 111.5,
+  "metrics": 6.3,
+  "retrieval": 81.1,
+  "screen": 3562.7,
+  "refine": 1621.1,
+  "full_line": 58.2,
+  "verdict_css": 17.8,
+  "total": 5519.2
  },
  "size_css_range": [
   13.659,
