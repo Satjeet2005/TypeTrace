@@ -28,5 +28,5 @@ It starts `capture ... --resume` in its own process group. If the log is silent 
 first page not yet done to `pages_done.txt` (the resumed run skips it) and to `hung.txt`, and restarts. Report
 the pages in `hung.txt` as **failed: hung**. It stops when every approved page is done and prints
 `capture complete`. `real-eval2` was captured with an earlier, equivalent script (`data-b/watch_capture.py`, untracked; its text is
-kept in `docs/reports/real-eval2-watchdog-original.py`). `bench/capture/watchdog.py` is the cleaned-up, tested
+kept in `docs/reports/real-eval2-watchdog-original.py.txt`). `bench/capture/watchdog.py` is the cleaned-up, tested
 version of the same logic. The run had one hung page, `about.gitlab.com`.
