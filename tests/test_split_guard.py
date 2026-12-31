@@ -16,7 +16,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-GATE = re.compile(r"synth[-_]val2|synth[-_]unknown2|synth[-_]short2|val2|unknown2|short2")
+GATE = re.compile(
+    r"synth[-_]val2|synth[-_]unknown2|synth[-_]short2|(?<![A-Za-z])(?:val2|unknown2|short2)"
+)  # not "real-eval2"
 TEST = re.compile(r"synth[-_]test")
 OLD_HELD_OUT = re.compile(
     r"synth[-_]val\b|synth[-_]unknown\b|unknown[-_]baseline|research/baseline"
@@ -59,6 +61,10 @@ REAL_CALIB = re.compile(r"real[-_]calib")
 REAL_READERS = {
     "bench/capture/split.py",
     "bench/capture/cli.py",
+    "bench/capture/candidates2.py",  # the real-eval2 URL batch
+    "bench/capture/pages.py",  # names real-eval2 in the --max-pages note
+    "bench/capture/freeze.py",  # real-eval2: freezes and verifies the gate-only manifest
+    "bench/capture/yield_report.py",  # real-eval2: capture yield diagnostics (no engine)
     "tests/test_split_guard.py",
     # formats the generated real-web summary for the README and names the split only in a note
     "scripts/readme_results.py",
@@ -138,3 +144,20 @@ def test_real_split_is_frozen_and_balanced() -> None:
     sp = json.loads(man.read_text())["split"]
     n = {p: sum(1 for v in sp.values() if v == p) for p in split.PARTS}
     assert abs(n[split.CALIB] - n[split.EVAL]) <= 4
+
+
+def test_real_eval2_is_frozen_gate_only_and_disjoint_from_web500() -> None:
+    """real-eval2 is a gate set: frozen hash, no calibration part, no host shared with web500."""
+    import json
+
+    from bench.capture import freeze
+    from bench.capture.pages import host_of
+
+    man2 = ROOT / "bench/capture/manifests/real-eval2.json"
+    assert freeze.verify(man2)
+    m2 = json.loads(man2.read_text())
+    assert "gate-only" in m2["frozen"]["role"] and "split" not in m2
+    web = json.loads((ROOT / "bench/capture/manifests/web500.json").read_text())
+    h1 = {host_of(s["url"]) for s in web["samples"]}
+    h2 = {host_of(s["url"]) for s in m2["samples"]}
+    assert not (h1 & h2), sorted(h1 & h2)[:5]

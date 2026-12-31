@@ -44,13 +44,25 @@ def main(argv: list[str] | None = None) -> None:
     c.add_argument("--tranco", type=int, default=400)
     c.add_argument("--out", type=Path, default=DATA_B / "url-candidates.csv")
 
+    c2 = sub.add_parser(
+        "candidates2", help="draft data-b/url-candidates-2.csv (hosts disjoint from batch 1)"
+    )
+    c2.add_argument("--tranco", type=int, default=8000)
+    c2.add_argument("--top-sites", type=int, default=700)
+    c2.add_argument("--out", type=Path, default=DATA_B / "url-candidates-2.csv")
+
     p = sub.add_parser("capture", help="capture approved URLs")
     p.add_argument("--urls", type=Path, default=DATA_B / "url-candidates.csv")
     p.add_argument("--name", required=True)
     p.add_argument("--limit", type=int, default=0, help="first N approved pages (pilot)")
     p.add_argument("--per-page", type=int, default=pages_cap())
     p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--max-pages", type=int, default=pages.MAX_PAGES, help="owner-approved page cap")
     p.add_argument("--resume", action="store_true", help="continue an interrupted run of --name")
+
+    fz = sub.add_parser("freeze", help="freeze a captured set as gate-only (real-eval2)")
+    fz.add_argument("--manifest", type=Path, default=MANIFESTS / "real-eval2.json")
+    fz.add_argument("--verify", action="store_true")
 
     i = sub.add_parser("import", help="import real screenshots + labels.csv")
     i.add_argument("folder", type=Path)
@@ -94,10 +106,22 @@ def main(argv: list[str] | None = None) -> None:
         rows = cand_mod.build(a.tranco, DATA_B / "cache" / "tranco.zip")
         pages.write_candidates(a.out, rows)
         print(f"{len(rows)} candidates, {sum(r.robots_ok for r in rows)} robots-ok -> {a.out}")
+    elif a.cmd == "candidates2":
+        from bench.capture import candidates2
+
+        rows = candidates2.build2(
+            DATA_B / "url-candidates.csv",
+            MANIFESTS / "web500.json",
+            DATA_B / "cache" / "tranco.zip",
+            a.tranco,
+            a.top_sites,
+        )
+        pages.write_candidates(a.out, rows)
+        print(f"{len(rows)} candidates, {sum(r.robots_ok for r in rows)} robots-ok -> {a.out}")
     elif a.cmd == "capture":
         from bench.capture.capture import CaptureOptions, run_capture
 
-        approved = pages.read_approved(a.urls)
+        approved = pages.read_approved(a.urls, a.max_pages)
         if a.limit:
             approved = pages.spread(approved, a.limit, a.seed)
         out = DATA_B / "real" / a.name
@@ -117,6 +141,13 @@ def main(argv: list[str] | None = None) -> None:
             {"name": a.name, "url_list_sha256": pages.file_sha256(a.urls), "pages": len(approved)},
         )
         print(df.label_class.value_counts().to_string())
+    elif a.cmd == "freeze":
+        from bench.capture import freeze as fr
+
+        if a.verify:
+            print("ok" if fr.verify(a.manifest) else "MISMATCH")
+        else:
+            print(json.dumps(fr.freeze(a.manifest), indent=1))
     elif a.cmd == "import":
         from bench.capture.import_real import import_folder
 

@@ -121,9 +121,10 @@ def write_candidates(path: Path, rows: list[Candidate]) -> None:
             )
 
 
-def read_approved(path: Path) -> list[Candidate]:
+def read_approved(path: Path, max_pages: int = MAX_PAGES) -> list[Candidate]:
     """Rows the owner approved (``approved`` column ``yes``/``y``/``1``), re-checked against the
-    denylist. Raises ``ValueError`` over ``MAX_PAGES``."""
+    denylist. Raises ``ValueError`` over ``max_pages`` (default ``MAX_PAGES``; a larger cap needs
+    an explicit owner approval, e.g. real-eval2: 575)."""
     out: list[Candidate] = []
     with open(path, newline="") as fh:
         for r in csv.DictReader(fh):
@@ -138,8 +139,8 @@ def read_approved(path: Path) -> list[Candidate]:
             )
             if not is_denied(c.url) and c.robots_ok:
                 out.append(c)
-    if len(out) > MAX_PAGES:
-        raise ValueError(f"{len(out)} approved pages exceed the cap of {MAX_PAGES}")
+    if len(out) > max_pages:
+        raise ValueError(f"{len(out)} approved pages exceed the cap of {max_pages}")
     return out
 
 
