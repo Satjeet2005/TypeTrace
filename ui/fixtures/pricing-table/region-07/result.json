@@ -451,14 +451,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 26.0,
-  "ocr": 99.5,
-  "metrics": 4.9,
-  "retrieval": 62.2,
-  "screen": 3287.4,
-  "refine": 1614.2,
-  "verdict_css": 17.8,
-  "total": 5140.2
+  "preprocess": 39.2,
+  "ocr": 161.4,
+  "metrics": 8.2,
+  "retrieval": 95.7,
+  "screen": 4599.9,
+  "refine": 2077.8,
+  "verdict_css": 20.4,
+  "total": 7031.7
  },
  "size_css_range": [
   14.69,

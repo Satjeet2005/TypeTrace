@@ -1,6 +1,6 @@
 # Publishing the repository (first public push)
 
-Run this yourself, once, after Agent A has merged `release/v0.2.0` into `main` and tagged `v0.2.0`.
+Run this yourself, once, after Agent A has merged `release/v0.3.0` into `main` and tagged `v0.3.0` (the v0.2.0 steps are the same).
 It publishes a **rewritten copy** of the history: the Switzer font files (ITF Free Font License: no
 redistribution) were committed once, in `dc7ef67`, and must not be public. The working repository is never
 rewritten and never pushed; only the fresh clone below is.
@@ -25,7 +25,7 @@ steps from a mirror at `~/Desktop/typetrace-public`); the demo is
 ```bash
 # 0. In the working repository: main must contain the release and the tag must exist.
 cd ~/Desktop/"font finder"
-git log -1 --oneline main && git tag -l 'v0.2.0'
+git log -1 --oneline main && git tag -l 'v0.3.0'
 
 # 1. Fresh mirror clone, in a scratch directory. --no-local copies objects instead of hardlinking.
 mkdir -p ~/publish && cd ~/publish
@@ -47,7 +47,7 @@ git log --all --oneline -- 'ui/public/fonts/switzer-*' | wc -l          # must p
 git rev-list --objects --all | grep -ci switzer.*woff2                  # must print 0
 git gc --prune=now --aggressive && git count-objects -vH
 docker run --rm --network none -v "$PWD:/repo:ro" zricethezav/gitleaks:latest git /repo --redact   # no real findings
-git clone --no-local . /tmp/tt-check && (cd /tmp/tt-check && git checkout v0.2.0 \
+git clone --no-local . /tmp/tt-check && (cd /tmp/tt-check && git checkout v0.3.0 \
   && python -m pytest tests/test_release.py -q)                          # needs the dev environment
 
 # 5. Push main and the tags only. Never --mirror, never --all.

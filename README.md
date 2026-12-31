@@ -51,33 +51,47 @@ flowchart LR
 ## Results
 
 All numbers below are generated from the report files by `scripts/readme_results.py`; each cell links to
-its report. "v0.2.0" is the glyph-channel engine (M7.1).
+its report. v0.3.0 is the verdict-honesty engine (M7.3) on top of the v0.2.0 glyph-channel engine (M7.1).
 
 <!-- results:start -->
-**Synthetic, gate-only sets** (Chromium renders; each set read once per milestone; [source](docs/reports/M7.1-gates.md#top-1-and-verdict-shares)):
+**Real web pages, `real-eval2`** (v0.3 headline; 2,534 scorable rows from 387 pages, captured after the thresholds were fixed and never fitted on; page-clustered 95% intervals; paired against v0.2.0 on the same rows; [source](docs/reports/M7.3-real-eval2-confirm.md)):
 
-| metric | v0.1 | M7.0 | v0.2.0 (M7.1) |
+| metric | v0.2.0 | v0.3.0 | paired difference |
 |---|---|---|---|
-| [val2 family top-1 (1,000 lines)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 90.4% | 90.7% | 92.4% |
-| [short2 top-1, 1-3 characters (400 lines)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 75.7% | 81.0% | 86.0% |
-| [unknown2 false match (lower is better)](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 1.0% | 0.3% | 0.0% |
-| [unknown2 correct unknown](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 63.3% | 68.3% | 68.0% |
+| out-of-index font correctly answered `unknown` | 44.8% | 60.1% | **+15.29 [+12.50, +18.09]** pt |
+| out-of-index font called `match` (false match) | 6.5% | 6.5% | +0.00 [0.00, 0.00] pt |
+| in-index design top-1, near-duplicate-aware | 76.7% | 76.7% | +0.00 [0.00, 0.00] pt |
+| in-index design top-1, strict | 55.9% | 58.1% | +2.15 [+0.54, +4.11] pt |
+| in-index font answered `unknown` (the cost) | 26.9% | 33.6% | **+6.77 [+5.08, +8.63]** pt |
+| in-index `match` | 29.1% | 28.3% | -0.82 [-1.53, -0.30] pt |
+| in-index `equivalent_set` | 0.0% | 13.5% | +13.54 [+9.38, +17.83] pt |
 
-**Real web pages, full capture set** (61 pages with in-index fonts, 121 with out-of-index fonts; page-clustered bootstrap 95% intervals in brackets; [source](docs/reports/real-web-full.md)). Nothing was tuned on these pages:
+Read these with the costs: the in-index `unknown` rate rises 6.77 pt on real pages (the answer shown is still the right design in 38% of those lines, and the right design is in the top 3 in 64%); the out-of-index false-match rate is 6.5% and unchanged, not low; and the Open Sans / Noto family of near-identical designs is the known weak spot (34 of 155 `equivalent_set` answers inside it are for fonts that are not in the index). **Yield bias:** `real-eval2` captured 71% of approved pages (408 of 575); the missing pages are mostly top-sites pages that timed out, likely bot blocking, so bot-blocking sites are under-represented.
 
-| metric | v0.1 | M7.0 | v0.2.0 (M7.1) |
+**Out-of-index false matches, by kind** ([source](docs/reports/M7.3-false-match-breakdown.md)): raw 6.5% [4-10]; excluding rows where the engine named the same design under another name or version (for example Source Sans Pro to Source Sans 3) 1.7% [1-3]; genuinely different designs only 1.1% [0-2]. The kind of each row was assigned by reading names, not by comparing font files, so the split is a judgement. Frozen sets are not relabelled; the raw figure is the one to compare across releases.
+
+**Verdict tiers, synthetic gate set `synth-val2`** (1,000 lines; the share of answers that name the right design, group-aware; [source](docs/reports/M7.3-gates.md)):
+
+| tier | lines | precision | 95% interval |
 |---|---|---|---|
-| [in-index family top-1](docs/reports/real-web-full.md) (348 rows) | 69.8% [62-77] | 70.7% [62-79] | 73.6% [64-82] |
-| [in-index family top-5](docs/reports/real-web-full.md) (348 rows) | 87.4% [82-92] | 87.4% [82-92] | 88.2% [82-94] |
-| [size within 1 CSS px](docs/reports/real-web-full.md) (348 rows) | 84.2% [78-89] | 84.2% [78-89] | 83.0% [77-89] |
-| [tracking within 0.01 em](docs/reports/real-web-full.md) (348 rows) | 56.0% [48-64] | 57.2% [49-64] | 58.9% [50-67] |
-| [weight exact, given the right family](docs/reports/real-web-full.md) (247 rows) | 60.3% [50-70] | 60.8% [51-71] | 59.1% [49-69] |
-| [out-of-index font: says `unknown`](docs/reports/real-web-full.md) (695 rows) | 76.1% [72-80] | 43.7% [38-49] | 43.9% [39-49] |
-| [out-of-index font: claims `match` (false match)](docs/reports/real-web-full.md) (695 rows) | 1.7% [0-3] | 1.7% [1-3] | 1.6% [0-3] |
+| `match` | 558 | 0.998 | [0.990, 1.000] |
+| "Likely match" | 220 | 0.927 | [0.885, 0.955] |
+| "Best guess" | 96 | 0.885 | [0.806, 0.935] |
 
-Paired against v0.1 on the same pages ([source](docs/reports/real-web-full.md)): the glyph channel (M7.1) changes in-index top-1 by +3.7 pt [+0.3, +7.6] over 348 rows, and the share of out-of-index fonts answered `unknown` by -32.1 pt [-38.0, -26.5].
+On `synth-unknown2` (fonts removed from the index) v0.3.0 answers `unknown` on 80.3% of lines with 0.0% false matches.
 
-> From v0.3, real-web numbers are reported on the held-out `real-eval` half only, because thresholds are calibrated on `real-calib`.
+**Previous release, v0.2.0 (M7.1)**, for comparison. Its real-web numbers use the full capture set because v0.2.0 involved no real-web tuning ([source](docs/reports/real-web-full.md); not comparable with the `real-eval2` table):
+
+| metric | v0.2.0 |
+|---|---|
+| [synthetic val2 family top-1](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 92.4% |
+| [synthetic 1-3 character top-1](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 86.0% |
+| [synthetic unknown2 false match](docs/reports/M7.1-gates.md#top-1-and-verdict-shares) | 0.0% |
+| [real web in-index family top-1](docs/reports/real-web-full.md) (348 rows) | 73.6% [64-82] |
+| [real web out-of-index says `unknown`](docs/reports/real-web-full.md) (695 rows) | 43.9% [39-49] |
+| [real web out-of-index false match](docs/reports/real-web-full.md) (695 rows) | 1.6% [0-3] |
+
+> From v0.3 real-web numbers come only from held-out sets (`real-eval`, `real-eval2`): the thresholds are now fitted on `real-calib`, so no full-set number is reported for v0.3.
 <!-- results:end -->
 
 Read the two blocks differently. The synthetic sets are Chromium renders of indexed fonts under controlled
@@ -105,8 +119,9 @@ to trust for "does it work on a real page".
   respected, one page per domain, a per-page sample cap, a proof that each crop shows the labelled text).
   No font file and no page content is stored in git, only the tool and a manifest of URLs and hashes.
   The pages are split 50/50 by a seeded hash of the domain, stratified by class: `real-calib` (calibration
-  only through pre-registered plans) and `real-eval` (report only). v0.2.0 involved no real-web tuning at all, so its table uses the full set;
-  from v0.3 the table uses `real-eval` only.
+  only through pre-registered plans) and `real-eval` (report only). `real-eval2` is a second, disjoint set of
+  pages, frozen as gate-only and read once for the M7.3 confirmation. v0.2.0 involved no real-web tuning at all,
+  so its previous-release numbers use the full set; the v0.3 numbers come from `real-eval2` only.
 * **Honest intervals.** Real-web rates carry page-clustered bootstrap 95% intervals: rows from one page
   are not independent.
 

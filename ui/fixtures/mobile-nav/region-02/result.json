@@ -256,15 +256,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 13.0,
-  "ocr": 100.7,
-  "metrics": 2.3,
-  "retrieval": 45.6,
-  "screen": 1115.1,
-  "variants": 142.6,
-  "refine": 1010.5,
-  "verdict_css": 22.7,
-  "total": 2466.1
+  "preprocess": 13.6,
+  "ocr": 97.3,
+  "metrics": 2.1,
+  "retrieval": 51.0,
+  "screen": 1301.9,
+  "variants": 233.7,
+  "refine": 1271.9,
+  "verdict_css": 29.1,
+  "total": 3018.4
  },
  "size_css_range": [
   12.69,

@@ -945,15 +945,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 43.7,
-  "ocr": 133.2,
-  "metrics": 17.8,
-  "retrieval": 140.6,
-  "screen": 2113.0,
-  "refine": 1832.6,
-  "full_line": 151.3,
-  "verdict_css": 22.6,
-  "total": 4513.1
+  "preprocess": 53.6,
+  "ocr": 164.5,
+  "metrics": 23.4,
+  "retrieval": 158.3,
+  "screen": 2680.5,
+  "refine": 2990.4,
+  "full_line": 362.8,
+  "verdict_css": 50.3,
+  "total": 6589.9
  },
  "size_css_range": null,
  "tracking_em_range": null,

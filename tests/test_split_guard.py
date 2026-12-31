@@ -63,6 +63,7 @@ REAL_READERS = {
     "bench/capture/cli.py",
     "bench/capture/candidates2.py",  # the real-eval2 URL batch
     "bench/capture/pages.py",  # names real-eval2 in the --max-pages note
+    "bench/capture/watchdog.py",  # real-eval2: names the set it was used for (docstring)
     "bench/capture/freeze.py",  # real-eval2: freezes and verifies the gate-only manifest
     "bench/capture/yield_report.py",  # real-eval2: capture yield diagnostics (no engine)
     "tests/test_split_guard.py",

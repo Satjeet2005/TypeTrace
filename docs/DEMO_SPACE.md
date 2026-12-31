@@ -77,7 +77,7 @@ Requirements notes: the Gradio runtime installs `gradio[oauth,mcp]` and a ZeroGP
 
 CPU only, open-licence fonts only (298 indexed families; the 30 held-out families are deleted again in
 the build), the retrieval index and glyph prototypes built **at image build time** (`typetrace index build`
-and `index build-glyph`). It serves the unchanged REST API plus the built UI on port 7860
+and `index build-glyph`, then `scripts/near_duplicates.py` for the near-duplicate sets). It serves the unchanged REST API plus the built UI on port 7860
 (`deploy/space_app.py` mounts the UI after the `/v1` routes).
 
 ### What the build needs
@@ -95,7 +95,7 @@ and `index build-glyph`). It serves the unchanged REST API plus the built UI on 
 scripts/make_space_bundle.sh data-b/space-bundle
 docker build -t typetrace-demo data-b/space-bundle     # 20-40 min, mostly the CPU index build
 docker run --rm -p 7860:7860 typetrace-demo            # http://127.0.0.1:7860
-curl localhost:7860/v1/health                          # {"status":"ok","version":"0.2.0","index_families":298}
+curl localhost:7860/v1/health                          # {"status":"ok","version":"0.3.0","index_families":298}
 ```
 
 ### Publishing to a Space (when you decide to)
