@@ -26,7 +26,7 @@ from pathlib import Path
 
 out = Path(sys.argv[1])
 idx = Path("data/index")
-for f in ("hnsw.faiss", "embeddings.npy", "glyph_protos.npz"):
+for f in ("hnsw.faiss", "embeddings.npy", "glyph_protos.npz", "near_dups.json"):
     shutil.copy2(idx / f, out / "data/index" / f)
 dst = out / "data/index/meta.sqlite"
 shutil.copy2(idx / "meta.sqlite", dst)

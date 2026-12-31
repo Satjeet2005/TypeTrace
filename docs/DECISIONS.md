@@ -235,3 +235,8 @@ Arm U (glyph-fused unknown score) and the D-veto arm are adopted only on the pre
   The match share 0.558 (< 0.608) is accepted with the stated reason: `equivalent_set` absorbs about 6 points (1.3% -> 7.5%);
   match + equivalent_set = 0.633 vs 0.573. Backlog: tighter near-duplicate rule (no chaining beyond the cut) or copy saying
   "Latin glyphs identical to ..." for cross-script near-duplicates.
+- 2026-12-31: **M7.3 adopted (arm R2b).** The single real-eval2 confirmation passed all pre-registered rules
+  (near-duplicate-aware top-1 unchanged 76.7%; out-of-index correct `unknown` +15.3 pt [+12.5, +18.1]; false `match`
+  paired increase 0.00 [0.00, 0.00]); docs/reports/M7.3-real-eval2-confirm.md. Reported caveats: in-index `unknown`
+  +6.8 pt on real pages (soft cost shown), Open Sans / Noto chain claims, 6.5% false match unchanged, 71% capture
+  yield. The Space bundle now ships `data/index/near_dups.json` (without it the Space would not apply the set rule).
