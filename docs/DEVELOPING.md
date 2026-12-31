@@ -61,6 +61,8 @@ uv run --no-sync python scripts/fetch_fonts.py     # corpus -> data/fonts (pinne
 uv run --no-sync python scripts/fetch_models.py    # DINOv2-small -> data/models/dinov2-small
 uv run --no-sync typetrace bench gen --suite synth-tune --fonts data/fonts
 uv run --no-sync typetrace index build             # -> data/index (CPU, about 20 min)
+uv run --no-sync typetrace index build-glyph       # glyph prototypes
+uv run --no-sync python scripts/near_duplicates.py # data/index/near_dups.json (v0.3 near-duplicate sets; optional, offline)
 uv run --no-sync typetrace bench m3                # Recall@1/5/10 on synth-tune
 ```
 

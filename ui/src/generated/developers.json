@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "host": "127.0.0.1",
   "port": "8765",
   "endpoints": [
@@ -100,7 +100,7 @@
       "requestSchema": null,
       "responseSchema": "Record<string, any>",
       "request": "curl http://127.0.0.1:8765/v1/health",
-      "response": "{\n  \"status\": \"ok\",\n  \"version\": \"0.2.0\",\n  \"index_families\": 298\n}"
+      "response": "{\n  \"status\": \"ok\",\n  \"version\": \"0.3.0\",\n  \"index_families\": 298\n}"
     }
   ],
   "fields": [

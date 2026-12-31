@@ -42,7 +42,8 @@ RUN python scripts/fetch_fonts.py && rm -rf data/cache \
 # trained adapters
 COPY weights/ data/models/
 # retrieval index and glyph prototypes, built once at image build time (CPU, about 20-30 minutes)
-RUN typetrace index build && typetrace index build-glyph
+RUN typetrace index build && typetrace index build-glyph \
+ && python scripts/near_duplicates.py   # data/index/near_dups.json: near-duplicate design sets (v0.3 verdicts)
 
 COPY --from=ui /src/ui/dist /app/ui-dist
 ENV TYPETRACE_UI_DIR=/app/ui-dist

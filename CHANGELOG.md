@@ -1,10 +1,61 @@
 # Changelog
 
 Format: [Keep a Changelog](https://keepachangelog.com). Versions: `v0.1` is tag `m4-baseline`;
-`v0.2.0` is the release candidate on `main` after M7.1 (tag `m7-1-done`) plus the static-weight fix.
+`v0.2.0` is the M7.1 glyph-channel release; `v0.3.0` is the M7.3 verdict-honesty release (tag `m7-3-done`).
 Numbers are in [docs/reports](docs/reports) (see the README results table).
 
-## [0.2.0] - unreleased
+## [0.3.0] - unreleased
+
+Verdict honesty: the engine says `unknown` more often when the font is not in its index, groups near-identical
+designs instead of picking one, and tells you how sure it is. Retrieval, glyph channel and fit are unchanged
+from v0.2.0 (the top-5 on real pages moves by +0.3 pt). Real-page numbers are on `real-eval2`, a frozen set
+captured after the thresholds were fixed (see the README results and
+[docs/reports/M7.3-real-eval2-confirm.md](docs/reports/M7.3-real-eval2-confirm.md)).
+
+### Added
+* **Near-duplicate equivalent sets.** Designs whose Latin outlines are nearly identical (distance <= 0.02 on
+  normalised glyph renders; `scripts/near_duplicates.py`, shipped as `data/index/near_dups.json`) form one set.
+  A hit is reported as `equivalent_set` with every member listed among the candidates and a CSS font stack.
+  Without the file the index behaves as in v0.2.0.
+* **"Likely match" and "Best guess" tiers** inside `approximate`, in the result model and the UI copy, with
+  measured precision on `synth-val2`: `match` 0.998, "Likely match" 0.927, "Best guess" 0.885
+  ([docs/reports/M7.3-gates.md](docs/reports/M7.3-gates.md)). "Best guess" shows every rival within
+  `equivalent_delta`.
+* **`real-eval2`**: 575 approved public pages on hosts disjoint from the first capture, 409 pages and 2,765
+  labelled rows captured, frozen as gate-only and report-only (manifest hash, `bench/capture freeze`, split-guard
+  test). Capture yield by reason and category: [docs/reports/real-eval2-yield.md](docs/reports/real-eval2-yield.md).
+* **Capture stall watchdog** (`bench/capture/watchdog.py`): kills a hung capture's whole process group, records
+  the page as "failed: hung" and resumes; `bench/capture/README.md`.
+* Weight metrics `weight_exact` and `weight_exact_given_family` (the M7.2 reporting change) and
+  `--max-pages` for owner-approved captures above 500 pages.
+* A demo GIF and MP4 (`scripts/record_demo.py`), a ZeroGPU Hugging Face Space bundle and a static gallery Space.
+
+### Changed
+* **New verdict thresholds** (`configs/default.toml`, arm R2b): fitted on `synth-tune` with a simulated open set
+  plus `real-calib` (the calibration half of the first capture), `match_max_d` 0.20, `equivalent_delta` 0.10,
+  unknown score `D + 8 * (1 - top retrieval similarity) > 3.29`. Out-of-index fonts correctly answered
+  `unknown` on `real-eval2`: 44.8% to 60.1% (+15.3 pt [+12.5, +18.1]); on `synth-unknown2` 68.0% to 80.3%.
+* **Static families report their weight**: a static answer now carries the font file's OS/2 weight class in
+  `params.weight` and CSS `font-weight` (it was empty and defaulted to 400).
+* The UI shows the near-duplicate set members and the tier wording; fixtures regenerated with this engine.
+
+### Known issues
+* **In-index `unknown` rises 6.8 pt on real pages** (26.9% to 33.6%): the cost of the stricter unknown rule.
+  The shown answer is still the right design in 38% of those lines and the right design is in the top 3 in 64%.
+* **Chain claims.** The Open Sans / Noto chain (13 designs, widest pair 0.026) is read as one set: on
+  `real-eval2` 34 of 155 `equivalent_set` answers inside it are for fonts that are not in the index. A
+  complete-linkage rule is on the backlog.
+* **Out-of-index false match is 6.5%** raw on real pages (1.7% excluding same-design renames such as Source
+  Sans Pro to Source Sans 3; the rename split was assigned by reading names).
+* **Real-page weight accuracy** is the weakest parameter; the M7.2 attempts were negative and are off by default.
+* **DPR 1** screenshots are the hardest case for size and tracking; DPR is a user input or a guess.
+* `real-eval2` captured 71% of the approved pages; bot-blocking top sites are under-represented.
+* On `synth-val2` strict top-1 is 0.896 (v0.2.0: 0.924) because the display tie-break inside a near-duplicate
+  set can show a sibling; near-duplicate-aware top-1 is 0.962. The pre-registered per-slice rule flagged this; the
+  post-read amendment that scores near-duplicate-aware top-1 is documented in
+  [docs/reports/M7.3-gates.md](docs/reports/M7.3-gates.md) and `docs/DECISIONS.md`.
+
+## [0.2.0]
 
 ### Added
 * **Glyph channel (M7.1).** A 3.7 M-parameter per-glyph CNN with prototypes for 117k (instance, character)
