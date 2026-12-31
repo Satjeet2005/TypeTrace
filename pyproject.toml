@@ -84,6 +84,9 @@ follow_untyped_imports = true
 [[tool.mypy.overrides]]
 module = ["bench.*"]
 ignore_missing_imports = true
+# typetrace/cli.py imports bench lazily; the gate is `mypy typetrace`, so bench is followed silently
+# (without this, checkouts outside a path with a space report bench errors, e.g. git worktrees)
+follow_imports = "silent"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
