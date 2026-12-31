@@ -295,14 +295,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 12.4,
-  "ocr": 94.8,
-  "metrics": 3.0,
-  "retrieval": 48.4,
-  "screen": 1392.1,
-  "refine": 1097.7,
-  "verdict_css": 21.6,
-  "total": 2684.4
+  "preprocess": 18.1,
+  "ocr": 177.7,
+  "metrics": 6.2,
+  "retrieval": 117.5,
+  "screen": 2914.7,
+  "refine": 1758.5,
+  "verdict_css": 33.6,
+  "total": 5049.2
  },
  "size_css_range": [
   12.688,

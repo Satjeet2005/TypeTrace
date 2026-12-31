@@ -529,15 +529,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 3.9,
-  "ocr": 104.9,
-  "metrics": 4.2,
-  "retrieval": 57.7,
-  "screen": 2556.3,
-  "refine": 1231.6,
-  "full_line": 33.9,
-  "verdict_css": 15.2,
-  "total": 4020.7
+  "preprocess": 7.2,
+  "ocr": 162.7,
+  "metrics": 6.3,
+  "retrieval": 112.3,
+  "screen": 3583.4,
+  "refine": 1813.5,
+  "full_line": 42.7,
+  "verdict_css": 18.2,
+  "total": 5771.9
  },
  "size_css_range": null,
  "tracking_em_range": null,

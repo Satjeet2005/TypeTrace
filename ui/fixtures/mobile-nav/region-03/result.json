@@ -282,15 +282,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 12.0,
-  "ocr": 91.8,
-  "metrics": 2.5,
-  "retrieval": 43.6,
-  "screen": 1145.4,
-  "variants": 173.2,
-  "refine": 697.1,
-  "verdict_css": 22.3,
-  "total": 2200.2
+  "preprocess": 16.0,
+  "ocr": 120.8,
+  "metrics": 2.9,
+  "retrieval": 68.1,
+  "screen": 1770.7,
+  "variants": 252.2,
+  "refine": 1142.9,
+  "verdict_css": 34.0,
+  "total": 3424.9
  },
  "size_css_range": [
   12.641,

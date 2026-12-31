@@ -477,15 +477,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 32.1,
-  "ocr": 111.5,
-  "metrics": 6.3,
-  "retrieval": 81.1,
-  "screen": 3562.7,
-  "refine": 1621.1,
-  "full_line": 58.2,
-  "verdict_css": 17.8,
-  "total": 5519.2
+  "preprocess": 47.4,
+  "ocr": 156.7,
+  "metrics": 8.7,
+  "retrieval": 92.3,
+  "screen": 5752.6,
+  "refine": 2484.7,
+  "full_line": 85.9,
+  "verdict_css": 26.0,
+  "total": 8693.2
  },
  "size_css_range": [
   13.659,

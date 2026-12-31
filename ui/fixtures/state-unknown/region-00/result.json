@@ -411,15 +411,15 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 23.2,
-  "ocr": 99.7,
-  "metrics": 9.3,
-  "retrieval": 49.5,
-  "screen": 6540.0,
-  "refine": 5872.7,
-  "full_line": 120.8,
-  "verdict_css": 65.8,
-  "total": 12829.5
+  "preprocess": 32.7,
+  "ocr": 147.8,
+  "metrics": 14.9,
+  "retrieval": 84.7,
+  "screen": 7941.1,
+  "refine": 9895.5,
+  "full_line": 181.4,
+  "verdict_css": 98.0,
+  "total": 18496.6
  },
  "size_css_range": null,
  "tracking_em_range": null,

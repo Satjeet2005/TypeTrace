@@ -386,14 +386,14 @@
   "glyph_error_warn": 0.42
  },
  "timing_ms": {
-  "preprocess": 24.1,
-  "ocr": 97.0,
-  "metrics": 4.1,
-  "retrieval": 44.9,
-  "screen": 3009.0,
-  "refine": 1207.2,
-  "verdict_css": 18.4,
-  "total": 4422.4
+  "preprocess": 29.0,
+  "ocr": 112.7,
+  "metrics": 4.9,
+  "retrieval": 108.0,
+  "screen": 5124.3,
+  "refine": 3228.8,
+  "verdict_css": 43.1,
+  "total": 8703.4
  },
  "size_css_range": [
   14.647,
