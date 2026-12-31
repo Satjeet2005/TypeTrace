@@ -26,3 +26,4 @@ tuning and research scripts must not read them (`tests/test_split_guard.py`).
 | 2026-12-30 13:01:36 | M7.3-gate | 8e4e44e | bench m4 --suite synth-val2 --n 1000 --name v04-val2  | (R2b engine, throwaway worktree)
 | 2026-12-30 14:08:19 | M7.3-gate | 8e4e44e | bench m4 --suite synth-unknown2 --n 300 --name v04-unknown2  | (R2b engine, throwaway worktree)
 | 2026-12-30 14:28:31 | M7.3-gate | 8e4e44e | bench m4 --suite synth-short2 --n 400 --name v04-short2  | (R2b engine, throwaway worktree)
+| 2026-12-31 | M7.3 real-eval2 confirmation (once) | 1dfd9ba | B's runner (bench.capture eval) on real-eval2, M7.1/main engine (7d1be98, worktree) then R2b engine (1dfd9ba, worktree); true DPR, OCR text; pre-registration 61d0f01 / 246d36a; report scripts/experiments/m73_confirm.py |
